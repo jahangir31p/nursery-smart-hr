@@ -1,23 +1,13 @@
 {
-  "name": "Nursery Smart HR - স্মার্ট নার্সারি ম্যানেজমেন্ট",
+  "name": "Nursery Smart HR",
   "short_name": "Nursery HR",
-  "description": "নার্সারির কর্মী হাজিরা, অগ্রিম ও হিসাব ব্যবস্থাপনা অ্যাপ",
-  "start_url": "/nursery-smart-hr/",
-  "scope": "/nursery-smart-hr/",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
   "background_color": "#f8fafc",
   "theme_color": "#064e3b",
-  "orientation": "portrait",
   "icons": [
-    {
-      "src": "./pic5.png",
-      "sizes": "512x512",
-      "type": "image/png"
-    },
-    {
-      "src": "./pic4.png",
-      "sizes": "192x192",
-      "type": "image/png"
-    }
+    { "src": "./pic5.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "./pic4.png", "sizes": "192x192", "type": "image/png" }
   ]
 }
