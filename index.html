@@ -1,0 +1,1609 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nursery Smart HR - স্মার্ট নার্সারি ম্যানেজমেন্ট</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Hind Siliguri for crisp Bengali UI -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Hind Siliguri', 'sans-serif'],
+                    },
+                    colors: {
+                        nursery: {
+                            50: '#ecfdf5',
+                            100: '#d1fae5',
+                            200: '#a7f3d0',
+                            500: '#10b981',
+                            600: '#059669',
+                            700: '#047857',
+                            800: '#065f46',
+                            900: '#064e3b',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Hind Siliguri', sans-serif;
+            background-color: #f8fafc;
+            -webkit-tap-highlight-color: transparent;
+        }
+        /* Biometric scan animation */
+        @keyframes scanLine {
+            0% { top: 0%; opacity: 0.8; }
+            50% { top: 90%; opacity: 1; }
+            100% { top: 0%; opacity: 0.8; }
+        }
+        .scan-line {
+            position: absolute;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: #10b981;
+            box-shadow: 0 0 8px #10b981;
+            animation: scanLine 1.5s ease-in-out infinite;
+        }
+        /* Hide scrollbar nicely */
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        /* Smooth transitions */
+        .drawer-transition {
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+    </style>
+</head>
+<body class="text-slate-800 min-h-screen flex flex-col">
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed top-20 right-4 left-4 sm:left-auto sm:w-80 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Header (Always Visible) -->
+    <header class="bg-nursery-900 text-white shadow-lg sticky top-0 z-40">
+        <div class="max-w-5xl mx-auto px-3 py-2.5 flex items-center justify-between gap-2">
+            <!-- Left: Hamburger Menu + Logo + Nursery Name -->
+            <div class="flex items-center gap-2.5 min-w-0">
+                <button id="menu-btn" onclick="toggleDrawer(true)" class="hidden p-2 rounded-lg bg-nursery-800 hover:bg-nursery-700 active:scale-95 transition shrink-0" aria-label="Menu">
+                    <i class="fa-solid fa-bars text-lg"></i>
+                </button>
+                <div id="header-logo-container" class="w-10 h-10 rounded-xl bg-white/10 border border-white/20 flex items-center justify-center overflow-hidden shrink-0">
+                    <!-- Dynamic Logo or Default Plant Icon -->
+                    <i id="header-default-icon" class="fa-solid fa-seedling text-nursery-200 text-xl"></i>
+                    <img id="header-logo-img" src="" alt="Logo" class="hidden w-full h-full object-cover">
+                </div>
+                <div class="min-w-0">
+                    <h1 id="header-nursery-name" class="font-bold text-base sm:text-lg leading-tight truncate">আল-বারাকা নার্সারি</h1>
+                    <p class="text-[11px] text-nursery-200 leading-none truncate">Nursery Smart HR</p>
+                </div>
+            </div>
+
+            <!-- Right: Live Corner Digital Clock (Date & Time) -->
+            <div class="bg-nursery-800/90 border border-nursery-700 rounded-xl px-2.5 py-1.5 text-right shrink-0">
+                <div id="live-time" class="text-xs sm:text-sm font-bold tracking-wide text-emerald-300 leading-tight">00:00:00 AM</div>
+                <div id="live-date" class="text-[10px] sm:text-[11px] text-nursery-100 leading-tight">00/00/0000</div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Slide-out Hamburger Sidebar Drawer -->
+    <div id="drawer-overlay" onclick="toggleDrawer(false)" class="fixed inset-0 bg-black/50 backdrop-blur-xs z-50 hidden opacity-0 transition-opacity duration-300"></div>
+    <aside id="sidebar-drawer" class="fixed top-0 left-0 h-full w-72 max-w-[85vw] bg-white shadow-2xl z-50 transform -translate-x-full drawer-transition flex flex-col">
+        <div class="bg-nursery-900 text-white p-5 flex items-center justify-between">
+            <div class="flex items-center gap-3 min-w-0">
+                <img id="drawer-avatar" src="https://placehold.co/80x80/065f46/ffffff?text=U" alt="Avatar" class="w-12 h-12 rounded-full object-cover border-2 border-nursery-500 shrink-0">
+                <div class="min-w-0">
+                    <p id="drawer-name" class="font-bold text-base truncate">ব্যবহারকারী</p>
+                    <p id="drawer-role-badge" class="text-xs bg-nursery-700 text-nursery-100 inline-block px-2 py-0.5 rounded-full mt-0.5">Worker</p>
+                </div>
+            </div>
+            <button onclick="toggleDrawer(false)" class="p-2 text-nursery-200 hover:text-white">
+                <i class="fa-solid fa-xmark text-xl"></i>
+            </button>
+        </div>
+
+        <div class="px-4 py-3 bg-nursery-50 border-b border-nursery-100 flex items-center justify-between">
+            <span class="text-xs font-semibold text-nursery-800">ইউজার আইডি (User ID):</span>
+            <span id="drawer-uid" class="text-sm font-bold text-nursery-900 tracking-wider bg-white px-2.5 py-0.5 rounded-lg border border-nursery-200">000000</span>
+        </div>
+
+        <nav class="flex-1 overflow-y-auto p-3 space-y-1">
+            <button onclick="openSettingsModal('profile')" class="w-full flex items-center gap-3 px-3 py-3 rounded-xl text-left text-slate-700 hover:bg-nursery-50 hover:text-nursery-700 font-medium transition">
+                <i class="fa-solid fa-user-pen w-5 text-center text-nursery-600"></i>
+                <span>প্রোফাইল ফটো ও নাম পরিবর্তন</span>
+            </button>
+            <button onclick="openSettingsModal('email')" class="w-full flex items-center gap-3 px-3 py-3 rounded-xl text-left text-slate-700 hover:bg-nursery-50 hover:text-nursery-700 font-medium transition">
+                <i class="fa-solid fa-envelope w-5 text-center text-nursery-600"></i>
+                <span>ইমেইল পরিবর্তন</span>
+            </button>
+            <button onclick="openSettingsModal('password')" class="w-full flex items-center gap-3 px-3 py-3 rounded-xl text-left text-slate-700 hover:bg-nursery-50 hover:text-nursery-700 font-medium transition">
+                <i class="fa-solid fa-key w-5 text-center text-nursery-600"></i>
+                <span>পাসওয়ার্ড পরিবর্তন</span>
+            </button>
+            <button onclick="openSettingsModal('privacy')" class="w-full flex items-center gap-3 px-3 py-3 rounded-xl text-left text-slate-700 hover:bg-nursery-50 hover:text-nursery-700 font-medium transition">
+                <i class="fa-solid fa-shield-halved w-5 text-center text-nursery-600"></i>
+                <span>সেটিংস ও প্রাইভেসি</span>
+            </button>
+            <div id="drawer-admin-branding-btn" class="hidden">
+                <button onclick="openSettingsModal('branding')" class="w-full flex items-center gap-3 px-3 py-3 rounded-xl text-left text-amber-800 bg-amber-50 hover:bg-amber-100 font-medium transition">
+                    <i class="fa-solid fa-palette w-5 text-center text-amber-600"></i>
+                    <span>নার্সারির নাম ও লোগো পরিবর্তন</span>
+                </button>
+            </div>
+        </nav>
+
+        <div class="p-4 border-t border-slate-100">
+            <button onclick="logout()" class="w-full flex items-center justify-center gap-2 py-3 rounded-xl bg-red-50 text-red-600 hover:bg-red-100 font-bold transition">
+                <i class="fa-solid fa-right-from-bracket"></i>
+                <span>লগআউট করুন</span>
+            </button>
+        </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 max-w-5xl w-full mx-auto p-3 sm:p-5">
+
+        <!-- ==================== AUTHENTICATION VIEW ==================== -->
+        <section id="auth-section" class="max-w-md mx-auto mt-2 sm:mt-6">
+            <div class="bg-white rounded-3xl shadow-xl border border-slate-100 overflow-hidden">
+                <!-- Auth Tabs -->
+                <div class="flex bg-slate-100 p-1.5 m-4 rounded-2xl">
+                    <button id="tab-login" onclick="switchAuthTab('login')" class="flex-1 py-2.5 rounded-xl font-bold text-sm transition bg-white text-nursery-800 shadow-sm">
+                        লগইন করুন
+                    </button>
+                    <button id="tab-signup" onclick="switchAuthTab('signup')" class="flex-1 py-2.5 rounded-xl font-bold text-sm transition text-slate-500 hover:text-slate-700">
+                        নতুন অ্যাকাউন্ট
+                    </button>
+                </div>
+
+                <!-- LOGIN FORM -->
+                <div id="login-form-container" class="px-5 pb-6">
+                    <div class="text-center mb-5">
+                        <h2 class="text-xl font-bold text-slate-800">স্বাগতম!</h2>
+                        <p class="text-sm text-slate-500">আপনার ৬ সংখ্যার ইউজার আইডি অথবা জিমেইল দিয়ে লগইন করুন</p>
+                    </div>
+
+                    <form onsubmit="handleLogin(event)" class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-1">জিমেইল অথবা ৬ সংখ্যার ইউজার আইডি</label>
+                            <div class="relative">
+                                <i class="fa-solid fa-user absolute left-3.5 top-3.5 text-slate-400"></i>
+                                <input id="login-identifier" type="text" required placeholder="যেমন: 100001 অথবা gmail@com" class="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-200 focus:border-nursery-500 focus:ring-2 focus:ring-nursery-100 outline-none text-sm">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-1">পাসওয়ার্ড</label>
+                            <div class="relative">
+                                <i class="fa-solid fa-lock absolute left-3.5 top-3.5 text-slate-400"></i>
+                                <input id="login-password" type="password" required placeholder="আপনার পাসওয়ার্ড" class="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-200 focus:border-nursery-500 focus:ring-2 focus:ring-nursery-100 outline-none text-sm">
+                            </div>
+                        </div>
+                        <div class="flex justify-end">
+                            <button type="button" onclick="openForgotModal()" class="text-xs font-semibold text-nursery-700 hover:underline">পাসওয়ার্ড ভুলে গেছেন?</button>
+                        </div>
+                        <button type="submit" class="w-full py-3.5 rounded-xl bg-nursery-600 hover:bg-nursery-700 active:scale-[0.98] text-white font-bold shadow-lg shadow-nursery-600/20 transition">
+                            প্রবেশ করুন (Login)
+                        </button>
+                    </form>
+
+                    <!-- Quick Demo Buttons -->
+                    <div class="mt-6 pt-5 border-t border-slate-100">
+                        <p class="text-xs font-semibold text-slate-400 text-center mb-3 uppercase tracking-wider">দ্রুত টেস্ট করার জন্য ডেমো লগইন</p>
+                        <div class="grid grid-cols-3 gap-2">
+                            <button onclick="quickDemoLogin('100001', '1234')" class="flex flex-col items-center p-2.5 rounded-xl bg-blue-50 hover:bg-blue-100 border border-blue-100 transition">
+                                <i class="fa-solid fa-helmet-safety text-blue-600 text-lg mb-1"></i>
+                                <span class="text-xs font-bold text-blue-800">কর্মী</span>
+                                <span class="text-[10px] text-blue-600">100001</span>
+                            </button>
+                            <button onclick="quickDemoLogin('200001', '1234')" class="flex flex-col items-center p-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-100 transition">
+                                <i class="fa-solid fa-clipboard-user text-amber-600 text-lg mb-1"></i>
+                                <span class="text-xs font-bold text-amber-800">ফোরম্যান</span>
+                                <span class="text-[10px] text-amber-600">200001</span>
+                            </button>
+                            <button onclick="quickDemoLogin('300001', '1234')" class="flex flex-col items-center p-2.5 rounded-xl bg-nursery-50 hover:bg-nursery-100 border border-nursery-100 transition">
+                                <i class="fa-solid fa-user-tie text-nursery-700 text-lg mb-1"></i>
+                                <span class="text-xs font-bold text-nursery-900">অ্যাডমিন</span>
+                                <span class="text-[10px] text-nursery-700">300001</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SIGN UP FORM -->
+                <div id="signup-form-container" class="hidden px-5 pb-6">
+                    <div class="text-center mb-4">
+                        <h2 class="text-xl font-bold text-slate-800">নতুন অ্যাকাউন্ট তৈরি করুন</h2>
+                        <p class="text-xs text-slate-500">তথ্য ও বায়োমেট্রিক ভেরিফিকেশন সম্পন্ন করুন</p>
+                    </div>
+
+                    <form onsubmit="handleSignUp(event)" class="space-y-3.5">
+                        <!-- Role Selection -->
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1.5">অ্যাকাউন্টের ধরন নির্বাচন করুন</label>
+                            <div class="grid grid-cols-3 gap-2">
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="signup-role" value="worker" checked class="peer sr-only">
+                                    <div class="p-2 text-center rounded-xl border-2 border-slate-200 peer-checked:border-nursery-600 peer-checked:bg-nursery-50 transition">
+                                        <i class="fa-solid fa-user text-slate-500 peer-checked:text-nursery-600 mb-1"></i>
+                                        <p class="text-xs font-bold">কর্মী</p>
+                                        <p class="text-[10px] text-slate-400">Worker</p>
+                                    </div>
+                                </label>
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="signup-role" value="foreman" class="peer sr-only">
+                                    <div class="p-2 text-center rounded-xl border-2 border-slate-200 peer-checked:border-nursery-600 peer-checked:bg-nursery-50 transition">
+                                        <i class="fa-solid fa-user-check text-slate-500 mb-1"></i>
+                                        <p class="text-xs font-bold">ফোরম্যান</p>
+                                        <p class="text-[10px] text-slate-400">Foreman</p>
+                                    </div>
+                                </label>
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="signup-role" value="admin" class="peer sr-only">
+                                    <div class="p-2 text-center rounded-xl border-2 border-slate-200 peer-checked:border-nursery-600 peer-checked:bg-nursery-50 transition">
+                                        <i class="fa-solid fa-crown text-slate-500 mb-1"></i>
+                                        <p class="text-xs font-bold">অ্যাডমিন</p>
+                                        <p class="text-[10px] text-slate-400">Admin</p>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Profile Photo Upload -->
+                        <div class="flex items-center gap-3 p-2.5 bg-slate-50 rounded-xl border border-slate-200">
+                            <img id="signup-photo-preview" src="https://placehold.co/80x80/e2e8f0/64748b?text=Photo" class="w-12 h-12 rounded-full object-cover border border-slate-300 shrink-0">
+                            <div class="flex-1 min-w-0">
+                                <label class="block text-xs font-bold text-slate-700 mb-1">প্রোফাইল ফটো আপলোড</label>
+                                <input id="signup-photo" type="file" accept="image/*" onchange="previewImage(this, 'signup-photo-preview')" class="text-xs w-full file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:bg-nursery-600 file:text-white file:text-xs file:font-semibold">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 gap-3">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">পূর্ণ নাম</label>
+                                <input id="signup-name" type="text" required placeholder="যেমন: মোঃ রহিম উদ্দিন" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-nursery-500 outline-none text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">জিমেইল (Gmail)</label>
+                                <input id="signup-email" type="email" required placeholder="example@gmail.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-nursery-500 outline-none text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">পাসওয়ার্ড</label>
+                                <input id="signup-password" type="password" required minlength="4" placeholder="কমপক্ষে ৪ সংখ্যার পাসওয়ার্ড" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-nursery-500 outline-none text-sm">
+                            </div>
+                        </div>
+
+                        <!-- Biometric Verifications -->
+                        <div class="grid grid-cols-2 gap-2.5 pt-1">
+                            <button type="button" id="btn-verify-finger" onclick="simulateBiometric('finger', 'signup')" class="flex flex-col items-center justify-center gap-1 p-3 rounded-xl border-2 border-dashed border-slate-300 hover:border-nursery-500 bg-slate-50 transition">
+                                <i class="fa-solid fa-fingerprint text-2xl text-slate-500" id="icon-signup-finger"></i>
+                                <span class="text-xs font-bold text-slate-700" id="text-signup-finger">ফিঙ্গারপ্রিন্ট যুক্ত করুন</span>
+                            </button>
+                            <button type="button" id="btn-verify-face" onclick="simulateBiometric('face', 'signup')" class="flex flex-col items-center justify-center gap-1 p-3 rounded-xl border-2 border-dashed border-slate-300 hover:border-nursery-500 bg-slate-50 transition">
+                                <i class="fa-solid fa-face-smile text-2xl text-slate-500" id="icon-signup-face"></i>
+                                <span class="text-xs font-bold text-slate-700" id="text-signup-face">ফেইস আইডি ভেরিফাই</span>
+                            </button>
+                        </div>
+
+                        <button type="submit" class="w-full py-3.5 rounded-xl bg-nursery-600 hover:bg-nursery-700 text-white font-bold shadow-lg shadow-nursery-600/20 transition mt-2">
+                            অ্যাকাউন্ট তৈরি করুন
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== WORKER DASHBOARD ==================== -->
+        <section id="worker-dashboard" class="hidden space-y-5">
+            <!-- Profile Welcome Banner -->
+            <div class="bg-gradient-to-r from-nursery-800 to-nursery-600 rounded-3xl p-5 text-white shadow-lg flex items-center gap-4">
+                <img id="worker-dash-avatar" src="" class="w-16 h-16 rounded-2xl object-cover border-2 border-white/40 shrink-0 bg-white/10">
+                <div class="min-w-0 flex-1">
+                    <p class="text-xs text-nursery-100">স্বাগতম (কর্মী প্যানেল)</p>
+                    <h2 id="worker-dash-name" class="text-xl font-bold truncate">নাম</h2>
+                    <div class="flex flex-wrap items-center gap-2 mt-1">
+                        <span class="text-[11px] bg-white/20 px-2 py-0.5 rounded-lg font-semibold">ID: <span id="worker-dash-uid"></span></span>
+                        <span class="text-[11px] bg-emerald-400/20 border border-emerald-300/30 px-2 py-0.5 rounded-lg">ব্যক্তিগত প্রোফাইল (সুরক্ষিত)</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Salary & Attendance Summary Cards -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100">
+                    <p class="text-xs text-slate-500 font-semibold">মাসিক বেতন</p>
+                    <p class="text-xl font-bold text-slate-800 mt-1"><span id="w-stat-salary">0</span> <span class="text-xs font-normal">SAR</span></p>
+                </div>
+                <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100">
+                    <p class="text-xs text-slate-500 font-semibold">অনুমোদিত হাজিরা</p>
+                    <p class="text-xl font-bold text-nursery-600 mt-1"><span id="w-stat-present">0</span> <span class="text-xs font-normal">শিফট</span></p>
+                </div>
+                <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100">
+                    <p class="text-xs text-slate-500 font-semibold">মোট অগ্রিম (কনফার্মড)</p>
+                    <p class="text-xl font-bold text-amber-600 mt-1"><span id="w-stat-advance">0</span> <span class="text-xs font-normal">SAR</span></p>
+                </div>
+                <div class="bg-nursery-50 p-4 rounded-2xl shadow-sm border border-nursery-200">
+                    <p class="text-xs text-nursery-800 font-semibold">অবশিষ্ট পাওনা বেতন</p>
+                    <p class="text-xl font-bold text-nursery-900 mt-1"><span id="w-stat-net">0</span> <span class="text-xs font-normal">SAR</span></p>
+                </div>
+            </div>
+
+            <!-- Pending Advance Confirmations (Crucial Anti-Dispute Feature) -->
+            <div id="worker-pending-advances-box" class="hidden bg-amber-50 border border-amber-200 rounded-2xl p-4">
+                <h3 class="font-bold text-amber-900 flex items-center gap-2 mb-3">
+                    <i class="fa-solid fa-triangle-exclamation text-amber-600"></i>
+                    অগ্রিম টাকার কনফার্মেশন বাকি আছে
+                </h3>
+                <div id="worker-pending-advances-list" class="space-y-2.5"></div>
+            </div>
+
+            <!-- Shift Attendance Check-In Buttons -->
+            <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-100">
+                <div class="flex items-center justify-between mb-4">
+                    <div>
+                        <h3 class="font-bold text-slate-800 text-lg">দৈনিক হাজিরা দিন</h3>
+                        <p class="text-xs text-slate-500">ফিঙ্গারপ্রিন্ট দিয়ে হাজিরা জমা দিন — ফোরম্যান এপ্রুভ করবেন</p>
+                    </div>
+                    <i class="fa-solid fa-fingerprint text-2xl text-nursery-500"></i>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <button onclick="openAttendanceFingerprint('Morning Shift (সকাল ৬টা - ১২টা)')" class="flex items-center gap-3 p-4 rounded-2xl bg-sky-50 hover:bg-sky-100 border border-sky-200 text-left transition active:scale-[0.98]">
+                        <div class="w-12 h-12 rounded-xl bg-sky-500 text-white flex items-center justify-center text-xl shrink-0">
+                            <i class="fa-solid fa-sun"></i>
+                        </div>
+                        <div>
+                            <p class="font-bold text-sky-900">সকালের শিফট</p>
+                            <p class="text-xs text-sky-700">সকাল ৬:০০ - দুপুর ১২:০০</p>
+                        </div>
+                    </button>
+                    <button onclick="openAttendanceFingerprint('Afternoon Shift (দুপুর ২টা - ৬টা)')" class="flex items-center gap-3 p-4 rounded-2xl bg-orange-50 hover:bg-orange-100 border border-orange-200 text-left transition active:scale-[0.98]">
+                        <div class="w-12 h-12 rounded-xl bg-orange-500 text-white flex items-center justify-center text-xl shrink-0">
+                            <i class="fa-solid fa-cloud-sun"></i>
+                        </div>
+                        <div>
+                            <p class="font-bold text-orange-900">দুপুরের শিফট</p>
+                            <p class="text-xs text-orange-700">দুপুর ২:০০ - সন্ধ্যা ৬:০০</p>
+                        </div>
+                    </button>
+                </div>
+            </div>
+
+            <!-- My Attendance History -->
+            <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-100">
+                <h3 class="font-bold text-slate-800 mb-3 flex items-center gap-2">
+                    <i class="fa-solid fa-clock-rotate-left text-nursery-600"></i>
+                    আমার হাজিরার ইতিহাস
+                </h3>
+                <div id="worker-attendance-list" class="space-y-2.5 max-h-80 overflow-y-auto no-scrollbar"></div>
+            </div>
+
+            <!-- My Advance History -->
+            <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-100">
+                <h3 class="font-bold text-slate-800 mb-3 flex items-center gap-2">
+                    <i class="fa-solid fa-hand-holding-dollar text-amber-600"></i>
+                    আমার অগ্রিম টাকার হিসাব
+                </h3>
+                <div id="worker-advance-history-list" class="space-y-2.5 max-h-72 overflow-y-auto no-scrollbar"></div>
+            </div>
+        </section>
+
+        <!-- ==================== FOREMAN DASHBOARD ==================== -->
+        <section id="foreman-dashboard" class="hidden space-y-5">
+            <!-- Foreman Banner -->
+            <div class="bg-gradient-to-r from-amber-700 to-amber-500 rounded-3xl p-5 text-white shadow-lg flex items-center gap-4">
+                <img id="foreman-dash-avatar" src="" class="w-14 h-14 rounded-2xl object-cover border-2 border-white/40 shrink-0 bg-white/10">
+                <div class="min-w-0 flex-1">
+                    <p class="text-xs text-amber-100">ফোরম্যান প্যানেল (Foreman)</p>
+                    <h2 id="foreman-dash-name" class="text-xl font-bold truncate">নাম</h2>
+                    <span class="text-[11px] bg-white/20 px-2 py-0.5 rounded-lg font-semibold">ID: <span id="foreman-dash-uid"></span></span>
+                </div>
+            </div>
+
+            <!-- Attendance Approval Queue -->
+            <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-100">
+                <div class="flex items-center justify-between mb-3">
+                    <h3 class="font-bold text-slate-800 flex items-center gap-2">
+                        <i class="fa-solid fa-clipboard-check text-nursery-600"></i>
+                        অপেক্ষমান হাজিরা (Approve/Reject)
+                    </h3>
+                    <span id="foreman-pending-count" class="bg-red-100 text-red-700 text-xs font-bold px-2.5 py-0.5 rounded-full">0</span>
+                </div>
+                <div id="foreman-pending-list" class="space-y-3"></div>
+            </div>
+
+            <!-- Quick Forms: Advance Entry & Daily Sales/Expense -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- Log Worker Advance -->
+                <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-100">
+                    <h3 class="font-bold text-slate-800 mb-3 flex items-center gap-2">
+                        <i class="fa-solid fa-money-bill-transfer text-amber-600"></i>
+                        কর্মীর অগ্রিম টাকা এন্ট্রি
+                    </h3>
+                    <form onsubmit="handleForemanAddAdvance(event)" class="space-y-3">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">কর্মী নির্বাচন করুন</label>
+                            <select id="adv-worker-select" required class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-nursery-500"></select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">টাকার পরিমাণ (SAR)</label>
+                            <input id="adv-amount" type="number" min="1" required placeholder="যেমন: 200" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-nursery-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">মন্তব্য (ঐচ্ছিক)</label>
+                            <input id="adv-note" type="text" placeholder="যেমন: বাড়িতে পাঠানোর জন্য" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-nursery-500">
+                        </div>
+                        <button type="submit" class="w-full py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-sm transition">
+                            অগ্রিম পাঠান (কর্মীর কনফার্মেশনের জন্য)
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Daily Sales & Expenses -->
+                <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-100">
+                    <h3 class="font-bold text-slate-800 mb-3 flex items-center gap-2">
+                        <i class="fa-solid fa-book text-nursery-600"></i>
+                        দৈনিক গাছ বিক্রি ও খরচ
+                    </h3>
+                    <form onsubmit="handleForemanAddFinance(event)" class="space-y-3">
+                        <div class="grid grid-cols-2 gap-2">
+                            <label class="cursor-pointer">
+                                <input type="radio" name="fin-type" value="sale" checked class="peer sr-only">
+                                <div class="py-2 text-center rounded-xl border-2 border-slate-200 peer-checked:border-emerald-600 peer-checked:bg-emerald-50 text-xs font-bold">গাছ বিক্রি (+)</div>
+                            </label>
+                            <label class="cursor-pointer">
+                                <input type="radio" name="fin-type" value="expense" class="peer sr-only">
+                                <div class="py-2 text-center rounded-xl border-2 border-slate-200 peer-checked:border-red-600 peer-checked:bg-red-50 text-xs font-bold">খরচ (-)</div>
+                            </label>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">টাকার পরিমাণ (SAR)</label>
+                            <input id="fin-amount" type="number" min="1" required placeholder="যেমন: 350" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-nursery-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">বিবরণ</label>
+                            <input id="fin-desc" type="text" required placeholder="যেমন: ১০টি ফুল গাছ বিক্রি / সার ক্রয়" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-nursery-500">
+                        </div>
+                        <button type="submit" class="w-full py-2.5 rounded-xl bg-nursery-600 hover:bg-nursery-700 text-white font-bold text-sm transition">
+                            হিসাব সেভ করুন
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Foreman Activity Log -->
+            <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-100">
+                <h3 class="font-bold text-slate-800 mb-3 flex items-center gap-2">
+                    <i class="fa-solid fa-list-check text-slate-600"></i>
+                    আমার কার্যক্রমের ইতিহাস (Activity Log)
+                </h3>
+                <div id="foreman-own-audit-list" class="space-y-2 max-h-64 overflow-y-auto no-scrollbar"></div>
+            </div>
+        </section>
+
+        <!-- ==================== ADMIN DASHBOARD ==================== -->
+        <section id="admin-dashboard" class="hidden space-y-5">
+            <!-- Admin Banner -->
+            <div class="bg-gradient-to-r from-slate-900 to-nursery-900 rounded-3xl p-5 text-white shadow-lg flex items-center justify-between gap-4">
+                <div class="flex items-center gap-3 min-w-0">
+                    <img id="admin-dash-avatar" src="" class="w-14 h-14 rounded-2xl object-cover border-2 border-nursery-400 shrink-0 bg-white/10">
+                    <div class="min-w-0">
+                        <p class="text-xs text-nursery-300">অ্যাডমিন / মালিক প্যানেল</p>
+                        <h2 id="admin-dash-name" class="text-xl font-bold truncate">নাম</h2>
+                        <span class="text-[11px] bg-white/15 px-2 py-0.5 rounded-lg">ID: <span id="admin-dash-uid"></span></span>
+                    </div>
+                </div>
+                <button onclick="openSettingsModal('branding')" class="bg-nursery-600 hover:bg-nursery-500 px-3 py-2 rounded-xl text-xs font-bold shrink-0 flex items-center gap-1.5 transition">
+                    <i class="fa-solid fa-pen-to-square"></i>
+                    <span class="hidden sm:inline">নাম ও লোগো</span>
+                </button>
+            </div>
+
+            <!-- Admin Top Metrics -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100">
+                    <p class="text-xs text-slate-500 font-semibold">মোট কর্মী</p>
+                    <p id="a-stat-workers" class="text-2xl font-bold text-slate-800 mt-1">0</p>
+                </div>
+                <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100">
+                    <p class="text-xs text-slate-500 font-semibold">মোট গাছ বিক্রি</p>
+                    <p class="text-2xl font-bold text-emerald-600 mt-1"><span id="a-stat-sales">0</span> <span class="text-xs font-normal">SAR</span></p>
+                </div>
+                <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100">
+                    <p class="text-xs text-slate-500 font-semibold">মোট খরচ</p>
+                    <p class="text-2xl font-bold text-red-600 mt-1"><span id="a-stat-expenses">0</span> <span class="text-xs font-normal">SAR</span></p>
+                </div>
+                <div class="bg-nursery-50 p-4 rounded-2xl shadow-sm border border-nursery-200">
+                    <p class="text-xs text-nursery-800 font-semibold">নিট আয় (বিক্রি-খরচ)</p>
+                    <p class="text-2xl font-bold text-nursery-900 mt-1"><span id="a-stat-net">0</span> <span class="text-xs font-normal">SAR</span></p>
+                </div>
+            </div>
+
+            <!-- Admin Branding Card -->
+            <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-100">
+                <h3 class="font-bold text-slate-800 mb-3 flex items-center gap-2">
+                    <i class="fa-solid fa-palette text-nursery-600"></i>
+                    নার্সারির নাম ও লোগো পরিবর্তন (Branding Settings)
+                </h3>
+                <div class="flex flex-col sm:flex-row items-start sm:items-center gap-4">
+                    <div class="w-16 h-16 rounded-2xl bg-nursery-50 border border-nursery-200 flex items-center justify-center overflow-hidden shrink-0">
+                        <img id="admin-branding-preview" src="" class="hidden w-full h-full object-cover">
+                        <i id="admin-branding-default" class="fa-solid fa-seedling text-3xl text-nursery-600"></i>
+                    </div>
+                    <div class="flex-1 w-full grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <input id="admin-nursery-name-input" type="text" placeholder="নার্সারির নাম লিখুন" class="px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-nursery-500">
+                        <input id="admin-nursery-logo-input" type="file" accept="image/*" onchange="handleLogoUpload(this)" class="text-xs file:mr-2 file:py-2 file:px-3 file:rounded-xl file:border-0 file:bg-nursery-100 file:text-nursery-800 file:font-bold">
+                    </div>
+                    <button onclick="saveNurseryName()" class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-nursery-600 hover:bg-nursery-700 text-white font-bold text-sm shrink-0 transition">
+                        সেভ করুন
+                    </button>
+                </div>
+            </div>
+
+            <!-- FOREMAN AUDIT LOG (Crucial Feature) -->
+            <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-100">
+                <div class="flex items-center justify-between mb-3">
+                    <h3 class="font-bold text-slate-800 flex items-center gap-2">
+                        <i class="fa-solid fa-shield-halved text-indigo-600"></i>
+                        ফোরম্যান অ্যাক্টিভিটি লগ (তারিখ ও সময়সহ)
+                    </h3>
+                    <span class="text-[11px] bg-indigo-50 text-indigo-700 font-bold px-2.5 py-1 rounded-full">রিয়েল-টাইম অডিট</span>
+                </div>
+                <div id="admin-audit-log-list" class="space-y-2.5 max-h-72 overflow-y-auto no-scrollbar"></div>
+            </div>
+
+            <!-- All Workers Summary Table -->
+            <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-100">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+                    <h3 class="font-bold text-slate-800 flex items-center gap-2">
+                        <i class="fa-solid fa-users text-nursery-600"></i>
+                        সকল কর্মীর তালিকা ও বেতনের হিসাব
+                    </h3>
+                    <input id="admin-worker-search" oninput="renderAdminDashboard()" type="text" placeholder="নাম বা আইডি খুঁজুন..." class="px-3 py-1.5 rounded-xl border border-slate-200 text-xs outline-none focus:border-nursery-500">
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-sm">
+                        <thead class="bg-slate-50 text-slate-600 text-xs uppercase">
+                            <tr>
+                                <th class="p-3 rounded-l-xl">কর্মী</th>
+                                <th class="p-3">আইডি</th>
+                                <th class="p-3">হাজিরা</th>
+                                <th class="p-3">অগ্রিম</th>
+                                <th class="p-3 rounded-r-xl text-right">পাওনা বেতন</th>
+                            </tr>
+                        </thead>
+                        <tbody id="admin-workers-tbody" class="divide-y divide-slate-100"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Sales & Expenses Log -->
+            <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-100">
+                <h3 class="font-bold text-slate-800 mb-3 flex items-center gap-2">
+                    <i class="fa-solid fa-receipt text-emerald-600"></i>
+                    গাছ বিক্রি ও খরচের খাতা
+                </h3>
+                <div id="admin-finance-list" class="space-y-2 max-h-64 overflow-y-auto no-scrollbar"></div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ==================== MODALS ==================== -->
+
+    <!-- Biometric Scanner Modal -->
+    <div id="biometric-modal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-xs w-full p-6 text-center shadow-2xl">
+            <h3 id="bio-modal-title" class="text-lg font-bold text-slate-800 mb-1">ফিঙ্গারপ্রিন্ট ভেরিফিকেশন</h3>
+            <p id="bio-modal-subtitle" class="text-xs text-slate-500 mb-5">স্ক্যানারে আঙুল রেখে ভেরিফাই করুন</p>
+            <div class="relative w-28 h-28 mx-auto rounded-2xl bg-nursery-50 border-2 border-nursery-300 flex items-center justify-center overflow-hidden mb-5">
+                <i id="bio-modal-icon" class="fa-solid fa-fingerprint text-6xl text-nursery-600"></i>
+                <div id="bio-scan-bar" class="scan-line hidden"></div>
+            </div>
+            <p id="bio-modal-status" class="text-sm font-bold text-nursery-700 min-h-[20px]"></p>
+            <button id="bio-cancel-btn" onclick="closeBiometricModal()" class="mt-4 w-full py-2.5 rounded-xl bg-slate-100 text-slate-600 font-bold text-sm">বাতিল</button>
+        </div>
+    </div>
+
+    <!-- Settings / Profile Modal -->
+    <div id="settings-modal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-5 shadow-2xl">
+            <div class="flex items-center justify-between mb-4">
+                <h3 id="settings-modal-title" class="text-lg font-bold text-slate-800">সেটিংস</h3>
+                <button onclick="closeSettingsModal()" class="p-1.5 text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-xl"></i></button>
+            </div>
+            <div id="settings-modal-body"></div>
+        </div>
+    </div>
+
+    <!-- Forgot Password Modal -->
+    <div id="forgot-modal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-5 shadow-2xl">
+            <div class="flex items-center justify-between mb-3">
+                <h3 class="text-lg font-bold text-slate-800">পাসওয়ার্ড রিসেট</h3>
+                <button onclick="closeForgotModal()" class="p-1.5 text-slate-400"><i class="fa-solid fa-xmark text-xl"></i></button>
+            </div>
+            <p class="text-xs text-slate-500 mb-3">আপনার অ্যাকাউন্টের জিমেইল অথবা ৬ সংখ্যার ইউজার আইডি দিন:</p>
+            <input id="forgot-input" type="text" placeholder="জিমেইল বা ইউজার আইডি" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm mb-3 outline-none focus:border-nursery-500">
+            <button onclick="handleForgotPassword()" class="w-full py-2.5 rounded-xl bg-nursery-600 text-white font-bold text-sm">রিসেট লিংক পাঠান</button>
+        </div>
+    </div>
+
+    <!-- New User ID Success Modal -->
+    <div id="uid-success-modal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-xs w-full p-6 text-center shadow-2xl">
+            <div class="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto mb-3 text-3xl">
+                <i class="fa-solid fa-circle-check"></i>
+            </div>
+            <h3 class="text-lg font-bold text-slate-800">অ্যাকাউন্ট সফল হয়েছে!</h3>
+            <p class="text-xs text-slate-500 mt-1">পরবর্তীতে লগইন করার জন্য আপনার ৬ সংখ্যার ইউজার আইডিটি সংরক্ষণ করুন:</p>
+            <div id="generated-uid-display" class="text-3xl font-extrabold tracking-widest text-nursery-800 bg-nursery-50 border-2 border-nursery-200 rounded-2xl py-3 my-4">000000</div>
+            <button onclick="closeUidSuccessModal()" class="w-full py-3 rounded-xl bg-nursery-600 text-white font-bold">ড্যাশবোর্ডে প্রবেশ করুন</button>
+        </div>
+    </div>
+
+    <script>
+        // ==================== STORAGE & DEFAULT DATA ====================
+        const DB_KEY = 'nursery_smart_hr_v1';
+
+        const defaultState = {
+            branding: {
+                name: 'আল-বারাকা নার্সারি',
+                logo: ''
+            },
+            users: [
+                {
+                    id: '100001',
+                    name: 'মোঃ করিম উদ্দিন',
+                    email: 'worker@nursery.com',
+                    password: '1234',
+                    role: 'worker',
+                    salary: 1500,
+                    photo: 'https://placehold.co/100x100/0284c7/ffffff?text=K',
+                    fingerVerified: true,
+                    faceVerified: true,
+                    bioEnabled: true,
+                    notifEnabled: true
+                },
+                {
+                    id: '200001',
+                    name: 'আব্দুল মালেক',
+                    email: 'foreman@nursery.com',
+                    password: '1234',
+                    role: 'foreman',
+                    salary: 2200,
+                    photo: 'https://placehold.co/100x100/d97706/ffffff?text=M',
+                    fingerVerified: true,
+                    faceVerified: true,
+                    bioEnabled: true,
+                    notifEnabled: true
+                },
+                {
+                    id: '300001',
+                    name: 'শেখ আব্দুল্লাহ (মালিক)',
+                    email: 'admin@nursery.com',
+                    password: '1234',
+                    role: 'admin',
+                    salary: 0,
+                    photo: 'https://placehold.co/100x100/065f46/ffffff?text=A',
+                    fingerVerified: true,
+                    faceVerified: true,
+                    bioEnabled: true,
+                    notifEnabled: true
+                }
+            ],
+            attendance: [
+                {
+                    id: 'att-1',
+                    workerId: '100001',
+                    workerName: 'মোঃ করিম উদ্দিন',
+                    shift: 'Morning Shift (সকাল ৬টা - ১২টা)',
+                    timestamp: '27/12/2026, 06:02 AM',
+                    status: 'approved',
+                    actionBy: 'আব্দুল মালেক'
+                },
+                {
+                    id: 'att-2',
+                    workerId: '100001',
+                    workerName: 'মোঃ করিম উদ্দিন',
+                    shift: 'Afternoon Shift (দুপুর ২টা - ৬টা)',
+                    timestamp: '27/12/2026, 01:58 PM',
+                    status: 'pending',
+                    actionBy: null
+                }
+            ],
+            advances: [
+                {
+                    id: 'adv-1',
+                    workerId: '100001',
+                    workerName: 'মোঃ করিম উদ্দিন',
+                    amount: 200,
+                    note: 'ব্যক্তিগত প্রয়োজনে অগ্রিম',
+                    timestamp: '25/12/2026, 05:15 PM',
+                    addedBy: 'আব্দুল মালেক',
+                    status: 'confirmed'
+                },
+                {
+                    id: 'adv-2',
+                    workerId: '100001',
+                    workerName: 'মোঃ করিম উদ্দিন',
+                    amount: 100,
+                    note: 'খাবারের জন্য সলাফ',
+                    timestamp: '27/12/2026, 04:20 PM',
+                    addedBy: 'আব্দুল মালেক',
+                    status: 'pending'
+                }
+            ],
+            finances: [
+                {
+                    id: 'fin-1',
+                    type: 'sale',
+                    amount: 850,
+                    desc: '১৫টি শোভাময় গাছ ও টব বিক্রি',
+                    timestamp: '27/12/2026, 11:30 AM',
+                    addedBy: 'আব্দুল মালেক'
+                },
+                {
+                    id: 'fin-2',
+                    type: 'expense',
+                    amount: 120,
+                    desc: 'নার্সারির পানির পাম্প মেরামত ও সার ক্রয়',
+                    timestamp: '27/12/2026, 03:10 PM',
+                    addedBy: 'আব্দুল মালেক'
+                }
+            ],
+            auditLogs: [
+                {
+                    id: 'log-1',
+                    foremanName: 'আব্দুল মালেক',
+                    action: 'হাজিরা অনুমোদন (Approve)',
+                    target: 'মোঃ করিম উদ্দিন (100001) - Morning Shift',
+                    timestamp: '27/12/2026, 06:15 AM'
+                },
+                {
+                    id: 'log-2',
+                    foremanName: 'আব্দুল মালেক',
+                    action: 'গাছ বিক্রি এন্ট্রি (+850 SAR)',
+                    target: '১৫টি শোভাময় গাছ ও টব বিক্রি',
+                    timestamp: '27/12/2026, 11:30 AM'
+                }
+            ],
+            currentUserId: null
+        };
+
+        let state = JSON.parse(localStorage.getItem(DB_KEY)) || defaultState;
+        let signupBioStatus = { finger: false, face: false };
+        let signupPhotoData = '';
+
+        function saveState() {
+            localStorage.setItem(DB_KEY, JSON.stringify(state));
+        }
+
+        function getCurrentTimestamp() {
+            const now = new Date();
+            const d = String(now.getDate()).padStart(2, '0');
+            const m = String(now.getMonth() + 1).padStart(2, '0');
+            const y = now.getFullYear();
+            let hours = now.getHours();
+            const ampm = hours >= 12 ? 'PM' : 'AM';
+            hours = hours % 12 || 12;
+            const mins = String(now.getMinutes()).padStart(2, '0');
+            return `${d}/${m}/${y}, ${String(hours).padStart(2, '0')}:${mins} ${ampm}`;
+        }
+
+        function getCurrentUser() {
+            return state.users.find(u => u.id === state.currentUserId) || null;
+        }
+
+        // ==================== LIVE DIGITAL CLOCK ====================
+        function updateClock() {
+            const now = new Date();
+            const d = String(now.getDate()).padStart(2, '0');
+            const m = String(now.getMonth() + 1).padStart(2, '0');
+            const y = now.getFullYear();
+            let hours = now.getHours();
+            const ampm = hours >= 12 ? 'PM' : 'AM';
+            hours = hours % 12 || 12;
+            const mins = String(now.getMinutes()).padStart(2, '0');
+            const secs = String(now.getSeconds()).padStart(2, '0');
+
+            document.getElementById('live-time').textContent = `${String(hours).padStart(2, '0')}:${mins}:${secs} ${ampm}`;
+            document.getElementById('live-date').textContent = `${d}/${m}/${y}`;
+        }
+        setInterval(updateClock, 1000);
+        updateClock();
+
+        // ==================== TOAST NOTIFICATIONS ====================
+        function showToast(msg, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const colors = {
+                success: 'bg-emerald-600 text-white',
+                error: 'bg-red-600 text-white',
+                info: 'bg-slate-800 text-white'
+            };
+            toast.className = `${colors[type] || colors.info} px-4 py-3 rounded-2xl shadow-xl text-sm font-semibold flex items-center gap-2 pointer-events-auto transition-all duration-300`;
+            toast.innerHTML = `<i class="fa-solid ${type === 'error' ? 'fa-circle-exclamation' : 'fa-circle-check'}"></i><span>${msg}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        // ==================== BRANDING ====================
+        function applyBranding() {
+            document.getElementById('header-nursery-name').textContent = state.branding.name || 'আল-বারাকা নার্সারি';
+            const logoImg = document.getElementById('header-logo-img');
+            const defaultIcon = document.getElementById('header-default-icon');
+            const adminPreview = document.getElementById('admin-branding-preview');
+            const adminDefault = document.getElementById('admin-branding-default');
+
+            if (state.branding.logo) {
+                logoImg.src = state.branding.logo;
+                logoImg.classList.remove('hidden');
+                defaultIcon.classList.add('hidden');
+                if (adminPreview) {
+                    adminPreview.src = state.branding.logo;
+                    adminPreview.classList.remove('hidden');
+                    adminDefault.classList.add('hidden');
+                }
+            } else {
+                logoImg.classList.add('hidden');
+                defaultIcon.classList.remove('hidden');
+                if (adminPreview) {
+                    adminPreview.classList.add('hidden');
+                    adminDefault.classList.remove('hidden');
+                }
+            }
+            const nameInput = document.getElementById('admin-nursery-name-input');
+            if (nameInput) nameInput.value = state.branding.name;
+        }
+
+        function handleLogoUpload(input) {
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    state.branding.logo = e.target.result;
+                    saveState();
+                    applyBranding();
+                    showToast('নার্সারির লোগো আপডেট হয়েছে!');
+                };
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        function saveNurseryName() {
+            const val = document.getElementById('admin-nursery-name-input').value.trim();
+            if (!val) return showToast('নার্সারির নাম লিখুন', 'error');
+            state.branding.name = val;
+            saveState();
+            applyBranding();
+            showToast('নার্সারির নাম পরিবর্তন হয়েছে!');
+        }
+
+        // ==================== AUTHENTICATION ====================
+        function switchAuthTab(tab) {
+            const loginTab = document.getElementById('tab-login');
+            const signupTab = document.getElementById('tab-signup');
+            const loginForm = document.getElementById('login-form-container');
+            const signupForm = document.getElementById('signup-form-container');
+
+            if (tab === 'login') {
+                loginTab.className = 'flex-1 py-2.5 rounded-xl font-bold text-sm transition bg-white text-nursery-800 shadow-sm';
+                signupTab.className = 'flex-1 py-2.5 rounded-xl font-bold text-sm transition text-slate-500 hover:text-slate-700';
+                loginForm.classList.remove('hidden');
+                signupForm.classList.add('hidden');
+            } else {
+                signupTab.className = 'flex-1 py-2.5 rounded-xl font-bold text-sm transition bg-white text-nursery-800 shadow-sm';
+                loginTab.className = 'flex-1 py-2.5 rounded-xl font-bold text-sm transition text-slate-500 hover:text-slate-700';
+                signupForm.classList.remove('hidden');
+                loginForm.classList.add('hidden');
+            }
+        }
+
+        function previewImage(input, previewId) {
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    document.getElementById(previewId).src = e.target.result;
+                    if (previewId === 'signup-photo-preview') {
+                        signupPhotoData = e.target.result;
+                    }
+                };
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        function simulateBiometric(type, context) {
+            const modal = document.getElementById('biometric-modal');
+            const title = document.getElementById('bio-modal-title');
+            const subtitle = document.getElementById('bio-modal-subtitle');
+            const icon = document.getElementById('bio-modal-icon');
+            const scanBar = document.getElementById('bio-scan-bar');
+            const status = document.getElementById('bio-modal-status');
+
+            title.textContent = type === 'finger' ? 'ফিঙ্গারপ্রিন্ট স্ক্যান' : 'ফেইস আইডি ভেরিফিকেশন';
+            subtitle.textContent = type === 'finger' ? 'আঙুলের ছাপ যাচাই করা হচ্ছে...' : 'মুখমণ্ডল স্ক্যান করা হচ্ছে...';
+            icon.className = type === 'finger' ? 'fa-solid fa-fingerprint text-6xl text-nursery-600' : 'fa-solid fa-face-smile text-6xl text-nursery-600';
+            status.textContent = 'স্ক্যান চলছে...';
+            scanBar.classList.remove('hidden');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+
+            setTimeout(() => {
+                scanBar.classList.add('hidden');
+                status.textContent = 'ভেরিফিকেশন সফল!';
+                if (context === 'signup') {
+                    signupBioStatus[type] = true;
+                    const btn = document.getElementById(`btn-verify-${type}`);
+                    const txt = document.getElementById(`text-signup-${type}`);
+                    const ic = document.getElementById(`icon-signup-${type}`);
+                    btn.classList.replace('border-slate-300', 'border-emerald-500');
+                    btn.classList.replace('bg-slate-50', 'bg-emerald-50');
+                    ic.classList.replace('text-slate-500', 'text-emerald-600');
+                    txt.textContent = type === 'finger' ? 'ফিঙ্গারপ্রিন্ট যুক্ত' : 'ফেইস আইডি ভেরিফায়েড';
+                }
+                setTimeout(() => {
+                    closeBiometricModal();
+                }, 700);
+            }, 1300);
+        }
+
+        function closeBiometricModal() {
+            const modal = document.getElementById('biometric-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function generateUnique6DigitId() {
+            let id;
+            do {
+                id = String(Math.floor(100000 + Math.random() * 900000));
+            } while (state.users.some(u => u.id === id));
+            return id;
+        }
+
+        function handleSignUp(e) {
+            e.preventDefault();
+            const role = document.querySelector('input[name="signup-role"]:checked').value;
+            const name = document.getElementById('signup-name').value.trim();
+            const email = document.getElementById('signup-email').value.trim().toLowerCase();
+            const password = document.getElementById('signup-password').value;
+
+            if (state.users.some(u => u.email.toLowerCase() === email)) {
+                return showToast('এই জিমেইল দিয়ে আগেই অ্যাকাউন্ট খোলা হয়েছে!', 'error');
+            }
+            if (!signupBioStatus.finger || !signupBioStatus.face) {
+                return showToast('দয়া করে ফিঙ্গারপ্রিন্ট ও ফেইস আইডি ভেরিফাই করুন!', 'error');
+            }
+
+            const newId = generateUnique6DigitId();
+            const newUser = {
+                id: newId,
+                name,
+                email,
+                password,
+                role,
+                salary: role === 'worker' ? 1500 : (role === 'foreman' ? 2200 : 0),
+                photo: signupPhotoData || `https://placehold.co/100x100/059669/ffffff?text=${encodeURIComponent(name.charAt(0))}`,
+                fingerVerified: true,
+                faceVerified: true,
+                bioEnabled: true,
+                notifEnabled: true
+            };
+
+            state.users.push(newUser);
+            state.currentUserId = newId;
+            saveState();
+
+            document.getElementById('generated-uid-display').textContent = newId;
+            const modal = document.getElementById('uid-success-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeUidSuccessModal() {
+            const modal = document.getElementById('uid-success-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            renderApp();
+        }
+
+        function handleLogin(e) {
+            e.preventDefault();
+            const identifier = document.getElementById('login-identifier').value.trim().toLowerCase();
+            const password = document.getElementById('login-password').value;
+
+            const user = state.users.find(u =>
+                (u.id === identifier || u.email.toLowerCase() === identifier) && u.password === password
+            );
+
+            if (!user) {
+                return showToast('ইউজার আইডি/জিমেইল অথবা পাসওয়ার্ড ভুল হয়েছে!', 'error');
+            }
+
+            state.currentUserId = user.id;
+            saveState();
+            showToast(`স্বাগতম, ${user.name}!`);
+            renderApp();
+        }
+
+        function quickDemoLogin(id, pass) {
+            document.getElementById('login-identifier').value = id;
+            document.getElementById('login-password').value = pass;
+            handleLogin({ preventDefault: () => {} });
+        }
+
+        function logout() {
+            toggleDrawer(false);
+            state.currentUserId = null;
+            saveState();
+            renderApp();
+            showToast('সফলভাবে লগআউট হয়েছেন', 'info');
+        }
+
+        function openForgotModal() {
+            document.getElementById('forgot-modal').classList.remove('hidden');
+            document.getElementById('forgot-modal').classList.add('flex');
+        }
+        function closeForgotModal() {
+            document.getElementById('forgot-modal').classList.add('hidden');
+            document.getElementById('forgot-modal').classList.remove('flex');
+        }
+        function handleForgotPassword() {
+            const val = document.getElementById('forgot-input').value.trim();
+            if (!val) return showToast('জিমেইল বা ইউজার আইডি লিখুন', 'error');
+            closeForgotModal();
+            showToast('পাসওয়ার্ড রিসেট নির্দেশনা আপনার জিমেইলে পাঠানো হয়েছে (ডেমো)', 'info');
+        }
+
+        // ==================== SIDEBAR DRAWER & SETTINGS ====================
+        function toggleDrawer(open) {
+            const overlay = document.getElementById('drawer-overlay');
+            const drawer = document.getElementById('sidebar-drawer');
+            if (open) {
+                overlay.classList.remove('hidden');
+                setTimeout(() => overlay.classList.remove('opacity-0'), 10);
+                drawer.classList.remove('-translate-x-full');
+            } else {
+                overlay.classList.add('opacity-0');
+                drawer.classList.add('-translate-x-full');
+                setTimeout(() => overlay.classList.add('hidden'), 300);
+            }
+        }
+
+        function openSettingsModal(section) {
+            toggleDrawer(false);
+            const user = getCurrentUser();
+            if (!user) return;
+            const title = document.getElementById('settings-modal-title');
+            const body = document.getElementById('settings-modal-body');
+
+            if (section === 'profile') {
+                title.textContent = 'প্রোফাইল ফটো ও নাম পরিবর্তন';
+                body.innerHTML = `
+                    <div class="space-y-4">
+                        <div class="flex flex-col items-center gap-2">
+                            <img id="set-photo-preview" src="${user.photo}" class="w-20 h-20 rounded-full object-cover border-2 border-nursery-500">
+                            <input type="file" accept="image/*" onchange="updateUserPhoto(this)" class="text-xs file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-nursery-100 file:text-nursery-800 file:font-bold">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">নতুন নাম</label>
+                            <input id="set-name-input" type="text" value="${user.name}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-nursery-500">
+                        </div>
+                        <button onclick="saveProfileName()" class="w-full py-2.5 rounded-xl bg-nursery-600 text-white font-bold text-sm">সেভ করুন</button>
+                    </div>
+                `;
+            } else if (section === 'email') {
+                title.textContent = 'ইমেইল পরিবর্তন';
+                body.innerHTML = `
+                    <div class="space-y-3">
+                        <label class="block text-xs font-bold text-slate-600">নতুন জিমেইল</label>
+                        <input id="set-email-input" type="email" value="${user.email}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-nursery-500">
+                        <button onclick="saveUserEmail()" class="w-full py-2.5 rounded-xl bg-nursery-600 text-white font-bold text-sm">ইমেইল আপডেট করুন</button>
+                    </div>
+                `;
+            } else if (section === 'password') {
+                title.textContent = 'পাসওয়ার্ড পরিবর্তন';
+                body.innerHTML = `
+                    <div class="space-y-3">
+                        <input id="set-old-pass" type="password" placeholder="বর্তমান পাসওয়ার্ড" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm outline-none">
+                        <input id="set-new-pass" type="password" placeholder="নতুন পাসওয়ার্ড" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm outline-none">
+                        <button onclick="saveUserPassword()" class="w-full py-2.5 rounded-xl bg-nursery-600 text-white font-bold text-sm">পাসওয়ার্ড পরিবর্তন করুন</button>
+                    </div>
+                `;
+            } else if (section === 'privacy') {
+                title.textContent = 'সেটিংস ও প্রাইভেসি';
+                body.innerHTML = `
+                    <div class="space-y-3 text-sm">
+                        <div class="flex items-center justify-between p-3 bg-slate-50 rounded-xl">
+                            <span>৬ সংখ্যার ইউজার আইডি</span>
+                            <span class="font-bold text-nursery-800">${user.id}</span>
+                        </div>
+                        <label class="flex items-center justify-between p-3 bg-slate-50 rounded-xl cursor-pointer">
+                            <span>বায়োমেট্রিক লগইন/হাজিরা</span>
+                            <input type="checkbox" ${user.bioEnabled ? 'checked' : ''} onchange="toggleUserPref('bioEnabled', this.checked)" class="w-5 h-5 accent-nursery-600">
+                        </label>
+                        <label class="flex items-center justify-between p-3 bg-slate-50 rounded-xl cursor-pointer">
+                            <span>নোটিফিকেশন অ্যালার্ট</span>
+                            <input type="checkbox" ${user.notifEnabled ? 'checked' : ''} onchange="toggleUserPref('notifEnabled', this.checked)" class="w-5 h-5 accent-nursery-600">
+                        </label>
+                    </div>
+                `;
+            } else if (section === 'branding') {
+                title.textContent = 'নার্সারির নাম ও লোগো পরিবর্তন';
+                body.innerHTML = `
+                    <div class="space-y-3">
+                        <input id="modal-nursery-name" type="text" value="${state.branding.name}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-nursery-500">
+                        <input type="file" accept="image/*" onchange="handleLogoUpload(this)" class="text-xs file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-nursery-100 file:text-nursery-800 file:font-bold w-full">
+                        <button onclick="saveModalNurseryName()" class="w-full py-2.5 rounded-xl bg-nursery-600 text-white font-bold text-sm">সেভ করুন</button>
+                    </div>
+                `;
+            }
+
+            const modal = document.getElementById('settings-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeSettingsModal() {
+            const modal = document.getElementById('settings-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function updateUserPhoto(input) {
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const user = getCurrentUser();
+                    user.photo = e.target.result;
+                    saveState();
+                    document.getElementById('set-photo-preview').src = e.target.result;
+                    renderApp();
+                    showToast('প্রোফাইল ফটো আপডেট হয়েছে!');
+                };
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        function saveProfileName() {
+            const val = document.getElementById('set-name-input').value.trim();
+            if (!val) return;
+            getCurrentUser().name = val;
+            saveState();
+            closeSettingsModal();
+            renderApp();
+            showToast('নাম পরিবর্তন হয়েছে!');
+        }
+
+        function saveUserEmail() {
+            const val = document.getElementById('set-email-input').value.trim();
+            if (!val) return;
+            getCurrentUser().email = val;
+            saveState();
+            closeSettingsModal();
+            showToast('ইমেইল পরিবর্তন হয়েছে!');
+        }
+
+        function saveUserPassword() {
+            const oldP = document.getElementById('set-old-pass').value;
+            const newP = document.getElementById('set-new-pass').value;
+            const user = getCurrentUser();
+            if (user.password !== oldP) return showToast('বর্তমান পাসওয়ার্ড ভুল!', 'error');
+            if (newP.length < 4) return showToast('নতুন পাসওয়ার্ড কমপক্ষে ৪ সংখ্যার হতে হবে!', 'error');
+            user.password = newP;
+            saveState();
+            closeSettingsModal();
+            showToast('পাসওয়ার্ড সফলভাবে পরিবর্তন হয়েছে!');
+        }
+
+        function toggleUserPref(key, val) {
+            getCurrentUser()[key] = val;
+            saveState();
+            showToast('সেটিংস সেভ হয়েছে');
+        }
+
+        function saveModalNurseryName() {
+            const val = document.getElementById('modal-nursery-name').value.trim();
+            if (!val) return;
+            state.branding.name = val;
+            saveState();
+            applyBranding();
+            closeSettingsModal();
+            showToast('নার্সারির নাম আপডেট হয়েছে!');
+        }
+
+        // ==================== WORKER ACTIONS ====================
+        function openAttendanceFingerprint(shiftName) {
+            const modal = document.getElementById('biometric-modal');
+            document.getElementById('bio-modal-title').textContent = 'হাজিরার ফিঙ্গারপ্রিন্ট';
+            document.getElementById('bio-modal-subtitle').textContent = shiftName;
+            document.getElementById('bio-modal-icon').className = 'fa-solid fa-fingerprint text-6xl text-nursery-600';
+            document.getElementById('bio-modal-status').textContent = 'স্ক্যান চলছে...';
+            document.getElementById('bio-scan-bar').classList.remove('hidden');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+
+            setTimeout(() => {
+                document.getElementById('bio-scan-bar').classList.add('hidden');
+                document.getElementById('bio-modal-status').textContent = 'হাজিরা জমা হয়েছে!';
+                const user = getCurrentUser();
+                state.attendance.unshift({
+                    id: 'att-' + Date.now(),
+                    workerId: user.id,
+                    workerName: user.name,
+                    shift: shiftName,
+                    timestamp: getCurrentTimestamp(),
+                    status: 'pending',
+                    actionBy: null
+                });
+                saveState();
+                setTimeout(() => {
+                    closeBiometricModal();
+                    renderWorkerDashboard();
+                    showToast('হাজিরা ফোরম্যানের অনুমোদনের জন্য পাঠানো হয়েছে!');
+                }, 700);
+            }, 1300);
+        }
+
+        function respondAdvance(advId, decision) {
+            const adv = state.advances.find(a => a.id === advId);
+            if (!adv) return;
+            adv.status = decision;
+            saveState();
+            renderWorkerDashboard();
+            showToast(decision === 'confirmed' ? 'অগ্রিম টাকা কনফার্ম করা হয়েছে!' : 'অগ্রিম টাকা বাতিল (Reject) করা হয়েছে!');
+        }
+
+        function renderWorkerDashboard() {
+            const user = getCurrentUser();
+            if (!user) return;
+            document.getElementById('worker-dash-avatar').src = user.photo;
+            document.getElementById('worker-dash-name').textContent = user.name;
+            document.getElementById('worker-dash-uid').textContent = user.id;
+
+            const myAtt = state.attendance.filter(a => a.workerId === user.id);
+            const approvedCount = myAtt.filter(a => a.status === 'approved').length;
+
+            const myAdv = state.advances.filter(a => a.workerId === user.id);
+            const confirmedAdvTotal = myAdv.filter(a => a.status === 'confirmed').reduce((s, a) => s + Number(a.amount), 0);
+            const pendingAdv = myAdv.filter(a => a.status === 'pending');
+
+            document.getElementById('w-stat-salary').textContent = user.salary;
+            document.getElementById('w-stat-present').textContent = approvedCount;
+            document.getElementById('w-stat-advance').textContent = confirmedAdvTotal;
+            document.getElementById('w-stat-net').textContent = Math.max(0, user.salary - confirmedAdvTotal);
+
+            // Pending Advance Confirmation Box
+            const pendBox = document.getElementById('worker-pending-advances-box');
+            const pendList = document.getElementById('worker-pending-advances-list');
+            if (pendingAdv.length > 0) {
+                pendBox.classList.remove('hidden');
+                pendList.innerHTML = pendingAdv.map(a => `
+                    <div class="bg-white p-3 rounded-xl border border-amber-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div>
+                            <p class="font-bold text-slate-800">${a.amount} SAR — <span class="font-normal text-xs text-slate-600">${a.note}</span></p>
+                            <p class="text-[11px] text-slate-500">এন্ট্রি করেছেন: ${a.addedBy} | ${a.timestamp}</p>
+                        </div>
+                        <div class="flex gap-2 shrink-0">
+                            <button onclick="respondAdvance('${a.id}', 'confirmed')" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-bold">কনফার্ম</button>
+                            <button onclick="respondAdvance('${a.id}', 'rejected')" class="px-3 py-1.5 rounded-lg bg-red-100 text-red-700 text-xs font-bold">আমি নিইনি</button>
+                        </div>
+                    </div>
+                `).join('');
+            } else {
+                pendBox.classList.add('hidden');
+            }
+
+            // Attendance List
+            const attList = document.getElementById('worker-attendance-list');
+            if (myAtt.length === 0) {
+                attList.innerHTML = `<p class="text-sm text-slate-400 text-center py-4">কোনো হাজিরার রেকর্ড নেই</p>`;
+            } else {
+                attList.innerHTML = myAtt.map(a => {
+                    const badge = a.status === 'approved'
+                        ? '<span class="bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full text-[11px] font-bold">অনুমোদিত</span>'
+                        : a.status === 'rejected'
+                            ? '<span class="bg-red-100 text-red-700 px-2 py-0.5 rounded-full text-[11px] font-bold">বাতিল</span>'
+                            : '<span class="bg-amber-100 text-amber-700 px-2 py-0.5 rounded-full text-[11px] font-bold">অপেক্ষমান</span>';
+                    return `
+                        <div class="p-3 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-between gap-2">
+                            <div>
+                                <p class="text-sm font-bold text-slate-800">${a.shift}</p>
+                                <p class="text-[11px] text-slate-500"><i class="fa-regular fa-clock mr-1"></i>${a.timestamp}</p>
+                            </div>
+                            ${badge}
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            // Advance History
+            const advHist = document.getElementById('worker-advance-history-list');
+            if (myAdv.length === 0) {
+                advHist.innerHTML = `<p class="text-sm text-slate-400 text-center py-4">কোনো অগ্রিম টাকার হিসাব নেই</p>`;
+            } else {
+                advHist.innerHTML = myAdv.map(a => {
+                    const badge = a.status === 'confirmed'
+                        ? '<span class="text-emerald-600 text-[11px] font-bold">কনফার্মড</span>'
+                        : a.status === 'rejected'
+                            ? '<span class="text-red-600 text-[11px] font-bold">বাতিলকৃত</span>'
+                            : '<span class="text-amber-600 text-[11px] font-bold">অপেক্ষমান</span>';
+                    return `
+                        <div class="p-3 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-between gap-2">
+                            <div>
+                                <p class="text-sm font-bold text-slate-800">${a.amount} SAR <span class="text-xs font-normal text-slate-500">(${a.note})</span></p>
+                                <p class="text-[11px] text-slate-500">${a.timestamp}</p>
+                            </div>
+                            ${badge}
+                        </div>
+                    `;
+                }).join('');
+            }
+        }
+
+        // ==================== FOREMAN ACTIONS ====================
+        function addAuditLog(action, target) {
+            const user = getCurrentUser();
+            state.auditLogs.unshift({
+                id: 'log-' + Date.now(),
+                foremanName: user.name,
+                action,
+                target,
+                timestamp: getCurrentTimestamp()
+            });
+        }
+
+        function handleForemanAttendance(attId, decision) {
+            const att = state.attendance.find(a => a.id === attId);
+            if (!att) return;
+            const user = getCurrentUser();
+            att.status = decision;
+            att.actionBy = user.name;
+
+            addAuditLog(
+                decision === 'approved' ? 'হাজিরা অনুমোদন (Approve)' : 'হাজিরা বাতিল (Reject)',
+                `${att.workerName} (${att.workerId}) - ${att.shift}`
+            );
+
+            saveState();
+            renderForemanDashboard();
+            showToast(decision === 'approved' ? 'হাজিরা অনুমোদিত হয়েছে!' : 'হাজিরা বাতিল করা হয়েছে!');
+        }
+
+        function handleForemanAddAdvance(e) {
+            e.preventDefault();
+            const workerId = document.getElementById('adv-worker-select').value;
+            const amount = Number(document.getElementById('adv-amount').value);
+            const note = document.getElementById('adv-note').value.trim() || 'অগ্রিম';
+            const worker = state.users.find(u => u.id === workerId);
+            const user = getCurrentUser();
+            if (!worker || amount <= 0) return;
+
+            state.advances.unshift({
+                id: 'adv-' + Date.now(),
+                workerId: worker.id,
+                workerName: worker.name,
+                amount,
+                note,
+                timestamp: getCurrentTimestamp(),
+                addedBy: user.name,
+                status: 'pending'
+            });
+
+            addAuditLog(`অগ্রিম টাকা এন্ট্রি (${amount} SAR)`, `${worker.name} (${worker.id}) - ${note}`);
+            saveState();
+            e.target.reset();
+            renderForemanDashboard();
+            showToast('অগ্রিম টাকা কর্মীর কনফার্মেশনের জন্য পাঠানো হয়েছে!');
+        }
+
+        function handleForemanAddFinance(e) {
+            e.preventDefault();
+            const type = document.querySelector('input[name="fin-type"]:checked').value;
+            const amount = Number(document.getElementById('fin-amount').value);
+            const desc = document.getElementById('fin-desc').value.trim();
+            const user = getCurrentUser();
+            if (amount <= 0 || !desc) return;
+
+            state.finances.unshift({
+                id: 'fin-' + Date.now(),
+                type,
+                amount,
+                desc,
+                timestamp: getCurrentTimestamp(),
+                addedBy: user.name
+            });
+
+            addAuditLog(
+                type === 'sale' ? `গাছ বিক্রি এন্ট্রি (+${amount} SAR)` : `খরচ এন্ট্রি (-${amount} SAR)`,
+                desc
+            );
+            saveState();
+            e.target.reset();
+            renderForemanDashboard();
+            showToast('হিসাব সফলভাবে সেভ হয়েছে!');
+        }
+
+        function renderForemanDashboard() {
+            const user = getCurrentUser();
+            if (!user) return;
+            document.getElementById('foreman-dash-avatar').src = user.photo;
+            document.getElementById('foreman-dash-name').textContent = user.name;
+            document.getElementById('foreman-dash-uid').textContent = user.id;
+
+            // Populate worker dropdown
+            const workers = state.users.filter(u => u.role === 'worker');
+            document.getElementById('adv-worker-select').innerHTML = workers.map(w =>
+                `<option value="${w.id}">${w.name} (ID: ${w.id})</option>`
+            ).join('');
+
+            // Pending Attendance
+            const pending = state.attendance.filter(a => a.status === 'pending');
+            document.getElementById('foreman-pending-count').textContent = pending.length;
+            const list = document.getElementById('foreman-pending-list');
+            if (pending.length === 0) {
+                list.innerHTML = `<p class="text-sm text-slate-400 text-center py-4">কোনো অপেক্ষমান হাজিরা নেই</p>`;
+            } else {
+                list.innerHTML = pending.map(a => {
+                    const w = state.users.find(u => u.id === a.workerId);
+                    const photo = w ? w.photo : 'https://placehold.co/60x60/e2e8f0/64748b?text=W';
+                    return `
+                        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div class="flex items-center gap-3">
+                                <img src="${photo}" class="w-11 h-11 rounded-xl object-cover shrink-0">
+                                <div>
+                                    <p class="font-bold text-slate-800 text-sm">${a.workerName} <span class="text-xs font-normal text-slate-500">(${a.workerId})</span></p>
+                                    <p class="text-xs text-nursery-700 font-semibold">${a.shift}</p>
+                                    <p class="text-[11px] text-slate-500"><i class="fa-regular fa-clock mr-1"></i>${a.timestamp}</p>
+                                </div>
+                            </div>
+                            <div class="flex gap-2 shrink-0">
+                                <button onclick="handleForemanAttendance('${a.id}', 'approved')" class="flex-1 sm:flex-none px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">এপ্রুভ</button>
+                                <button onclick="handleForemanAttendance('${a.id}', 'rejected')" class="flex-1 sm:flex-none px-4 py-2 rounded-xl bg-red-100 hover:bg-red-200 text-red-700 text-xs font-bold">রিজেক্ট</button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            // Own Audit Logs
+            const myLogs = state.auditLogs.filter(l => l.foremanName === user.name);
+            document.getElementById('foreman-own-audit-list').innerHTML = myLogs.length === 0
+                ? `<p class="text-sm text-slate-400 text-center py-3">এখনো কোনো কার্যক্রম নেই</p>`
+                : myLogs.map(l => `
+                    <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-between gap-2 text-xs">
+                        <div>
+                            <p class="font-bold text-slate-700">${l.action}</p>
+                            <p class="text-slate-500">${l.target}</p>
+                        </div>
+                        <span class="text-[10px] text-slate-400 shrink-0">${l.timestamp}</span>
+                    </div>
+                `).join('');
+        }
+
+        // ==================== ADMIN DASHBOARD ====================
+        function renderAdminDashboard() {
+            const user = getCurrentUser();
+            if (!user) return;
+            document.getElementById('admin-dash-avatar').src = user.photo;
+            document.getElementById('admin-dash-name').textContent = user.name;
+            document.getElementById('admin-dash-uid').textContent = user.id;
+
+            const workers = state.users.filter(u => u.role === 'worker');
+            const totalSales = state.finances.filter(f => f.type === 'sale').reduce((s, f) => s + Number(f.amount), 0);
+            const totalExp = state.finances.filter(f => f.type === 'expense').reduce((s, f) => s + Number(f.amount), 0);
+
+            document.getElementById('a-stat-workers').textContent = workers.length;
+            document.getElementById('a-stat-sales').textContent = totalSales;
+            document.getElementById('a-stat-expenses').textContent = totalExp;
+            document.getElementById('a-stat-net').textContent = totalSales - totalExp;
+
+            // Audit Log
+            const auditList = document.getElementById('admin-audit-log-list');
+            auditList.innerHTML = state.auditLogs.length === 0
+                ? `<p class="text-sm text-slate-400 text-center py-4">কোনো অ্যাক্টিভিটি লগ নেই</p>`
+                : state.auditLogs.map(l => `
+                    <div class="p-3 rounded-2xl bg-indigo-50/50 border border-indigo-100 flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+                        <div>
+                            <p class="text-xs font-bold text-indigo-900">ফোরম্যান: ${l.foremanName} — <span class="text-slate-800">${l.action}</span></p>
+                            <p class="text-xs text-slate-600">${l.target}</p>
+                        </div>
+                        <span class="text-[11px] font-semibold text-indigo-700 bg-white px-2.5 py-0.5 rounded-lg border border-indigo-100 shrink-0">${l.timestamp}</span>
+                    </div>
+                `).join('');
+
+            // Workers Table
+            const query = (document.getElementById('admin-worker-search').value || '').toLowerCase();
+            const filtered = workers.filter(w => w.name.toLowerCase().includes(query) || w.id.includes(query));
+            document.getElementById('admin-workers-tbody').innerHTML = filtered.map(w => {
+                const attCount = state.attendance.filter(a => a.workerId === w.id && a.status === 'approved').length;
+                const advTotal = state.advances.filter(a => a.workerId === w.id && a.status === 'confirmed').reduce((s, a) => s + Number(a.amount), 0);
+                return `
+                    <tr>
+                        <td class="p-3 font-bold text-slate-800 flex items-center gap-2">
+                            <img src="${w.photo}" class="w-8 h-8 rounded-full object-cover shrink-0">
+                            <span>${w.name}</span>
+                        </td>
+                        <td class="p-3 text-xs text-slate-500">${w.id}</td>
+                        <td class="p-3 font-bold text-emerald-600">${attCount}</td>
+                        <td class="p-3 font-bold text-amber-600">${advTotal}</td>
+                        <td class="p-3 text-right font-bold text-slate-800">${Math.max(0, w.salary - advTotal)} SAR</td>
+                    </tr>
+                `;
+            }).join('');
+
+            // Finance List
+            document.getElementById('admin-finance-list').innerHTML = state.finances.map(f => `
+                <div class="p-3 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-between gap-2 text-sm">
+                    <div>
+                        <p class="font-bold text-slate-800">${f.desc}</p>
+                        <p class="text-[11px] text-slate-500">এন্ট্রি করেছেন: ${f.addedBy} | ${f.timestamp}</p>
+                    </div>
+                    <span class="font-bold shrink-0 ${f.type === 'sale' ? 'text-emerald-600' : 'text-red-600'}">
+                        ${f.type === 'sale' ? '+' : '-'}${f.amount} SAR
+                    </span>
+                </div>
+            `).join('');
+        }
+
+        // ==================== MAIN APP ROUTER ====================
+        function renderApp() {
+            applyBranding();
+            const user = getCurrentUser();
+            const menuBtn = document.getElementById('menu-btn');
+            const authSec = document.getElementById('auth-section');
+            const workerSec = document.getElementById('worker-dashboard');
+            const foremanSec = document.getElementById('foreman-dashboard');
+            const adminSec = document.getElementById('admin-dashboard');
+            const adminBrandBtn = document.getElementById('drawer-admin-branding-btn');
+
+            authSec.classList.add('hidden');
+            workerSec.classList.add('hidden');
+            foremanSec.classList.add('hidden');
+            adminSec.classList.add('hidden');
+
+            if (!user) {
+                menuBtn.classList.add('hidden');
+                authSec.classList.remove('hidden');
+                return;
+            }
+
+            menuBtn.classList.remove('hidden');
+            document.getElementById('drawer-avatar').src = user.photo;
+            document.getElementById('drawer-name').textContent = user.name;
+            document.getElementById('drawer-uid').textContent = user.id;
+            const roleLabels = { worker: 'কর্মী (Worker)', foreman: 'ফোরম্যান (Foreman)', admin: 'অ্যাডমিন (Admin)' };
+            document.getElementById('drawer-role-badge').textContent = roleLabels[user.role] || user.role;
+
+            if (user.role === 'admin') {
+                adminBrandBtn.classList.remove('hidden');
+                adminSec.classList.remove('hidden');
+                renderAdminDashboard();
+            } else if (user.role === 'foreman') {
+                adminBrandBtn.classList.add('hidden');
+                foremanSec.classList.remove('hidden');
+                renderForemanDashboard();
+            } else {
+                adminBrandBtn.classList.add('hidden');
+                workerSec.classList.remove('hidden');
+                renderWorkerDashboard();
+            }
+        }
+
+        // Initialize App
+        renderApp();
+    </script>
+</body>
+</html>
