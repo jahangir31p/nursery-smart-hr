@@ -41,7 +41,6 @@
             background-color: #f8fafc;
             -webkit-tap-highlight-color: transparent;
         }
-        /* Biometric scan animation */
         @keyframes scanLine {
             0% { top: 0%; opacity: 0.8; }
             50% { top: 90%; opacity: 1; }
@@ -56,10 +55,8 @@
             box-shadow: 0 0 8px #10b981;
             animation: scanLine 1.5s ease-in-out infinite;
         }
-        /* Hide scrollbar nicely */
         .no-scrollbar::-webkit-scrollbar { display: none; }
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-        /* Smooth transitions */
         .drawer-transition {
             transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
         }
@@ -79,7 +76,6 @@
                     <i class="fa-solid fa-bars text-lg"></i>
                 </button>
                 <div id="header-logo-container" class="w-10 h-10 rounded-xl bg-white/10 border border-white/20 flex items-center justify-center overflow-hidden shrink-0">
-                    <!-- Dynamic Logo or Default Plant Icon -->
                     <i id="header-default-icon" class="fa-solid fa-seedling text-nursery-200 text-xl"></i>
                     <img id="header-logo-img" src="" alt="Logo" class="hidden w-full h-full object-cover">
                 </div>
@@ -157,7 +153,6 @@
         <!-- ==================== AUTHENTICATION VIEW ==================== -->
         <section id="auth-section" class="max-w-md mx-auto mt-2 sm:mt-6">
             <div class="bg-white rounded-3xl shadow-xl border border-slate-100 overflow-hidden">
-                <!-- Auth Tabs -->
                 <div class="flex bg-slate-100 p-1.5 m-4 rounded-2xl">
                     <button id="tab-login" onclick="switchAuthTab('login')" class="flex-1 py-2.5 rounded-xl font-bold text-sm transition bg-white text-nursery-800 shadow-sm">
                         লগইন করুন
@@ -228,14 +223,13 @@
                     </div>
 
                     <form onsubmit="handleSignUp(event)" class="space-y-3.5">
-                        <!-- Role Selection -->
                         <div>
                             <label class="block text-xs font-bold text-slate-700 mb-1.5">অ্যাকাউন্টের ধরন নির্বাচন করুন</label>
                             <div class="grid grid-cols-3 gap-2">
                                 <label class="cursor-pointer">
                                     <input type="radio" name="signup-role" value="worker" checked class="peer sr-only">
                                     <div class="p-2 text-center rounded-xl border-2 border-slate-200 peer-checked:border-nursery-600 peer-checked:bg-nursery-50 transition">
-                                        <i class="fa-solid fa-user text-slate-500 peer-checked:text-nursery-600 mb-1"></i>
+                                        <i class="fa-solid fa-user text-slate-500 mb-1"></i>
                                         <p class="text-xs font-bold">কর্মী</p>
                                         <p class="text-[10px] text-slate-400">Worker</p>
                                     </div>
@@ -259,7 +253,6 @@
                             </div>
                         </div>
 
-                        <!-- Profile Photo Upload -->
                         <div class="flex items-center gap-3 p-2.5 bg-slate-50 rounded-xl border border-slate-200">
                             <img id="signup-photo-preview" src="https://placehold.co/80x80/e2e8f0/64748b?text=Photo" class="w-12 h-12 rounded-full object-cover border border-slate-300 shrink-0">
                             <div class="flex-1 min-w-0">
@@ -283,7 +276,6 @@
                             </div>
                         </div>
 
-                        <!-- Biometric Verifications -->
                         <div class="grid grid-cols-2 gap-2.5 pt-1">
                             <button type="button" id="btn-verify-finger" onclick="simulateBiometric('finger', 'signup')" class="flex flex-col items-center justify-center gap-1 p-3 rounded-xl border-2 border-dashed border-slate-300 hover:border-nursery-500 bg-slate-50 transition">
                                 <i class="fa-solid fa-fingerprint text-2xl text-slate-500" id="icon-signup-finger"></i>
@@ -318,6 +310,21 @@
                 </div>
             </div>
 
+            <!-- NEW: Today's Attendance Confirmation Card -->
+            <div class="bg-white rounded-3xl p-5 shadow-sm border border-nursery-200">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <div>
+                        <h3 class="font-bold text-slate-800 text-base sm:text-lg flex items-center gap-2">
+                            <i class="fa-solid fa-calendar-check text-nursery-600"></i>
+                            আজকের হাজিরা কনফার্ম হয়েছে কি না
+                        </h3>
+                        <p class="text-xs text-slate-500">তারিখ: <span id="worker-today-date-label" class="font-bold text-slate-700"></span></p>
+                    </div>
+                    <span id="worker-today-overall-badge" class="text-xs font-bold px-3 py-1 rounded-full bg-slate-100 text-slate-700">যাচাই হচ্ছে</span>
+                </div>
+                <div id="worker-today-shifts-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+            </div>
+
             <!-- Salary & Attendance Summary Cards -->
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
                 <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100">
@@ -338,7 +345,7 @@
                 </div>
             </div>
 
-            <!-- Pending Advance Confirmations (Crucial Anti-Dispute Feature) -->
+            <!-- Pending Advance Confirmations -->
             <div id="worker-pending-advances-box" class="hidden bg-amber-50 border border-amber-200 rounded-2xl p-4">
                 <h3 class="font-bold text-amber-900 flex items-center gap-2 mb-3">
                     <i class="fa-solid fa-triangle-exclamation text-amber-600"></i>
@@ -409,6 +416,30 @@
                 </div>
             </div>
 
+            <!-- NEW: Foreman Today Present & Absent Separate Tabs -->
+            <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-100">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <div>
+                        <h3 class="font-bold text-slate-800 text-lg flex items-center gap-2">
+                            <i class="fa-solid fa-users-viewfinder text-nursery-600"></i>
+                            আজকের উপস্থিত ও অনুপস্থিত তালিকা
+                        </h3>
+                        <p class="text-xs text-slate-500">তারিখ: <span class="foreman-today-date font-bold text-slate-700"></span></p>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-2 bg-slate-100 p-1.5 rounded-2xl mb-4">
+                    <button id="foreman-tab-present" onclick="switchRosterTab('foreman', 'present')" class="py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm bg-emerald-600 text-white shadow-sm transition flex items-center justify-center gap-1.5">
+                        <i class="fa-solid fa-user-check"></i>
+                        <span>উপস্থিত (<span id="foreman-present-count">0</span>)</span>
+                    </button>
+                    <button id="foreman-tab-absent" onclick="switchRosterTab('foreman', 'absent')" class="py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm text-slate-600 hover:text-slate-800 transition flex items-center justify-center gap-1.5">
+                        <i class="fa-solid fa-user-xmark"></i>
+                        <span>অনুপস্থিত (<span id="foreman-absent-count">0</span>)</span>
+                    </button>
+                </div>
+                <div id="foreman-roster-content" class="grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-96 overflow-y-auto no-scrollbar"></div>
+            </div>
+
             <!-- Attendance Approval Queue -->
             <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-100">
                 <div class="flex items-center justify-between mb-3">
@@ -423,7 +454,6 @@
 
             <!-- Quick Forms: Advance Entry & Daily Sales/Expense -->
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <!-- Log Worker Advance -->
                 <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-100">
                     <h3 class="font-bold text-slate-800 mb-3 flex items-center gap-2">
                         <i class="fa-solid fa-money-bill-transfer text-amber-600"></i>
@@ -448,7 +478,6 @@
                     </form>
                 </div>
 
-                <!-- Daily Sales & Expenses -->
                 <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-100">
                     <h3 class="font-bold text-slate-800 mb-3 flex items-center gap-2">
                         <i class="fa-solid fa-book text-nursery-600"></i>
@@ -528,6 +557,30 @@
                 </div>
             </div>
 
+            <!-- NEW: Admin Today Present & Absent Separate Tabs -->
+            <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-100">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <div>
+                        <h3 class="font-bold text-slate-800 text-lg flex items-center gap-2">
+                            <i class="fa-solid fa-users-viewfinder text-nursery-600"></i>
+                            আজকের উপস্থিত ও অনুপস্থিত তালিকা
+                        </h3>
+                        <p class="text-xs text-slate-500">তারিখ: <span class="admin-today-date font-bold text-slate-700"></span></p>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-2 bg-slate-100 p-1.5 rounded-2xl mb-4">
+                    <button id="admin-tab-present" onclick="switchRosterTab('admin', 'present')" class="py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm bg-emerald-600 text-white shadow-sm transition flex items-center justify-center gap-1.5">
+                        <i class="fa-solid fa-user-check"></i>
+                        <span>উপস্থিত (<span id="admin-present-count">0</span>)</span>
+                    </button>
+                    <button id="admin-tab-absent" onclick="switchRosterTab('admin', 'absent')" class="py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm text-slate-600 hover:text-slate-800 transition flex items-center justify-center gap-1.5">
+                        <i class="fa-solid fa-user-xmark"></i>
+                        <span>অনুপস্থিত (<span id="admin-absent-count">0</span>)</span>
+                    </button>
+                </div>
+                <div id="admin-roster-content" class="grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-96 overflow-y-auto no-scrollbar"></div>
+            </div>
+
             <!-- Admin Branding Card -->
             <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-100">
                 <h3 class="font-bold text-slate-800 mb-3 flex items-center gap-2">
@@ -549,7 +602,7 @@
                 </div>
             </div>
 
-            <!-- FOREMAN AUDIT LOG (Crucial Feature) -->
+            <!-- FOREMAN AUDIT LOG -->
             <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-100">
                 <div class="flex items-center justify-between mb-3">
                     <h3 class="font-bold text-slate-800 flex items-center gap-2">
@@ -652,8 +705,17 @@
     </div>
 
     <script>
-        // ==================== STORAGE & DEFAULT DATA ====================
-        const DB_KEY = 'nursery_smart_hr_v1';
+        const DB_KEY = 'nursery_smart_hr_v2';
+
+        function getTodayDateString() {
+            const now = new Date();
+            const d = String(now.getDate()).padStart(2, '0');
+            const m = String(now.getMonth() + 1).padStart(2, '0');
+            const y = now.getFullYear();
+            return `${d}/${m}/${y}`;
+        }
+
+        const todayStr = getTodayDateString();
 
         const defaultState = {
             branding: {
@@ -669,6 +731,32 @@
                     role: 'worker',
                     salary: 1500,
                     photo: 'https://placehold.co/100x100/0284c7/ffffff?text=K',
+                    fingerVerified: true,
+                    faceVerified: true,
+                    bioEnabled: true,
+                    notifEnabled: true
+                },
+                {
+                    id: '100002',
+                    name: 'মোঃ শফিকুল ইসলাম',
+                    email: 'shafiq@nursery.com',
+                    password: '1234',
+                    role: 'worker',
+                    salary: 1500,
+                    photo: 'https://placehold.co/100x100/0f766e/ffffff?text=S',
+                    fingerVerified: true,
+                    faceVerified: true,
+                    bioEnabled: true,
+                    notifEnabled: true
+                },
+                {
+                    id: '100003',
+                    name: 'মোঃ তারেক মিয়া',
+                    email: 'tarek@nursery.com',
+                    password: '1234',
+                    role: 'worker',
+                    salary: 1450,
+                    photo: 'https://placehold.co/100x100/4f46e5/ffffff?text=T',
                     fingerVerified: true,
                     faceVerified: true,
                     bioEnabled: true,
@@ -707,7 +795,7 @@
                     workerId: '100001',
                     workerName: 'মোঃ করিম উদ্দিন',
                     shift: 'Morning Shift (সকাল ৬টা - ১২টা)',
-                    timestamp: '27/12/2026, 06:02 AM',
+                    timestamp: `${todayStr}, 06:02 AM`,
                     status: 'approved',
                     actionBy: 'আব্দুল মালেক'
                 },
@@ -716,7 +804,25 @@
                     workerId: '100001',
                     workerName: 'মোঃ করিম উদ্দিন',
                     shift: 'Afternoon Shift (দুপুর ২টা - ৬টা)',
-                    timestamp: '27/12/2026, 01:58 PM',
+                    timestamp: `${todayStr}, 01:58 PM`,
+                    status: 'pending',
+                    actionBy: null
+                },
+                {
+                    id: 'att-3',
+                    workerId: '100002',
+                    workerName: 'মোঃ শফিকুল ইসলাম',
+                    shift: 'Morning Shift (সকাল ৬টা - ১২টা)',
+                    timestamp: `${todayStr}, 06:05 AM`,
+                    status: 'approved',
+                    actionBy: 'আব্দুল মালেক'
+                },
+                {
+                    id: 'att-4',
+                    workerId: '100003',
+                    workerName: 'মোঃ তারেক মিয়া',
+                    shift: 'Morning Shift (সকাল ৬টা - ১২টা)',
+                    timestamp: `${todayStr}, 06:12 AM`,
                     status: 'pending',
                     actionBy: null
                 }
@@ -728,7 +834,7 @@
                     workerName: 'মোঃ করিম উদ্দিন',
                     amount: 200,
                     note: 'ব্যক্তিগত প্রয়োজনে অগ্রিম',
-                    timestamp: '25/12/2026, 05:15 PM',
+                    timestamp: `${todayStr}, 05:15 PM`,
                     addedBy: 'আব্দুল মালেক',
                     status: 'confirmed'
                 },
@@ -738,7 +844,7 @@
                     workerName: 'মোঃ করিম উদ্দিন',
                     amount: 100,
                     note: 'খাবারের জন্য সলাফ',
-                    timestamp: '27/12/2026, 04:20 PM',
+                    timestamp: `${todayStr}, 04:20 PM`,
                     addedBy: 'আব্দুল মালেক',
                     status: 'pending'
                 }
@@ -749,7 +855,7 @@
                     type: 'sale',
                     amount: 850,
                     desc: '১৫টি শোভাময় গাছ ও টব বিক্রি',
-                    timestamp: '27/12/2026, 11:30 AM',
+                    timestamp: `${todayStr}, 11:30 AM`,
                     addedBy: 'আব্দুল মালেক'
                 },
                 {
@@ -757,7 +863,7 @@
                     type: 'expense',
                     amount: 120,
                     desc: 'নার্সারির পানির পাম্প মেরামত ও সার ক্রয়',
-                    timestamp: '27/12/2026, 03:10 PM',
+                    timestamp: `${todayStr}, 03:10 PM`,
                     addedBy: 'আব্দুল মালেক'
                 }
             ],
@@ -767,14 +873,14 @@
                     foremanName: 'আব্দুল মালেক',
                     action: 'হাজিরা অনুমোদন (Approve)',
                     target: 'মোঃ করিম উদ্দিন (100001) - Morning Shift',
-                    timestamp: '27/12/2026, 06:15 AM'
+                    timestamp: `${todayStr}, 06:15 AM`
                 },
                 {
                     id: 'log-2',
                     foremanName: 'আব্দুল মালেক',
-                    action: 'গাছ বিক্রি এন্ট্রি (+850 SAR)',
-                    target: '১৫টি শোভাময় গাছ ও টব বিক্রি',
-                    timestamp: '27/12/2026, 11:30 AM'
+                    action: 'হাজিরা অনুমোদন (Approve)',
+                    target: 'মোঃ শফিকুল ইসলাম (100002) - Morning Shift',
+                    timestamp: `${todayStr}, 06:20 AM`
                 }
             ],
             currentUserId: null
@@ -783,6 +889,7 @@
         let state = JSON.parse(localStorage.getItem(DB_KEY)) || defaultState;
         let signupBioStatus = { finger: false, face: false };
         let signupPhotoData = '';
+        let rosterTabs = { foreman: 'present', admin: 'present' };
 
         function saveState() {
             localStorage.setItem(DB_KEY, JSON.stringify(state));
@@ -798,6 +905,11 @@
             hours = hours % 12 || 12;
             const mins = String(now.getMinutes()).padStart(2, '0');
             return `${d}/${m}/${y}, ${String(hours).padStart(2, '0')}:${mins} ${ampm}`;
+        }
+
+        function extractDateFromTimestamp(ts) {
+            if (!ts) return '';
+            return ts.split(',')[0].trim();
         }
 
         function getCurrentUser() {
@@ -822,7 +934,7 @@
         setInterval(updateClock, 1000);
         updateClock();
 
-        // ==================== TOAST NOTIFICATIONS ====================
+        // ==================== TOAST ====================
         function showToast(msg, type = 'success') {
             const container = document.getElementById('toast-container');
             const toast = document.createElement('div');
@@ -916,9 +1028,7 @@
                 const reader = new FileReader();
                 reader.onload = function(e) {
                     document.getElementById(previewId).src = e.target.result;
-                    if (previewId === 'signup-photo-preview') {
-                        signupPhotoData = e.target.result;
-                    }
+                    if (previewId === 'signup-photo-preview') signupPhotoData = e.target.result;
                 };
                 reader.readAsDataURL(input.files[0]);
             }
@@ -953,9 +1063,7 @@
                     ic.classList.replace('text-slate-500', 'text-emerald-600');
                     txt.textContent = type === 'finger' ? 'ফিঙ্গারপ্রিন্ট যুক্ত' : 'ফেইস আইডি ভেরিফায়েড';
                 }
-                setTimeout(() => {
-                    closeBiometricModal();
-                }, 700);
+                setTimeout(() => closeBiometricModal(), 700);
             }, 1300);
         }
 
@@ -1028,9 +1136,7 @@
                 (u.id === identifier || u.email.toLowerCase() === identifier) && u.password === password
             );
 
-            if (!user) {
-                return showToast('ইউজার আইডি/জিমেইল অথবা পাসওয়ার্ড ভুল হয়েছে!', 'error');
-            }
+            if (!user) return showToast('ইউজার আইডি/জিমেইল অথবা পাসওয়ার্ড ভুল হয়েছে!', 'error');
 
             state.currentUserId = user.id;
             saveState();
@@ -1224,6 +1330,102 @@
             showToast('নার্সারির নাম আপডেট হয়েছে!');
         }
 
+        // ==================== TODAY'S ROSTER HELPER ====================
+        function getTodayRoster() {
+            const today = getTodayDateString();
+            const workers = state.users.filter(u => u.role === 'worker');
+            const todayAtt = state.attendance.filter(a => extractDateFromTimestamp(a.timestamp) === today);
+
+            const present = [];
+            const absent = [];
+
+            workers.forEach(w => {
+                const wAtt = todayAtt.filter(a => a.workerId === w.id);
+                const approvedShifts = wAtt.filter(a => a.status === 'approved');
+                const pendingShifts = wAtt.filter(a => a.status === 'pending');
+                const rejectedShifts = wAtt.filter(a => a.status === 'rejected');
+
+                if (approvedShifts.length > 0) {
+                    present.push({
+                        worker: w,
+                        shifts: approvedShifts.map(s => s.shift.split(' ')[0] + ' ' + s.shift.split(' ')[1]).join(', '),
+                        approvedBy: approvedShifts[0].actionBy || 'ফোরম্যান',
+                        time: approvedShifts[0].timestamp
+                    });
+                } else {
+                    let reason = 'আজ এখনো হাজিরা দেয়নি';
+                    let badgeClass = 'bg-slate-100 text-slate-600';
+                    if (pendingShifts.length > 0) {
+                        reason = 'অপেক্ষমান (ফোরম্যান এপ্রুভ করেনি)';
+                        badgeClass = 'bg-amber-100 text-amber-800';
+                    } else if (rejectedShifts.length > 0) {
+                        reason = 'বাতিলকৃত (Rejected)';
+                        badgeClass = 'bg-red-100 text-red-700';
+                    }
+                    absent.push({ worker: w, reason, badgeClass });
+                }
+            });
+
+            return { present, absent };
+        }
+
+        function switchRosterTab(role, tab) {
+            rosterTabs[role] = tab;
+            const presentBtn = document.getElementById(`${role}-tab-present`);
+            const absentBtn = document.getElementById(`${role}-tab-absent`);
+
+            if (tab === 'present') {
+                presentBtn.className = 'py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm bg-emerald-600 text-white shadow-sm transition flex items-center justify-center gap-1.5';
+                absentBtn.className = 'py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm text-slate-600 hover:text-slate-800 transition flex items-center justify-center gap-1.5';
+            } else {
+                absentBtn.className = 'py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm bg-red-600 text-white shadow-sm transition flex items-center justify-center gap-1.5';
+                presentBtn.className = 'py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm text-slate-600 hover:text-slate-800 transition flex items-center justify-center gap-1.5';
+            }
+            renderRosterContent(role);
+        }
+
+        function renderRosterContent(role) {
+            const { present, absent } = getTodayRoster();
+            document.getElementById(`${role}-present-count`).textContent = present.length;
+            document.getElementById(`${role}-absent-count`).textContent = absent.length;
+
+            const container = document.getElementById(`${role}-roster-content`);
+            const activeTab = rosterTabs[role];
+
+            if (activeTab === 'present') {
+                if (present.length === 0) {
+                    container.innerHTML = `<p class="col-span-full text-sm text-slate-400 text-center py-6">আজ এখনো কারো হাজিরা অনুমোদিত হয়নি</p>`;
+                    return;
+                }
+                container.innerHTML = present.map(item => `
+                    <div class="p-3 rounded-2xl bg-emerald-50/70 border border-emerald-200 flex items-center gap-3">
+                        <img src="${item.worker.photo}" class="w-12 h-12 rounded-xl object-cover border border-emerald-300 shrink-0">
+                        <div class="min-w-0 flex-1">
+                            <p class="font-bold text-slate-800 text-sm truncate">${item.worker.name}</p>
+                            <p class="text-[11px] text-slate-500">ID: ${item.worker.id}</p>
+                            <p class="text-[11px] text-emerald-700 font-semibold truncate">${item.shifts}</p>
+                        </div>
+                        <span class="bg-emerald-600 text-white text-[10px] font-bold px-2 py-1 rounded-lg shrink-0">উপস্থিত</span>
+                    </div>
+                `).join('');
+            } else {
+                if (absent.length === 0) {
+                    container.innerHTML = `<p class="col-span-full text-sm text-emerald-700 text-center py-6 font-semibold">দারুণ! আজ সকল কর্মী উপস্থিত আছেন</p>`;
+                    return;
+                }
+                container.innerHTML = absent.map(item => `
+                    <div class="p-3 rounded-2xl bg-red-50/50 border border-red-200 flex items-center gap-3">
+                        <img src="${item.worker.photo}" class="w-12 h-12 rounded-xl object-cover border border-red-200 shrink-0">
+                        <div class="min-w-0 flex-1">
+                            <p class="font-bold text-slate-800 text-sm truncate">${item.worker.name}</p>
+                            <p class="text-[11px] text-slate-500">ID: ${item.worker.id}</p>
+                            <span class="inline-block mt-0.5 text-[10px] font-bold px-2 py-0.5 rounded-md ${item.badgeClass}">${item.reason}</span>
+                        </div>
+                    </div>
+                `).join('');
+            }
+        }
+
         // ==================== WORKER ACTIONS ====================
         function openAttendanceFingerprint(shiftName) {
             const modal = document.getElementById('biometric-modal');
@@ -1266,12 +1468,72 @@
             showToast(decision === 'confirmed' ? 'অগ্রিম টাকা কনফার্ম করা হয়েছে!' : 'অগ্রিম টাকা বাতিল (Reject) করা হয়েছে!');
         }
 
+        function renderWorkerTodayStatus(userId) {
+            const today = getTodayDateString();
+            document.getElementById('worker-today-date-label').textContent = today;
+
+            const todayAtt = state.attendance.filter(a => a.workerId === userId && extractDateFromTimestamp(a.timestamp) === today);
+            const shifts = [
+                { key: 'Morning', label: 'সকালের শিফট', time: '৬:০০ - ১২:০০' },
+                { key: 'Afternoon', label: 'দুপুরের শিফট', time: '২:০০ - ৬:০০' }
+            ];
+
+            const approvedToday = todayAtt.filter(a => a.status === 'approved').length;
+            const pendingToday = todayAtt.filter(a => a.status === 'pending').length;
+            const overallBadge = document.getElementById('worker-today-overall-badge');
+
+            if (approvedToday > 0) {
+                overallBadge.className = 'text-xs font-bold px-3 py-1 rounded-full bg-emerald-100 text-emerald-800';
+                overallBadge.innerHTML = `<i class="fa-solid fa-circle-check mr-1"></i>${approvedToday} শিফট কনফার্মড`;
+            } else if (pendingToday > 0) {
+                overallBadge.className = 'text-xs font-bold px-3 py-1 rounded-full bg-amber-100 text-amber-800';
+                overallBadge.innerHTML = `<i class="fa-solid fa-hourglass-half mr-1"></i>ফোরম্যানের অনুমোদনের অপেক্ষায়`;
+            } else {
+                overallBadge.className = 'text-xs font-bold px-3 py-1 rounded-full bg-slate-100 text-slate-600';
+                overallBadge.innerHTML = `আজ এখনো হাজিরা হয়নি`;
+            }
+
+            document.getElementById('worker-today-shifts-grid').innerHTML = shifts.map(sh => {
+                const match = todayAtt.find(a => a.shift.includes(sh.key));
+                let statusHtml = `<span class="text-xs font-bold text-slate-500 bg-slate-100 px-2.5 py-1 rounded-lg">দেওয়া হয়নি</span>`;
+                let cardClass = 'bg-slate-50 border-slate-200';
+                let extra = '';
+
+                if (match) {
+                    if (match.status === 'approved') {
+                        cardClass = 'bg-emerald-50/70 border-emerald-200';
+                        statusHtml = `<span class="text-xs font-bold text-emerald-800 bg-emerald-100 px-2.5 py-1 rounded-lg"><i class="fa-solid fa-check mr-1"></i>কনফার্মড</span>`;
+                        extra = `<p class="text-[11px] text-emerald-700 mt-1">অনুমোদন: ${match.actionBy || 'ফোরম্যান'}</p>`;
+                    } else if (match.status === 'rejected') {
+                        cardClass = 'bg-red-50/70 border-red-200';
+                        statusHtml = `<span class="text-xs font-bold text-red-700 bg-red-100 px-2.5 py-1 rounded-lg">বাতিল</span>`;
+                    } else {
+                        cardClass = 'bg-amber-50/70 border-amber-200';
+                        statusHtml = `<span class="text-xs font-bold text-amber-800 bg-amber-100 px-2.5 py-1 rounded-lg">অপেক্ষমান</span>`;
+                    }
+                }
+
+                return `
+                    <div class="p-3.5 rounded-2xl border ${cardClass} flex items-center justify-between gap-2">
+                        <div>
+                            <p class="font-bold text-slate-800 text-sm">${sh.label}</p>
+                            <p class="text-[11px] text-slate-500">${sh.time}</p>
+                            ${extra}
+                        </div>
+                        ${statusHtml}
+                    </div>
+                `;
+            }).join('');
+        }
+
         function renderWorkerDashboard() {
             const user = getCurrentUser();
             if (!user) return;
             document.getElementById('worker-dash-avatar').src = user.photo;
             document.getElementById('worker-dash-name').textContent = user.name;
             document.getElementById('worker-dash-uid').textContent = user.id;
+
+            renderWorkerTodayStatus(user.id);
 
             const myAtt = state.attendance.filter(a => a.workerId === user.id);
             const approvedCount = myAtt.filter(a => a.status === 'approved').length;
@@ -1285,7 +1547,6 @@
             document.getElementById('w-stat-advance').textContent = confirmedAdvTotal;
             document.getElementById('w-stat-net').textContent = Math.max(0, user.salary - confirmedAdvTotal);
 
-            // Pending Advance Confirmation Box
             const pendBox = document.getElementById('worker-pending-advances-box');
             const pendList = document.getElementById('worker-pending-advances-list');
             if (pendingAdv.length > 0) {
@@ -1306,12 +1567,10 @@
                 pendBox.classList.add('hidden');
             }
 
-            // Attendance List
             const attList = document.getElementById('worker-attendance-list');
-            if (myAtt.length === 0) {
-                attList.innerHTML = `<p class="text-sm text-slate-400 text-center py-4">কোনো হাজিরার রেকর্ড নেই</p>`;
-            } else {
-                attList.innerHTML = myAtt.map(a => {
+            attList.innerHTML = myAtt.length === 0
+                ? `<p class="text-sm text-slate-400 text-center py-4">কোনো হাজিরার রেকর্ড নেই</p>`
+                : myAtt.map(a => {
                     const badge = a.status === 'approved'
                         ? '<span class="bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full text-[11px] font-bold">অনুমোদিত</span>'
                         : a.status === 'rejected'
@@ -1327,14 +1586,11 @@
                         </div>
                     `;
                 }).join('');
-            }
 
-            // Advance History
             const advHist = document.getElementById('worker-advance-history-list');
-            if (myAdv.length === 0) {
-                advHist.innerHTML = `<p class="text-sm text-slate-400 text-center py-4">কোনো অগ্রিম টাকার হিসাব নেই</p>`;
-            } else {
-                advHist.innerHTML = myAdv.map(a => {
+            advHist.innerHTML = myAdv.length === 0
+                ? `<p class="text-sm text-slate-400 text-center py-4">কোনো অগ্রিম টাকার হিসাব নেই</p>`
+                : myAdv.map(a => {
                     const badge = a.status === 'confirmed'
                         ? '<span class="text-emerald-600 text-[11px] font-bold">কনফার্মড</span>'
                         : a.status === 'rejected'
@@ -1350,7 +1606,6 @@
                         </div>
                     `;
                 }).join('');
-            }
         }
 
         // ==================== FOREMAN ACTIONS ====================
@@ -1443,20 +1698,20 @@
             document.getElementById('foreman-dash-name').textContent = user.name;
             document.getElementById('foreman-dash-uid').textContent = user.id;
 
-            // Populate worker dropdown
+            document.querySelectorAll('.foreman-today-date').forEach(el => el.textContent = getTodayDateString());
+            renderRosterContent('foreman');
+
             const workers = state.users.filter(u => u.role === 'worker');
             document.getElementById('adv-worker-select').innerHTML = workers.map(w =>
                 `<option value="${w.id}">${w.name} (ID: ${w.id})</option>`
             ).join('');
 
-            // Pending Attendance
             const pending = state.attendance.filter(a => a.status === 'pending');
             document.getElementById('foreman-pending-count').textContent = pending.length;
             const list = document.getElementById('foreman-pending-list');
-            if (pending.length === 0) {
-                list.innerHTML = `<p class="text-sm text-slate-400 text-center py-4">কোনো অপেক্ষমান হাজিরা নেই</p>`;
-            } else {
-                list.innerHTML = pending.map(a => {
+            list.innerHTML = pending.length === 0
+                ? `<p class="text-sm text-slate-400 text-center py-4">কোনো অপেক্ষমান হাজিরা নেই</p>`
+                : pending.map(a => {
                     const w = state.users.find(u => u.id === a.workerId);
                     const photo = w ? w.photo : 'https://placehold.co/60x60/e2e8f0/64748b?text=W';
                     return `
@@ -1476,9 +1731,7 @@
                         </div>
                     `;
                 }).join('');
-            }
 
-            // Own Audit Logs
             const myLogs = state.auditLogs.filter(l => l.foremanName === user.name);
             document.getElementById('foreman-own-audit-list').innerHTML = myLogs.length === 0
                 ? `<p class="text-sm text-slate-400 text-center py-3">এখনো কোনো কার্যক্রম নেই</p>`
@@ -1501,6 +1754,9 @@
             document.getElementById('admin-dash-name').textContent = user.name;
             document.getElementById('admin-dash-uid').textContent = user.id;
 
+            document.querySelectorAll('.admin-today-date').forEach(el => el.textContent = getTodayDateString());
+            renderRosterContent('admin');
+
             const workers = state.users.filter(u => u.role === 'worker');
             const totalSales = state.finances.filter(f => f.type === 'sale').reduce((s, f) => s + Number(f.amount), 0);
             const totalExp = state.finances.filter(f => f.type === 'expense').reduce((s, f) => s + Number(f.amount), 0);
@@ -1510,7 +1766,6 @@
             document.getElementById('a-stat-expenses').textContent = totalExp;
             document.getElementById('a-stat-net').textContent = totalSales - totalExp;
 
-            // Audit Log
             const auditList = document.getElementById('admin-audit-log-list');
             auditList.innerHTML = state.auditLogs.length === 0
                 ? `<p class="text-sm text-slate-400 text-center py-4">কোনো অ্যাক্টিভিটি লগ নেই</p>`
@@ -1524,7 +1779,6 @@
                     </div>
                 `).join('');
 
-            // Workers Table
             const query = (document.getElementById('admin-worker-search').value || '').toLowerCase();
             const filtered = workers.filter(w => w.name.toLowerCase().includes(query) || w.id.includes(query));
             document.getElementById('admin-workers-tbody').innerHTML = filtered.map(w => {
@@ -1544,7 +1798,6 @@
                 `;
             }).join('');
 
-            // Finance List
             document.getElementById('admin-finance-list').innerHTML = state.finances.map(f => `
                 <div class="p-3 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-between gap-2 text-sm">
                     <div>
@@ -1602,7 +1855,6 @@
             }
         }
 
-        // Initialize App
         renderApp();
     </script>
 </body>
