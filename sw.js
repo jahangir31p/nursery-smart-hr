@@ -1,25 +1,29 @@
-// স্বয়ংক্রিয় ক্যাশ-ক্লিয়ারিং Service Worker (CACHE_VERSION বদলানোর দরকার নেই)
+const CACHE_NAME = 'nursery-hr-shell-v1';
+const ASSETS = ['./', './index.html', './manifest.json'];
 
-// Install: সাথে সাথে সক্রিয় হবে, কোনো কিছু ক্যাশ করে আটকে রাখবে না
 self.addEventListener('install', (event) => {
-  self.skipWaiting();
-});
-
-// Activate: পুরনো যা কিছু ক্যাশ জমা আছে সব ডিলিট করবে
-self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys()
-      .then((keys) => Promise.all(keys.map((key) => caches.delete(key))))
-      .then(() => self.clients.claim())
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS)).then(() => self.skipWaiting())
   );
 });
 
-// Fetch: প্রতিবার সরাসরি সার্ভার (GitHub) থেকে একদম নতুন ভার্সন আনবে
-self.addEventListener('fetch', (event) => {
-  const { request } = event;
-  if (request.method !== 'GET') return;
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    caches.keys().then((keys) => Promise.all(
+      keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))
+    )).then(() => self.clients.claim())
+  );
+});
 
+self.addEventListener('fetch', (event) => {
+  if (event.request.method !== 'GET') return;
   event.respondWith(
-    fetch(request, { cache: 'no-store' }).catch(() => caches.match(request))
+    fetch(event.request)
+      .then((res) => {
+        const copy = res.clone();
+        caches.open(CACHE_NAME).then((c) => c.put(event.request, copy));
+        return res;
+      })
+      .catch(() => caches.match(event.request).then((r) => r || caches.match('./index.html')))
   );
 });
