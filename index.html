@@ -108,6 +108,7 @@
     const fbDb = getFirestore(app);
 
     const STORAGE_KEY = 'abu_sayed_nursery_proj_v1';
+    const DRAFT_KEY = 'abu_sayed_nursery_reg_draft_v1';
     const MASTER_APPROVAL_CODE = 'MAKKAH-HR-2026';
     const DEVELOPER_PIN = '202696';
 
@@ -203,6 +204,7 @@
     };
 
     const DEFAULT_DEVELOPER = { name: 'Md Jahangir Alam', role: 'Graphics Designer & App Developer', nationality: 'BD', photo: './pic5.png' };
+    const DEFAULT_DRAFT = { id: '', role: 'Worker', nationality: 'BD', phone: '', email: '', approvalCode: '' };
 
     function currentMonthKey() { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); }
     function todayDateKey() { const d = new Date(); return currentMonthKey() + '-' + String(d.getDate()).padStart(2, '0'); }
@@ -211,6 +213,7 @@
     let state = {
       lang: 'bn', session: null, authView: 'login', activeTab: 'dashboard', nationalityFilter: 'ALL',
       selectedMonth: currentMonthKey(), devUnlocked: false, developer: Object.assign({}, DEFAULT_DEVELOPER),
+      regDraft: Object.assign({}, DEFAULT_DRAFT),
       pendingOtp: null, regFingerprintId: null, regFacePhoto: '', lastRegisteredLogin: '',
       authNotice: '', authNoticeType: 'info', workers: []
     };
@@ -221,13 +224,35 @@
       if (saved.developer) state.developer = Object.assign({}, DEFAULT_DEVELOPER, saved.developer);
     } catch (e) {}
 
+    try {
+      const draft = JSON.parse(sessionStorage.getItem(DRAFT_KEY) || '{}');
+      state.regDraft = Object.assign({}, DEFAULT_DRAFT, draft);
+    } catch (e) {}
+
     function t(key) { return (I18N[state.lang] && I18N[state.lang][key]) || I18N.bn[key] || key; }
     function saveLocalPrefs() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ lang: state.lang, developer: state.developer })); } catch (e) {} }
+    function saveRegDraft() { try { sessionStorage.setItem(DRAFT_KEY, JSON.stringify(state.regDraft)); } catch (e) {} }
     function escapeAttr(v) { return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
     function setNotice(msg, type) { state.authNotice = msg || ''; state.authNoticeType = type || 'info'; }
     function isWorkerRole() { return state.session && state.session.role === 'Worker'; }
     function flagHtml(nat, size) { const cls = size === 'lg' ? 'flag-lg' : 'flag-svg'; const sym = nat === 'PK' ? '#flag-pk' : '#flag-bd'; const lbl = nat === 'PK' ? 'Pakistani' : 'Bangladeshi'; return '<svg class="' + cls + '" title="' + lbl + '" aria-label="' + lbl + '"><use href="' + sym + '"></use></svg>'; }
     function nationalityLabel(nat) { return nat === 'PK' ? 'Pakistani' : 'Bangladeshi'; }
+
+    window.updateRegDraft = function(field, value) {
+      state.regDraft[field] = value;
+      saveRegDraft();
+    };
+
+    function syncAuthNoticeOnly() {
+      const box = document.getElementById('authNoticeBox');
+      if (!box) { renderApp(); return; }
+      const isErr = state.authNoticeType === 'error';
+      box.className = isErr
+        ? 'p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-800 font-semibold'
+        : 'p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900 font-semibold';
+      box.textContent = state.authNotice || '';
+      box.classList.toggle('hidden', !state.authNotice);
+    }
 
     function attachRealtimeWorkers() {
       if (unsubWorkers) { unsubWorkers(); unsubWorkers = null; }
@@ -269,12 +294,21 @@
     };
 
     window.sendEmailOtp = function(purpose, email) {
-      const clean = (email || '').trim().toLowerCase();
-      if (!clean || clean.indexOf('@') < 1) { setNotice('সঠিক ইমেইল ঠিকানা দিন।', 'error'); renderApp(); return; }
+      const emailEl = document.getElementById('regEmail');
+      const clean = ((email || (emailEl && emailEl.value) || state.regDraft.email || '')).trim().toLowerCase();
+      if (!clean || clean.indexOf('@') < 1) {
+        setNotice('সঠিক ইমেইল ঠিকানা দিন।', 'error');
+        syncAuthNoticeOnly();
+        return;
+      }
+      state.regDraft.email = clean;
+      saveRegDraft();
       const code = String(Math.floor(100000 + Math.random() * 900000));
       state.pendingOtp = { email: clean, code: code, purpose: purpose };
+      const otpInput = document.getElementById('regOtpInput');
+      if (otpInput) otpInput.value = code;
       setNotice('OTP কোড (' + code + ') তৈরি হয়েছে; রেজিস্ট্রেশনের পর Firebase ভেরিফিকেশন ইমেইল যাবে।', 'info');
-      renderApp();
+      syncAuthNoticeOnly();
     };
 
     window.registerFingerprintForSignup = async function() {
@@ -338,9 +372,11 @@
       const phone = f.phone.value.trim(), email = f.email.value.trim().toLowerCase(), otp = f.otp.value.trim();
       const pw = f.password.value, cpw = f.confirmPassword.value;
       const approval = (f.approvalCode && f.approvalCode.value || '').trim();
-      if (pw.length < 6 || pw !== cpw) { setNotice('Failed: Password mismatch (6+ chars).', 'error'); renderApp(); return; }
-      if (!state.pendingOtp || state.pendingOtp.email !== email || state.pendingOtp.code !== otp) { setNotice('Failed: Invalid OTP.', 'error'); renderApp(); return; }
-      if (!state.regFingerprintId || !state.regFacePhoto) { setNotice('Failed: Fingerprint & Face Photo required.', 'error'); renderApp(); return; }
+      state.regDraft = { id: id, role: role, nationality: nationality, phone: phone, email: email, approvalCode: approval };
+      saveRegDraft();
+      if (pw.length < 6 || pw !== cpw) { setNotice('Failed: Password mismatch (6+ chars).', 'error'); syncAuthNoticeOnly(); return; }
+      if (!state.pendingOtp || state.pendingOtp.email !== email || state.pendingOtp.code !== otp) { setNotice('Failed: Invalid OTP.', 'error'); syncAuthNoticeOnly(); return; }
+      if (!state.regFingerprintId || !state.regFacePhoto) { setNotice('Failed: Fingerprint & Face Photo required.', 'error'); syncAuthNoticeOnly(); return; }
       const verified = (role === 'Worker') ? true : (approval === MASTER_APPROVAL_CODE);
       try {
         const cred = await createUserWithEmailAndPassword(fbAuth, email, pw);
@@ -349,9 +385,11 @@
         const rec = {}; rec[todayDateKey()] = 'present';
         await setDoc(doc(fbDb, 'workers', id), { id: id, uid: cred.user.uid, name: name, nationality: nationality, phone: phone, salary: 1600, present: true, advance: 0, fingerprintId: state.regFingerprintId, facePhoto: state.regFacePhoto, attendanceRecords: rec });
         state.pendingOtp = null; state.regFingerprintId = null; state.regFacePhoto = ''; state.lastRegisteredLogin = email;
+        state.regDraft = Object.assign({}, DEFAULT_DRAFT);
+        try { sessionStorage.removeItem(DRAFT_KEY); } catch (err2) {}
         setNotice('Success! Verification email sent to ' + email + '. Please login.', 'success');
         state.authView = 'login'; renderApp();
-      } catch (err) { setNotice('Register failed: ' + err.message, 'error'); renderApp(); }
+      } catch (err) { setNotice('Register failed: ' + err.message, 'error'); syncAuthNoticeOnly(); }
     };
 
     window.handleForgotPassword = async function(e) {
@@ -420,13 +458,27 @@
     window.logoutApp = async function() { if (unsubWorkers) { unsubWorkers(); unsubWorkers = null; } await signOut(fbAuth); state.session = null; state.workers = []; renderApp(); };
 
     function renderAuth() {
-      const noticeCls = state.authNoticeType === 'error' ? 'p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-800 font-semibold' : 'p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900 font-semibold';
-      const notice = state.authNotice ? '<div class="' + noticeCls + '">' + escapeAttr(state.authNotice) + '</div>' : '';
+      const d = state.regDraft || DEFAULT_DRAFT;
+      const noticeHidden = state.authNotice ? '' : 'hidden';
+      const noticeCls = state.authNoticeType === 'error'
+        ? 'p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-800 font-semibold'
+        : 'p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900 font-semibold';
+      const notice = '<div id="authNoticeBox" class="' + noticeCls + ' ' + noticeHidden + '">' + escapeAttr(state.authNotice || '') + '</div>';
       const tabs = '<div class="grid grid-cols-3 gap-1.5 bg-slate-100 p-1 rounded-xl text-xs font-semibold"><button type="button" onclick="setAuthView(\'login\')" class="py-2 rounded-lg ' + (state.authView === 'login' ? 'bg-emerald-900 text-white' : 'text-slate-700') + '">' + t('loginTab') + '</button><button type="button" onclick="setAuthView(\'register\')" class="py-2 rounded-lg ' + (state.authView === 'register' ? 'bg-emerald-900 text-white' : 'text-slate-700') + '">' + t('registerTab') + '</button><button type="button" onclick="setAuthView(\'forgot\')" class="py-2 rounded-lg ' + (state.authView === 'forgot' ? 'bg-emerald-900 text-white' : 'text-slate-700') + '">' + t('forgotTab') + '</button></div>';
       let form = '';
       if (state.authView === 'register') {
         const facePreview = state.regFacePhoto ? '<img src="' + escapeAttr(state.regFacePhoto) + '" class="w-12 h-12 rounded-xl object-cover border" />' : '';
-        form = '<form onsubmit="handleRegister(event)" class="space-y-3"><div class="grid grid-cols-2 gap-2.5"><input name="id" required placeholder="' + t('regIdPh') + '" class="px-3 py-2 text-sm border border-slate-300 rounded-xl" /><select name="role" class="px-3 py-2 text-sm border border-slate-300 rounded-xl"><option value="Worker">Worker</option><option value="Foreman">Foreman</option><option value="Admin">Admin</option></select></div><input name="name" required placeholder="' + t('namePh') + '" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" /><div class="grid grid-cols-2 gap-2.5"><select name="nationality" class="px-3 py-2 text-sm border border-slate-300 rounded-xl"><option value="BD">Bangladeshi</option><option value="PK">Pakistani</option></select><input name="phone" required placeholder="' + t('phonePh') + '" class="px-3 py-2 text-sm border border-slate-300 rounded-xl" /></div><input id="regEmail" name="email" type="email" required placeholder="' + t('emailPh') + '" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" /><div class="flex gap-2"><input name="otp" required placeholder="' + t('otpPh') + '" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" /><button type="button" onclick="sendEmailOtp(\'register\', document.getElementById(\'regEmail\').value)" class="px-3 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold shrink-0">' + t('sendOtp') + '</button></div><div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2"><div class="text-xs font-semibold">' + t('bioTitle') + '</div><div class="flex flex-wrap gap-2 items-center"><button type="button" onclick="registerFingerprintForSignup()" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-white">' + (state.regFingerprintId ? '✓ ' + t('fpDone') : t('fpSetup')) + '</button><label class="cursor-pointer px-3 py-2 rounded-xl text-xs font-semibold bg-emerald-900 text-white">' + (state.regFacePhoto ? '✓ ' + t('faceDone') : t('faceSetup')) + '<input type="file" accept="image/*" capture="user" onchange="handleFaceCapture(event)" class="hidden" /></label>' + facePreview + '</div></div><input name="approvalCode" placeholder="' + t('approvalPh') + '" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" /><div class="grid grid-cols-2 gap-2.5"><input name="password" type="password" required placeholder="' + t('passwordPh') + '" class="px-3 py-2 text-sm border border-slate-300 rounded-xl" /><input name="confirmPassword" type="password" required placeholder="' + t('confirmPwPh') + '" class="px-3 py-2 text-sm border border-slate-300 rounded-xl" /></div><button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-900 text-white text-sm font-semibold">' + t('registerBtn') + '</button></form>';
+        const otpVal = (state.pendingOtp && state.pendingOtp.code) || '';
+        form = '<form onsubmit="handleRegister(event)" class="space-y-3">' +
+          '<div class="grid grid-cols-2 gap-2.5"><input name="id" required value="' + escapeAttr(d.id || '') + '" oninput="updateRegDraft(\'id\', this.value)" placeholder="' + t('regIdPh') + '" class="px-3 py-2 text-sm border border-slate-300 rounded-xl" /><select name="role" onchange="updateRegDraft(\'role\', this.value)" class="px-3 py-2 text-sm border border-slate-300 rounded-xl"><option value="Worker" ' + (d.role === 'Worker' ? 'selected' : '') + '>Worker</option><option value="Foreman" ' + (d.role === 'Foreman' ? 'selected' : '') + '>Foreman</option><option value="Admin" ' + (d.role === 'Admin' ? 'selected' : '') + '>Admin</option></select></div>' +
+          '<input name="name" required value="' + escapeAttr(d.name || '') + '" oninput="updateRegDraft(\'name\', this.value)" placeholder="' + t('namePh') + '" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" />' +
+          '<div class="grid grid-cols-2 gap-2.5"><select name="nationality" onchange="updateRegDraft(\'nationality\', this.value)" class="px-3 py-2 text-sm border border-slate-300 rounded-xl"><option value="BD" ' + (d.nationality === 'BD' ? 'selected' : '') + '>Bangladeshi</option><option value="PK" ' + (d.nationality === 'PK' ? 'selected' : '') + '>Pakistani</option></select><input name="phone" required value="' + escapeAttr(d.phone || '') + '" oninput="updateRegDraft(\'phone\', this.value)" placeholder="' + t('phonePh') + '" class="px-3 py-2 text-sm border border-slate-300 rounded-xl" /></div>' +
+          '<input id="regEmail" name="email" type="email" required value="' + escapeAttr(d.email || '') + '" oninput="updateRegDraft(\'email\', this.value)" placeholder="' + t('emailPh') + '" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" />' +
+          '<div class="flex gap-2"><input id="regOtpInput" name="otp" required value="' + escapeAttr(otpVal) + '" placeholder="' + t('otpPh') + '" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" /><button type="button" onclick="sendEmailOtp(\'register\', document.getElementById(\'regEmail\').value)" class="px-3 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold shrink-0">' + t('sendOtp') + '</button></div>' +
+          '<div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2"><div class="text-xs font-semibold">' + t('bioTitle') + '</div><div class="flex flex-wrap gap-2 items-center"><button type="button" onclick="registerFingerprintForSignup()" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-white">' + (state.regFingerprintId ? '✓ ' + t('fpDone') : t('fpSetup')) + '</button><label class="cursor-pointer px-3 py-2 rounded-xl text-xs font-semibold bg-emerald-900 text-white">' + (state.regFacePhoto ? '✓ ' + t('faceDone') : t('faceSetup')) + '<input type="file" accept="image/*" capture="user" onchange="handleFaceCapture(event)" class="hidden" /></label>' + facePreview + '</div></div>' +
+          '<input name="approvalCode" value="' + escapeAttr(d.approvalCode || '') + '" oninput="updateRegDraft(\'approvalCode\', this.value)" placeholder="' + t('approvalPh') + '" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" />' +
+          '<div class="grid grid-cols-2 gap-2.5"><input name="password" type="password" required placeholder="' + t('passwordPh') + '" class="px-3 py-2 text-sm border border-slate-300 rounded-xl" /><input name="confirmPassword" type="password" required placeholder="' + t('confirmPwPh') + '" class="px-3 py-2 text-sm border border-slate-300 rounded-xl" /></div>' +
+          '<button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-900 text-white text-sm font-semibold">' + t('registerBtn') + '</button></form>';
       } else if (state.authView === 'forgot') {
         form = '<form onsubmit="handleForgotPassword(event)" class="space-y-3"><input name="email" type="email" required placeholder="' + t('regEmailPh') + '" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" /><button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-900 text-white text-sm font-semibold">' + t('resetBtn') + '</button></form>';
       } else {
