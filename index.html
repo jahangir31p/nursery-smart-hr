@@ -209,13 +209,28 @@
     function currentMonthKey() { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); }
     function todayDateKey() { const d = new Date(); return currentMonthKey() + '-' + String(d.getDate()).padStart(2, '0'); }
 
+    function base64ToBytes(b64) {
+      const norm = String(b64 || '').replace(/-/g, '+').replace(/_/g, '/');
+      const bin = atob(norm);
+      const out = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+      return out;
+    }
+
+    function bytesToBase64(buf) {
+      const bytes = new Uint8Array(buf);
+      let bin = '';
+      for (let i = 0; i < bytes.byteLength; i++) bin += String.fromCharCode(bytes[i]);
+      return btoa(bin);
+    }
+
     let unsubWorkers = null;
     let state = {
       lang: 'bn', session: null, authView: 'login', activeTab: 'dashboard', nationalityFilter: 'ALL',
       selectedMonth: currentMonthKey(), devUnlocked: false, developer: Object.assign({}, DEFAULT_DEVELOPER),
       regDraft: Object.assign({}, DEFAULT_DRAFT),
       pendingOtp: null, regFingerprintId: null, regFacePhoto: '', lastRegisteredLogin: '',
-      authNotice: '', authNoticeType: 'info', workers: []
+      authNotice: '', authNoticeType: 'info', attendanceNotice: '', attendanceNoticeType: 'info', workers: []
     };
 
     try {
@@ -234,6 +249,7 @@
     function saveRegDraft() { try { sessionStorage.setItem(DRAFT_KEY, JSON.stringify(state.regDraft)); } catch (e) {} }
     function escapeAttr(v) { return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
     function setNotice(msg, type) { state.authNotice = msg || ''; state.authNoticeType = type || 'info'; }
+    function setAttendanceNotice(msg, type) { state.attendanceNotice = msg || ''; state.attendanceNoticeType = type || 'info'; }
     function isWorkerRole() { return state.session && state.session.role === 'Worker'; }
     function flagHtml(nat, size) { const cls = size === 'lg' ? 'flag-lg' : 'flag-svg'; const sym = nat === 'PK' ? '#flag-pk' : '#flag-bd'; const lbl = nat === 'PK' ? 'Pakistani' : 'Bangladeshi'; return '<svg class="' + cls + '" title="' + lbl + '" aria-label="' + lbl + '"><use href="' + sym + '"></use></svg>'; }
     function nationalityLabel(nat) { return nat === 'PK' ? 'Pakistani' : 'Bangladeshi'; }
@@ -316,15 +332,27 @@
         if (window.PublicKeyCredential && navigator.credentials && navigator.credentials.create) {
           const challenge = new Uint8Array(32); crypto.getRandomValues(challenge);
           const userId = new Uint8Array(16); crypto.getRandomValues(userId);
-          const cred = await navigator.credentials.create({ publicKey: { challenge: challenge, rp: { name: 'ABU SAYED NURSERY' }, user: { id: userId, name: 'nursery-worker', displayName: 'Nursery Worker' }, pubKeyCredParams: [{ type: 'public-key', alg: -7 }], authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required' }, timeout: 60000 } });
+          const cred = await navigator.credentials.create({
+            publicKey: {
+              challenge: challenge,
+              rp: { name: 'ABU SAYED NURSERY' },
+              user: { id: userId, name: 'nursery-worker', displayName: 'Nursery Worker' },
+              pubKeyCredParams: [{ type: 'public-key', alg: -7 }],
+              authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required' },
+              timeout: 60000
+            }
+          });
           if (cred && cred.rawId) {
-            const bytes = new Uint8Array(cred.rawId); let bin = ''; for (let i = 0; i < bytes.byteLength; i++) bin += String.fromCharCode(bytes[i]);
-            state.regFingerprintId = btoa(bin); setNotice('ফিঙ্গারপ্রিন্ট রেজিস্টার হয়েছে।', 'success'); renderApp(); return;
+            state.regFingerprintId = bytesToBase64(cred.rawId);
+            setNotice('ফিঙ্গারপ্রিন্ট রেজিস্টার হয়েছে।', 'success');
+            renderApp();
+            return;
           }
         }
       } catch (e) {}
       state.regFingerprintId = 'SIM-FP-' + Date.now();
-      setNotice('ফিঙ্গারপ্রিন্ট টোকেন সেভ হয়েছে।', 'success'); renderApp();
+      setNotice('ফিঙ্গারপ্রিন্ট টোকেন সেভ হয়েছে।', 'success');
+      renderApp();
     };
 
     window.handleFaceCapture = function(event) {
@@ -360,7 +388,7 @@
         const profile = uSnap.exists() ? uSnap.data() : { id: cred.user.uid, name: cred.user.email, role: 'Worker', nationality: 'BD', verified: true };
         if (profile.verified === false) { setNotice('Pending Admin approval.', 'error'); renderApp(); return; }
         state.session = { uid: cred.user.uid, id: profile.id, name: profile.name, role: profile.role, nationality: profile.nationality || 'BD', email: cred.user.email, phone: profile.phone || '' };
-        state.activeTab = 'dashboard'; setNotice('', 'info'); attachRealtimeWorkers(); renderApp();
+        state.activeTab = 'dashboard'; setNotice('', 'info'); setAttendanceNotice('', 'info'); attachRealtimeWorkers(); renderApp();
       } catch (err) { setNotice('Login failed: ' + (err.message || 'Invalid credentials'), 'error'); renderApp(); }
     };
 
@@ -402,11 +430,50 @@
     };
 
     window.fingerprintCheckIn = async function(workerId) {
-      const w = state.workers.find(function(x) { return x.id === workerId; }); if (!w) return;
-      if (!confirm(w.name + '-এর ফিঙ্গারপ্রিন্ট হাজিরা নিশ্চিত করবেন?')) return;
-      const records = Object.assign({}, w.attendanceRecords || {});
-      records[todayDateKey()] = 'present';
-      await updateDoc(doc(fbDb, 'workers', w.id), { present: true, attendanceRecords: records });
+      const w = state.workers.find(function(x) { return x.id === workerId; });
+      if (!w) return;
+
+      const storedFp = String(w.fingerprintId || '');
+      if (!storedFp || storedFp.indexOf('SIM-FP-') === 0) {
+        setAttendanceNotice('ফিঙ্গারপ্রিন্ট ম্যাচ করেনি', 'error');
+        renderApp();
+        return;
+      }
+
+      if (!window.PublicKeyCredential || !navigator.credentials || !navigator.credentials.get) {
+        setAttendanceNotice('ফিঙ্গারপ্রিন্ট ম্যাচ করেনি', 'error');
+        renderApp();
+        return;
+      }
+
+      try {
+        const challenge = new Uint8Array(32);
+        crypto.getRandomValues(challenge);
+        const cred = await navigator.credentials.get({
+          publicKey: {
+            challenge: challenge,
+            allowCredentials: [{ id: base64ToBytes(storedFp), type: 'public-key' }],
+            userVerification: 'required',
+            timeout: 60000
+          }
+        });
+
+        const returnedId = cred && cred.rawId ? bytesToBase64(cred.rawId) : '';
+        if (!returnedId || returnedId !== storedFp) {
+          setAttendanceNotice('ফিঙ্গারপ্রিন্ট ম্যাচ করেনি', 'error');
+          renderApp();
+          return;
+        }
+
+        const records = Object.assign({}, w.attendanceRecords || {});
+        records[todayDateKey()] = 'present';
+        await updateDoc(doc(fbDb, 'workers', w.id), { present: true, attendanceRecords: records });
+        setAttendanceNotice('ফিঙ্গারপ্রিন্ট ম্যাচ করেছে — হাজিরা যুক্ত হয়েছে।', 'success');
+        renderApp();
+      } catch (err) {
+        setAttendanceNotice('ফিঙ্গারপ্রিন্ট ম্যাচ করেনি', 'error');
+        renderApp();
+      }
     };
 
     window.toggleAttendance = async function(id) {
@@ -455,7 +522,7 @@
     window.unlockDevEdit = function(e) { e.preventDefault(); if (e.target.pin.value.trim() !== DEVELOPER_PIN) { alert('Wrong PIN'); return; } state.devUnlocked = true; renderApp(); };
     window.saveDeveloperProfile = function(e) { e.preventDefault(); const f = e.target; state.developer = Object.assign({}, state.developer, { name: f.name.value.trim(), role: f.role.value.trim(), nationality: f.nationality.value }); saveLocalPrefs(); renderApp(); alert(t('save')); };
     window.resetDeveloperProfile = function() { state.developer = Object.assign({}, DEFAULT_DEVELOPER); saveLocalPrefs(); renderApp(); };
-    window.logoutApp = async function() { if (unsubWorkers) { unsubWorkers(); unsubWorkers = null; } await signOut(fbAuth); state.session = null; state.workers = []; renderApp(); };
+    window.logoutApp = async function() { if (unsubWorkers) { unsubWorkers(); unsubWorkers = null; } await signOut(fbAuth); state.session = null; state.workers = []; setAttendanceNotice('', 'info'); renderApp(); };
 
     function renderAuth() {
       const d = state.regDraft || DEFAULT_DRAFT;
@@ -499,7 +566,15 @@
             return '<li class="py-2 flex items-center justify-between"><span class="font-mono text-xs">' + escapeAttr(k) + '</span><span class="text-xs font-semibold px-2 py-0.5 rounded-full ' + (ok ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700') + '">' + (ok ? t('present') : t('absent')) + '</span></li>';
           }).join('') + '</ul>'
         : '<p class="text-xs text-slate-500">এই মাসে কোনো হাজিরা রেকর্ড নেই।</p>';
-      return '<section class="bg-white rounded-2xl border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-3"><div class="flex items-center gap-3">' + (w.facePhoto ? '<img src="' + escapeAttr(w.facePhoto) + '" class="w-12 h-12 rounded-xl object-cover border" />' : '') + '<div><h2 class="font-bold flex items-center gap-2">' + escapeAttr(w.name) + flagHtml(w.nationality, 'lg') + '</h2><p class="text-xs text-slate-500">ID: ' + escapeAttr(w.id) + '</p></div></div><div class="flex items-center gap-2"><input type="month" value="' + escapeAttr(month) + '" onchange="setSelectedMonth(this.value)" class="px-3 py-1.5 text-xs border border-slate-300 rounded-xl" /><button type="button" onclick="fingerprintCheckIn(\'' + escapeAttr(w.id) + '\')" class="px-3.5 py-2 rounded-xl bg-emerald-900 text-white text-xs font-semibold">' + t('fpAttend') + '</button></div></section>' +
+      const attBanner = state.attendanceNotice
+        ? '<div class="p-3 rounded-xl border text-xs font-semibold ' +
+            (state.attendanceNoticeType === 'error'
+              ? 'bg-rose-50 border-rose-200 text-rose-800'
+              : 'bg-emerald-50 border-emerald-200 text-emerald-900') +
+          '">' + escapeAttr(state.attendanceNotice) + '</div>'
+        : '';
+      return attBanner +
+        '<section class="bg-white rounded-2xl border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-3"><div class="flex items-center gap-3">' + (w.facePhoto ? '<img src="' + escapeAttr(w.facePhoto) + '" class="w-12 h-12 rounded-xl object-cover border" />' : '') + '<div><h2 class="font-bold flex items-center gap-2">' + escapeAttr(w.name) + flagHtml(w.nationality, 'lg') + '</h2><p class="text-xs text-slate-500">ID: ' + escapeAttr(w.id) + '</p></div></div><div class="flex items-center gap-2"><input type="month" value="' + escapeAttr(month) + '" onchange="setSelectedMonth(this.value)" class="px-3 py-1.5 text-xs border border-slate-300 rounded-xl" /><button type="button" onclick="fingerprintCheckIn(\'' + escapeAttr(w.id) + '\')" class="px-3.5 py-2 rounded-xl bg-emerald-900 text-white text-xs font-semibold">' + t('fpAttend') + '</button></div></section>' +
         '<section class="grid grid-cols-3 gap-3"><div class="bg-white p-4 rounded-2xl border border-slate-200"><div class="text-xs text-slate-500">' + t('monthlyPresent') + '</div><div class="text-2xl font-bold text-emerald-700 mt-1">' + monthPresent + '</div></div><div class="bg-white p-4 rounded-2xl border border-slate-200"><div class="text-xs text-slate-500">' + t('salary') + '</div><div class="text-2xl font-bold mt-1">' + (w.salary || 0) + ' SAR</div></div><div class="bg-white p-4 rounded-2xl border border-slate-200"><div class="text-xs text-slate-500">' + t('advance') + '</div><div class="text-2xl font-bold text-amber-700 mt-1">' + (w.advance || 0) + ' SAR</div></div></section>' +
         '<section class="bg-white rounded-2xl border border-slate-200 p-4 space-y-2.5"><h3 class="font-bold text-sm">' + t('attendanceHistory') + ' (' + escapeAttr(month) + ')</h3>' + listHtml + '</section>';
     }
