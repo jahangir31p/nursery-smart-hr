@@ -39,7 +39,7 @@
         </div>
       </div>
       <div class="flex items-center gap-3">
-        <span id="cloudBadge" class="text-[11px] px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-200 border border-amber-400/40">Local Mode</span>
+        <span id="cloudBadge" class="text-[11px] px-2 py-0.5 rounded-full bg-emerald-400/20 text-emerald-200 border border-emerald-400/40">Firebase Live</span>
         <div class="flex rounded-lg overflow-hidden border border-emerald-500/40 text-xs font-semibold">
           <button id="langBnBtn" type="button" onclick="setLanguage('bn')" class="px-2 py-1">বাংলা</button>
           <button id="langEnBtn" type="button" onclick="setLanguage('en')" class="px-2 py-1">EN</button>
@@ -70,7 +70,7 @@
   <main id="app" class="max-w-5xl mx-auto px-4 py-5 space-y-5"></main>
 
   <script type="module">
-    import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
     import {
       getAuth,
       signInWithEmailAndPassword,
@@ -81,7 +81,7 @@
       updatePassword,
       signOut,
       onAuthStateChanged
-    } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+    } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
     import {
       getFirestore,
       doc,
@@ -91,30 +91,23 @@
       collection,
       getDocs,
       onSnapshot
-    } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+    } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
-    // আপনার Firebase Console থেকে পাওয়া কনফিগ এখানে বসান
-    const FIREBASE_CONFIG = {
-      apiKey: '',
-      authDomain: '',
-      projectId: '',
-      storageBucket: '',
-      messagingSenderId: '',
-      appId: ''
+    const firebaseConfig = {
+      apiKey: "AIzaSyC48KVEP-i1d4RUH0IN5TaMuesubRPCIn0",
+      authDomain: "abu-sayed-nursery.firebaseapp.com",
+      projectId: "abu-sayed-nursery",
+      storageBucket: "abu-sayed-nursery.firebasestorage.app",
+      messagingSenderId: "519381360648",
+      appId: "1:519381360648:web:815942d69e1308db0771bd",
+      measurementId: "G-CF44E29F0D"
     };
 
-    const HAS_FIREBASE = Boolean(FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.projectId);
-    let fbAuth = null;
-    let fbDb = null;
-    let unsubWorkers = null;
+    const app = initializeApp(firebaseConfig);
+    const fbAuth = getAuth(app);
+    const fbDb = getFirestore(app);
 
-    if (HAS_FIREBASE) {
-      const fbApp = initializeApp(FIREBASE_CONFIG);
-      fbAuth = getAuth(fbApp);
-      fbDb = getFirestore(fbApp);
-    }
-
-    const STORAGE_KEY = 'abu_sayed_nursery_hr_fb_v1';
+    const STORAGE_KEY = 'abu_sayed_nursery_proj_v1';
     const MASTER_APPROVAL_CODE = 'MAKKAH-HR-2026';
     const DEVELOPER_PIN = '202696';
 
@@ -126,7 +119,7 @@
         loginTab: 'লগইন', registerTab: 'আইডি ক্রিয়েট', forgotTab: 'ফরগেট পাসওয়ার্ড',
         userIdPh: 'ইমেইল বা ইউজার ID', passwordPh: 'পাসওয়ার্ড', loginBtn: 'লগইন করুন',
         regIdPh: 'ইউজার ID (যেমন: 100100)', namePh: 'পূর্ণ নাম', phonePh: 'মোবাইল (050...)', emailPh: 'ইমেইল ঠিকানা',
-        otpPh: 'ইমেইল OTP / ভেরিফিকেশন কোড', sendOtp: 'OTP পাঠান', secQDefault: 'প্রথম কর্মস্থলের শহর?', secAPh: 'উত্তর (যেমন: মক্কা)',
+        otpPh: 'ভেরিফিকেশন কোড (OTP)', sendOtp: 'OTP পাঠান',
         approvalPh: 'Foreman/Admin হলে অনুমোদন কোড', confirmPwPh: 'নিশ্চিত করুন', registerBtn: 'ভেরিফাই করে অ্যাকাউন্ট খুলুন',
         regEmailPh: 'নিবন্ধিত ইমেইল ঠিকানা', resetBtn: 'রিসেট লিংক পাঠান',
         bioTitle: 'বায়োমেট্রিক ভেরিফিকেশন (হাজিরার জন্য বাধ্যতামূলক)',
@@ -136,10 +129,10 @@
         dashboard: 'ড্যাশবোর্ড', settingsTab: 'Settings & Privacy', workersTab: 'কর্মী ও পতাকা', devTab: 'ডেভেলপার অপশন', logout: 'লগআউট',
         totalWorkers: 'মোট কর্মী', present: 'উপস্থিত', absent: 'অনুপস্থিত', advance: 'অগ্রিম', salary: 'বেতন',
         monthlyPresent: 'মাসের মোট হাজিরা', attendanceHistory: 'হাজিরা লিস্ট',
-        logs: 'অ্যাক্টিভিটি লগ', all: 'সব', attendance: 'হাজিরা', add: 'যোগ',
-        devBadge: 'Developer Info', adminOnly: 'ডেভেলপার তথ্য ও ছবি এডিট করতে <strong>Admin</strong> রোল দিয়ে লগইন করুন।',
+        all: 'সব', attendance: 'হাজিরা', add: 'যোগ',
+        devBadge: 'Developer Info', adminOnly: 'ডেভেলপার তথ্য এডিট করতে <strong>Admin</strong> রোল দিয়ে লগইন করুন।',
         pinPh: 'ডেভেলপার পিন দিন', unlockEdit: 'এডিট আনলক', save: 'সেভ করুন', resetDefault: 'ডিফল্ট রিসেট',
-        photoLabel: 'প্রোফাইল ছবি', pickGallery: 'গ্যালারি থেকে ছবি নিন', renderErr: 'রেন্ডার এরর', resetData: 'রিসেট'
+        renderErr: 'রেন্ডার এরর'
       },
       en: {
         subtitle: 'Nursery Smart HR • Makkah Al Principality',
@@ -148,7 +141,7 @@
         loginTab: 'Login', registerTab: 'Create ID', forgotTab: 'Forgot Password',
         userIdPh: 'Email or User ID', passwordPh: 'Password', loginBtn: 'Sign In',
         regIdPh: 'User ID', namePh: 'Full Name', phonePh: 'Mobile (050...)', emailPh: 'Email Address',
-        otpPh: 'Email OTP Code', sendOtp: 'Send OTP', secQDefault: 'First workplace city?', secAPh: 'Answer (e.g. Makkah)',
+        otpPh: 'OTP Code', sendOtp: 'Send OTP',
         approvalPh: 'Approval code (Foreman/Admin)', confirmPwPh: 'Confirm Password', registerBtn: 'Verify & Create Account',
         regEmailPh: 'Registered Email Address', resetBtn: 'Send Reset Email',
         bioTitle: 'Biometric Verification (Required for Attendance)',
@@ -158,19 +151,19 @@
         dashboard: 'Dashboard', settingsTab: 'Settings & Privacy', workersTab: 'Workers & Flags', devTab: 'Developer Option', logout: 'Logout',
         totalWorkers: 'Total Workers', present: 'Present', absent: 'Absent', advance: 'Advance', salary: 'Salary',
         monthlyPresent: 'Monthly Attendance', attendanceHistory: 'Attendance List',
-        logs: 'Activity Log', all: 'All', attendance: 'Attendance', add: 'Add',
-        devBadge: 'Developer Info', adminOnly: 'Sign in as <strong>Admin</strong> to edit developer details and photo.',
+        all: 'All', attendance: 'Attendance', add: 'Add',
+        devBadge: 'Developer Info', adminOnly: 'Sign in as <strong>Admin</strong> to edit developer details.',
         pinPh: 'Enter Developer PIN', unlockEdit: 'Unlock Edit', save: 'Save', resetDefault: 'Reset Default',
-        photoLabel: 'Profile Photo', pickGallery: 'Pick from Gallery', renderErr: 'Render Error', resetData: 'Reset'
+        renderErr: 'Render Error'
       },
       ar: {
         subtitle: 'إدارة موارد المشتل • إمارة منطقة مكة المكرمة',
         authTitle: 'مشتل أبو سعيد',
-        authSub: 'إمارة منطقة مكة • تسجيل الدخول أو إنشاء حساب أو استعادة',
+        authSub: 'إمارة منطقة مكة • تسجيل الدخول أو إنشاء حساب',
         loginTab: 'دخول', registerTab: 'إنشاء حساب', forgotTab: 'نسيت كلمة المرور',
         userIdPh: 'البريد الإلكتروني أو رقم المستخدم', passwordPh: 'كلمة المرور', loginBtn: 'تسجيل الدخول',
         regIdPh: 'رقم المستخدم', namePh: 'الاسم الكامل', phonePh: 'الجوال (050...)', emailPh: 'البريد الإلكتروني',
-        otpPh: 'رمز OTP', sendOtp: 'إرسال OTP', secQDefault: 'مدينة العمل الأولى؟', secAPh: 'الإجابة (مثال: مكة)',
+        otpPh: 'رمز OTP', sendOtp: 'إرسال OTP',
         approvalPh: 'رمز الاعتماد (للمشرف/المدير)', confirmPwPh: 'تأكيد كلمة المرور', registerBtn: 'تحقق وأنشئ الحساب',
         regEmailPh: 'البريد الإلكتروني المسجل', resetBtn: 'إرسال رابط الاستعادة',
         bioTitle: 'التحقق الحيوي (مطلوب للحضور)',
@@ -180,19 +173,19 @@
         dashboard: 'الرئيسية', settingsTab: 'الإعدادات والخصوصية', workersTab: 'العمال والأعلام', devTab: 'خيار المطور', logout: 'خروج',
         totalWorkers: 'إجمالي العمال', present: 'حاضر', absent: 'غائب', advance: 'سلفة', salary: 'الراتب',
         monthlyPresent: 'حضور الشهر', attendanceHistory: 'سجل الحضور',
-        logs: 'سجل النشاط', all: 'الكل', attendance: 'الحضور', add: 'إضافة',
-        devBadge: 'Developer Info', adminOnly: 'سجل الدخول بصلاحية <strong>Admin</strong> لتعديل بيانات وصورة المطور.',
+        all: 'الكل', attendance: 'الحضور', add: 'إضافة',
+        devBadge: 'Developer Info', adminOnly: 'سجل الدخول بصلاحية <strong>Admin</strong> لتعديل بيانات المطور.',
         pinPh: 'أدخل رمز المطور', unlockEdit: 'فتح التعديل', save: 'حفظ', resetDefault: 'استعادة الافتراضي',
-        photoLabel: 'صورة الملف الشخصي', pickGallery: 'اختر من المعرض', renderErr: 'خطأ في العرض', resetData: 'إعادة ضبط'
+        renderErr: 'خطأ في العرض'
       },
       ur: {
         subtitle: 'نرسری اسمارٹ ایچ آر • مکہ مکرمہ',
         authTitle: 'ابو سعید نرسری',
-        authSub: 'مکہ مکرمہ • لاگ ان، نیا آئی ڈی یا پاسورڈ ری سیٹ',
+        authSub: 'مکہ مکرمہ • لاگ ان، نیا آئی ڈی یا ری سیٹ',
         loginTab: 'لاگ ان', registerTab: 'آئی ڈی بنائیں', forgotTab: 'پاسورڈ بھول گئے',
         userIdPh: 'ای میل یا یوزر آئی ڈی', passwordPh: 'پاسورڈ', loginBtn: 'لاگ ان کریں',
         regIdPh: 'یوزر آئی ڈی', namePh: 'پورا نام', phonePh: 'موبائل (050...)', emailPh: 'ای میل ایڈریس',
-        otpPh: 'ای میل OTP کوڈ', sendOtp: 'OTP بھیجیں', secQDefault: 'پہلا کام کا شہر؟', secAPh: 'جواب (مثلاً: مکہ)',
+        otpPh: 'OTP کوڈ', sendOtp: 'OTP بھیجیں',
         approvalPh: 'منظوری کوڈ (فورمین/ایڈمن)', confirmPwPh: 'پاسورڈ کی تصدیق', registerBtn: 'تصدیق اور اکاؤنٹ بنائیں',
         regEmailPh: 'رجسٹرڈ ای میل ایڈریس', resetBtn: 'ری سیٹ ای میل بھیجیں',
         bioTitle: 'بایومیٹرک تصدیق (حاضری کے لیے لازمی)',
@@ -202,65 +195,63 @@
         dashboard: 'ڈیش بورڈ', settingsTab: 'سیٹنگز اور پرائیویسی', workersTab: 'ورکرز اور جھنڈے', devTab: 'ڈیولپر آپشن', logout: 'لاگ آؤٹ',
         totalWorkers: 'کل ورکرز', present: 'حاضر', absent: 'غیر حاضر', advance: 'ایڈوانس', salary: 'تنخواہ',
         monthlyPresent: 'ماہانہ حاضری', attendanceHistory: 'حاضری لسٹ',
-        logs: 'سرگرمی لاگ', all: 'سب', attendance: 'حاضری', add: 'شامل کریں',
-        devBadge: 'Developer Info', adminOnly: 'ڈیولپر تفصیلات اور تصویر بدلنے کے لیے <strong>Admin</strong> سے لاگ ان کریں۔',
+        all: 'سب', attendance: 'حاضری', add: 'شامل کریں',
+        devBadge: 'Developer Info', adminOnly: 'ڈیولپر تفصیلات بدلنے کے لیے <strong>Admin</strong> سے لاگ ان کریں۔',
         pinPh: 'ڈیولپر پن درج کریں', unlockEdit: 'ایڈٹ کھولیں', save: 'محفوظ کریں', resetDefault: 'ڈیفالٹ ری سیٹ',
-        photoLabel: 'پروفائل تصویر', pickGallery: 'گیلری سے لیں', renderErr: 'رینڈر ایرر', resetData: 'ری سیٹ'
+        renderErr: 'رینڈر ایرر'
       }
     };
 
     const DEFAULT_DEVELOPER = { name: 'Md Jahangir Alam', role: 'Graphics Designer & App Developer', nationality: 'BD', photo: './pic5.png' };
-    const DEFAULT_USERS = [
-      { uid: 'local-admin', id: '300001', name: 'অ্যাডমিন (মুদির)', role: 'Admin', nationality: 'BD', phone: '050-0000001', email: 'admin@abusayednursery.local', password: 'admin123', verified: true, fingerprintId: null, facePhoto: '' },
-      { uid: 'local-foreman', id: '200001', name: 'আঃ হান্নান (ফোরম্যান)', role: 'Foreman', nationality: 'BD', phone: '050-0000002', email: 'foreman@abusayednursery.local', password: 'foreman123', verified: true, fingerprintId: null, facePhoto: '' },
-      { uid: 'local-worker', id: '100001', name: 'রফিকুল ইসলাম', role: 'Worker', nationality: 'BD', phone: '050-1110001', email: 'rafiq@abusayednursery.local', password: 'worker123', verified: true, fingerprintId: 'SIM-FP-100001', facePhoto: '' }
-    ];
 
     function currentMonthKey() { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); }
     function todayDateKey() { const d = new Date(); return currentMonthKey() + '-' + String(d.getDate()).padStart(2, '0'); }
 
-    const DEFAULT_STATE = {
+    let unsubWorkers = null;
+    let state = {
       lang: 'bn', session: null, authView: 'login', activeTab: 'dashboard', nationalityFilter: 'ALL',
       selectedMonth: currentMonthKey(), devUnlocked: false, developer: Object.assign({}, DEFAULT_DEVELOPER),
-      users: JSON.parse(JSON.stringify(DEFAULT_USERS)), pendingOtp: null, regFingerprintId: null, regFacePhoto: '',
-      lastRegisteredLogin: '', authNotice: '', authNoticeType: 'info',
-      workers: [
-        { id: '100001', uid: 'local-worker', name: 'রফিকুল ইসলাম', nationality: 'BD', phone: '050-1110001', salary: 1800, present: true, advance: 200, fingerprintId: 'SIM-FP-100001', facePhoto: '', attendanceRecords: { '2026-12-01': 'present', '2026-12-02': 'present' } },
-        { id: '100002', uid: 'local-w2', name: 'করিম উদ্দিন', nationality: 'BD', phone: '050-1110002', salary: 1700, present: true, advance: 0, fingerprintId: null, facePhoto: '', attendanceRecords: {} },
-        { id: '200001', uid: 'local-p1', name: 'তারিক মাহমুদ', nationality: 'PK', phone: '050-2220001', salary: 1850, present: false, advance: 300, fingerprintId: null, facePhoto: '', attendanceRecords: {} },
-        { id: '200002', uid: 'local-p2', name: 'বিল্লাল খান', nationality: 'PK', phone: '050-2220002', salary: 1750, present: true, advance: 100, fingerprintId: null, facePhoto: '', attendanceRecords: {} }
-      ],
-      logs: [{ id: 1, text: 'ABU SAYED NURSERY • Makkah Al Principality', time: 'Today' }]
+      pendingOtp: null, regFingerprintId: null, regFacePhoto: '', lastRegisteredLogin: '',
+      authNotice: '', authNoticeType: 'info', workers: []
     };
 
-    function cloneDefault() { return JSON.parse(JSON.stringify(DEFAULT_STATE)); }
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+      if (saved.lang) state.lang = saved.lang;
+      if (saved.developer) state.developer = Object.assign({}, DEFAULT_DEVELOPER, saved.developer);
+    } catch (e) {}
+
+    function t(key) { return (I18N[state.lang] && I18N[state.lang][key]) || I18N.bn[key] || key; }
+    function saveLocalPrefs() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ lang: state.lang, developer: state.developer })); } catch (e) {} }
     function escapeAttr(v) { return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
     function setNotice(msg, type) { state.authNotice = msg || ''; state.authNoticeType = type || 'info'; }
-
-    function loadState() {
-      const base = cloneDefault();
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return base;
-        const p = JSON.parse(raw);
-        return Object.assign(base, p, { devUnlocked: false, developer: Object.assign({}, DEFAULT_DEVELOPER, (p && p.developer) || {}) });
-      } catch (e) { return base; }
-    }
-
-    let state = loadState();
-    function t(key) { return (I18N[state.lang] && I18N[state.lang][key]) || I18N.bn[key] || key; }
-    function saveState() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {} }
     function isWorkerRole() { return state.session && state.session.role === 'Worker'; }
     function flagHtml(nat, size) { const cls = size === 'lg' ? 'flag-lg' : 'flag-svg'; const sym = nat === 'PK' ? '#flag-pk' : '#flag-bd'; const lbl = nat === 'PK' ? 'Pakistani' : 'Bangladeshi'; return '<svg class="' + cls + '" title="' + lbl + '" aria-label="' + lbl + '"><use href="' + sym + '"></use></svg>'; }
     function nationalityLabel(nat) { return nat === 'PK' ? 'Pakistani' : 'Bangladeshi'; }
-    function addLog(msg) { const now = new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }); state.logs.unshift({ id: Date.now(), text: msg, time: now }); state.logs = state.logs.slice(0, 30); }
 
-    window.setLanguage = function(lang) {
-      state.lang = ['bn', 'en', 'ar', 'ur'].indexOf(lang) >= 0 ? lang : 'bn';
-      document.documentElement.lang = state.lang;
-      document.documentElement.dir = (state.lang === 'ar' || state.lang === 'ur') ? 'rtl' : 'ltr';
-      saveState(); renderApp();
-    };
+    function attachRealtimeWorkers() {
+      if (unsubWorkers) { unsubWorkers(); unsubWorkers = null; }
+      if (!state.session) return;
+      if (isWorkerRole()) {
+        unsubWorkers = onSnapshot(doc(fbDb, 'workers', state.session.id), function(snap) {
+          state.workers = snap.exists() ? [snap.data()] : [];
+          renderApp();
+        });
+      } else {
+        unsubWorkers = onSnapshot(collection(fbDb, 'workers'), function(snap) {
+          const list = [];
+          snap.forEach(function(d) { list.push(d.data()); });
+          state.workers = list;
+          renderApp();
+        });
+      }
+    }
+
+    window.setLanguage = function(lang) { state.lang = ['bn', 'en', 'ar', 'ur'].indexOf(lang) >= 0 ? lang : 'bn'; saveLocalPrefs(); renderApp(); };
+    window.setTab = function(tab) { state.activeTab = tab; renderApp(); };
+    window.setAuthView = function(v) { state.authView = v; renderApp(); };
+    window.setNationalityFilter = function(f) { state.nationalityFilter = f; renderApp(); };
+    window.setSelectedMonth = function(m) { state.selectedMonth = m; renderApp(); };
 
     window.toggleDrawer = function(force) {
       const el = document.getElementById('drawerBackdrop'); if (!el) return;
@@ -269,72 +260,21 @@
       if (show && state.session) {
         document.getElementById('drawerName').textContent = state.session.name;
         document.getElementById('drawerMeta').textContent = state.session.role + ' • ID ' + state.session.id;
-        const items = [
-          { tab: 'dashboard', label: t('dashboard') },
-          { tab: 'settings', label: t('settingsTab') }
-        ];
-        if (!isWorkerRole()) {
-          items.splice(1, 0, { tab: 'workers', label: t('workersTab') });
-          items.push({ tab: 'developer', label: t('devTab') });
-        }
+        const items = [{ tab: 'dashboard', label: t('dashboard') }, { tab: 'settings', label: t('settingsTab') }];
+        if (!isWorkerRole()) { items.splice(1, 0, { tab: 'workers', label: t('workersTab') }); items.push({ tab: 'developer', label: t('devTab') }); }
         document.getElementById('drawerItems').innerHTML = items.map(function(it) {
           return '<button type="button" onclick="setTab(\'' + it.tab + '\');toggleDrawer(false);" class="w-full text-left px-3 py-2.5 rounded-xl font-semibold ' + (state.activeTab === it.tab ? 'bg-emerald-900 text-white' : 'bg-slate-50 text-slate-800') + '">' + it.label + '</button>';
         }).join('') + '<button type="button" onclick="toggleDrawer(false);logoutApp();" class="w-full text-left px-3 py-2.5 rounded-xl font-semibold bg-rose-50 text-rose-700 mt-3">' + t('logout') + '</button>';
       }
     };
 
-    window.setTab = function(tab) { state.activeTab = tab; renderApp(); };
-    window.setAuthView = function(v) { state.authView = v; renderApp(); };
-    window.setNationalityFilter = function(f) { state.nationalityFilter = f; renderApp(); };
-    window.setSelectedMonth = function(m) { state.selectedMonth = m; renderApp(); };
-    window.resetAllLocalData = function() { try { localStorage.removeItem(STORAGE_KEY); } catch (e) {} state = cloneDefault(); renderApp(); };
-
-    function syncHeaderLang() {
-      document.documentElement.lang = state.lang;
-      document.documentElement.dir = (state.lang === 'ar' || state.lang === 'ur') ? 'rtl' : 'ltr';
-      const sub = document.getElementById('headerSubtitle'); if (sub) sub.textContent = t('subtitle');
-      const menuBtn = document.getElementById('menuBtn'); if (menuBtn) menuBtn.classList.toggle('hidden', !state.session);
-      const badge = document.getElementById('cloudBadge');
-      if (badge) { badge.textContent = HAS_FIREBASE ? 'Firebase Live' : 'Local Mode'; }
-      const map = { bn: 'langBnBtn', en: 'langEnBtn', ar: 'langArBtn', ur: 'langUrBtn' };
-      Object.keys(map).forEach(function(k) { const el = document.getElementById(map[k]); if (el) el.className = 'px-2 py-1 ' + (state.lang === k ? 'bg-emerald-500 text-emerald-950' : 'bg-emerald-900 text-emerald-100'); });
-    }
-
-    function updateClock() {
-      const now = new Date();
-      const c = document.getElementById('liveClock'), d = document.getElementById('liveDate');
-      if (c) c.textContent = now.toLocaleTimeString('en-US', { hour12: true });
-      if (d) d.textContent = now.toLocaleDateString('en-GB');
-    }
-
-    function attachRealtimeWorkers() {
-      if (unsubWorkers) { unsubWorkers(); unsubWorkers = null; }
-      if (!HAS_FIREBASE || !state.session) return;
-      if (isWorkerRole()) {
-        unsubWorkers = onSnapshot(doc(fbDb, 'workers', state.session.id), function(snap) {
-          if (snap.exists()) {
-            const data = snap.data();
-            const idx = state.workers.findIndex(function(w) { return w.id === data.id; });
-            if (idx >= 0) state.workers[idx] = data; else state.workers.push(data);
-            renderApp();
-          }
-        });
-      } else {
-        unsubWorkers = onSnapshot(collection(fbDb, 'workers'), function(snap) {
-          const list = [];
-          snap.forEach(function(d) { list.push(d.data()); });
-          if (list.length) { state.workers = list; renderApp(); }
-        });
-      }
-    }
-
     window.sendEmailOtp = function(purpose, email) {
       const clean = (email || '').trim().toLowerCase();
       if (!clean || clean.indexOf('@') < 1) { setNotice('সঠিক ইমেইল ঠিকানা দিন।', 'error'); renderApp(); return; }
       const code = String(Math.floor(100000 + Math.random() * 900000));
       state.pendingOtp = { email: clean, code: code, purpose: purpose };
-      setNotice(HAS_FIREBASE ? ('OTP কোড (' + code + ') তৈরি হয়েছে; রেজিস্ট্রেশনের পর Firebase ভেরিফিকেশন ইমেইল পাঠানো হবে।') : ('Demo Email OTP (' + clean + '): ' + code), 'info');
-      saveState(); renderApp();
+      setNotice('OTP কোড (' + code + ') তৈরি হয়েছে; রেজিস্ট্রেশনের পর Firebase ভেরিফিকেশন ইমেইল যাবে।', 'info');
+      renderApp();
     };
 
     window.registerFingerprintForSignup = async function() {
@@ -345,12 +285,12 @@
           const cred = await navigator.credentials.create({ publicKey: { challenge: challenge, rp: { name: 'ABU SAYED NURSERY' }, user: { id: userId, name: 'nursery-worker', displayName: 'Nursery Worker' }, pubKeyCredParams: [{ type: 'public-key', alg: -7 }], authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required' }, timeout: 60000 } });
           if (cred && cred.rawId) {
             const bytes = new Uint8Array(cred.rawId); let bin = ''; for (let i = 0; i < bytes.byteLength; i++) bin += String.fromCharCode(bytes[i]);
-            state.regFingerprintId = btoa(bin); setNotice('ফিঙ্গারপ্রিন্ট রেজিস্টার হয়েছে।', 'success'); saveState(); renderApp(); return;
+            state.regFingerprintId = btoa(bin); setNotice('ফিঙ্গারপ্রিন্ট রেজিস্টার হয়েছে।', 'success'); renderApp(); return;
           }
         }
       } catch (e) {}
       state.regFingerprintId = 'SIM-FP-' + Date.now();
-      setNotice('ফিঙ্গারপ্রিন্ট টোকেন সেভ হয়েছে।', 'success'); saveState(); renderApp();
+      setNotice('ফিঙ্গারপ্রিন্ট টোকেন সেভ হয়েছে।', 'success'); renderApp();
     };
 
     window.handleFaceCapture = function(event) {
@@ -363,8 +303,8 @@
           const ctx = canvas.getContext('2d'), scale = Math.max(size / img.width, size / img.height);
           const w = img.width * scale, h = img.height * scale;
           ctx.fillStyle = '#064e3b'; ctx.fillRect(0, 0, size, size); ctx.drawImage(img, (size - w) / 2, (size - h) / 2, w, h);
-          state.regFacePhoto = canvas.toDataURL('image/jpeg', 0.75);
-          setNotice('ফেস ছবি যুক্ত হয়েছে।', 'success'); saveState(); renderApp();
+          state.regFacePhoto = canvas.toDataURL('image/jpeg', 0.72);
+          setNotice('ফেস ছবি যুক্ত হয়েছে।', 'success'); renderApp();
         };
         img.src = reader.result;
       };
@@ -375,27 +315,19 @@
       e.preventDefault();
       const loginVal = e.target.id.value.trim();
       const pw = e.target.password.value;
-      if (HAS_FIREBASE) {
-        try {
-          let email = loginVal;
-          if (email.indexOf('@') < 0) {
-            const snap = await getDocs(collection(fbDb, 'users'));
-            snap.forEach(function(d) { const u = d.data(); if (u.id === loginVal) email = u.email; });
-          }
-          const cred = await signInWithEmailAndPassword(fbAuth, email, pw);
-          const uSnap = await getDoc(doc(fbDb, 'users', cred.user.uid));
-          const profile = uSnap.exists() ? uSnap.data() : { id: cred.user.uid, name: cred.user.email, role: 'Worker', nationality: 'BD', email: cred.user.email };
-          if (profile.verified === false) { setNotice('Pending Admin approval.', 'error'); renderApp(); return; }
-          state.session = { uid: cred.user.uid, id: profile.id, name: profile.name, role: profile.role, nationality: profile.nationality || 'BD', email: cred.user.email };
-          state.activeTab = 'dashboard'; setNotice('', 'info'); attachRealtimeWorkers(); renderApp();
-          return;
-        } catch (err) { setNotice('Login failed: ' + (err.message || 'Invalid credentials'), 'error'); renderApp(); return; }
-      }
-      const u = state.users.find(function(x) { return x.id === loginVal || (x.email && x.email.trim().toLowerCase() === loginVal.toLowerCase()); });
-      if (!u || u.password !== pw) { setNotice('Invalid Email / ID or Password.', 'error'); renderApp(); return; }
-      if (!u.verified) { setNotice('Pending Admin approval.', 'error'); renderApp(); return; }
-      state.session = { uid: u.uid, id: u.id, name: u.name, role: u.role, nationality: u.nationality, email: u.email };
-      state.activeTab = 'dashboard'; setNotice('', 'info'); addLog('Login: ' + u.name); saveState(); renderApp();
+      try {
+        let email = loginVal;
+        if (email.indexOf('@') < 0) {
+          const snap = await getDocs(collection(fbDb, 'users'));
+          snap.forEach(function(d) { const u = d.data(); if (u.id === loginVal) email = u.email; });
+        }
+        const cred = await signInWithEmailAndPassword(fbAuth, email, pw);
+        const uSnap = await getDoc(doc(fbDb, 'users', cred.user.uid));
+        const profile = uSnap.exists() ? uSnap.data() : { id: cred.user.uid, name: cred.user.email, role: 'Worker', nationality: 'BD', verified: true };
+        if (profile.verified === false) { setNotice('Pending Admin approval.', 'error'); renderApp(); return; }
+        state.session = { uid: cred.user.uid, id: profile.id, name: profile.name, role: profile.role, nationality: profile.nationality || 'BD', email: cred.user.email, phone: profile.phone || '' };
+        state.activeTab = 'dashboard'; setNotice('', 'info'); attachRealtimeWorkers(); renderApp();
+      } catch (err) { setNotice('Login failed: ' + (err.message || 'Invalid credentials'), 'error'); renderApp(); }
     };
 
     window.handleRegister = async function(e) {
@@ -410,138 +342,82 @@
       if (!state.pendingOtp || state.pendingOtp.email !== email || state.pendingOtp.code !== otp) { setNotice('Failed: Invalid OTP.', 'error'); renderApp(); return; }
       if (!state.regFingerprintId || !state.regFacePhoto) { setNotice('Failed: Fingerprint & Face Photo required.', 'error'); renderApp(); return; }
       const verified = (role === 'Worker') ? true : (approval === MASTER_APPROVAL_CODE);
-
-      if (HAS_FIREBASE) {
-        try {
-          const cred = await createUserWithEmailAndPassword(fbAuth, email, pw);
-          await sendEmailVerification(cred.user);
-          const userDoc = { uid: cred.user.uid, id: id, name: name, role: role, nationality: nationality, phone: phone, email: email, verified: verified, fingerprintId: state.regFingerprintId, facePhoto: state.regFacePhoto };
-          await setDoc(doc(fbDb, 'users', cred.user.uid), userDoc);
-          const rec = {}; rec[todayDateKey()] = 'present';
-          await setDoc(doc(fbDb, 'workers', id), { id: id, uid: cred.user.uid, name: name, nationality: nationality, phone: phone, salary: 1600, present: true, advance: 0, fingerprintId: state.regFingerprintId, facePhoto: state.regFacePhoto, attendanceRecords: rec });
-          state.pendingOtp = null; state.regFingerprintId = null; state.regFacePhoto = ''; state.lastRegisteredLogin = email;
-          setNotice('Success! Verification email sent to ' + email + '. Please login.', 'success');
-          state.authView = 'login'; renderApp(); return;
-        } catch (err) { setNotice('Register failed: ' + err.message, 'error'); renderApp(); return; }
-      }
-
-      if (state.users.some(function(x) { return x.id === id; })) { setNotice('Failed: ID already exists.', 'error'); renderApp(); return; }
-      const uid = 'local-' + Date.now();
-      state.users.push({ uid: uid, id: id, name: name, role: role, nationality: nationality, phone: phone, email: email, password: pw, verified: verified, fingerprintId: state.regFingerprintId, facePhoto: state.regFacePhoto });
-      const rec = {}; rec[todayDateKey()] = 'present';
-      state.workers.push({ id: id, uid: uid, name: name, nationality: nationality, phone: phone, salary: 1600, present: true, advance: 0, fingerprintId: state.regFingerprintId, facePhoto: state.regFacePhoto, attendanceRecords: rec });
-      state.pendingOtp = null; state.regFingerprintId = null; state.regFacePhoto = ''; state.lastRegisteredLogin = email;
-      setNotice('Success! Account created. Login with Email: ' + email, 'success');
-      state.authView = 'login'; addLog('Account created: ' + name); saveState(); renderApp();
+      try {
+        const cred = await createUserWithEmailAndPassword(fbAuth, email, pw);
+        await sendEmailVerification(cred.user);
+        await setDoc(doc(fbDb, 'users', cred.user.uid), { uid: cred.user.uid, id: id, name: name, role: role, nationality: nationality, phone: phone, email: email, verified: verified, fingerprintId: state.regFingerprintId, facePhoto: state.regFacePhoto });
+        const rec = {}; rec[todayDateKey()] = 'present';
+        await setDoc(doc(fbDb, 'workers', id), { id: id, uid: cred.user.uid, name: name, nationality: nationality, phone: phone, salary: 1600, present: true, advance: 0, fingerprintId: state.regFingerprintId, facePhoto: state.regFacePhoto, attendanceRecords: rec });
+        state.pendingOtp = null; state.regFingerprintId = null; state.regFacePhoto = ''; state.lastRegisteredLogin = email;
+        setNotice('Success! Verification email sent to ' + email + '. Please login.', 'success');
+        state.authView = 'login'; renderApp();
+      } catch (err) { setNotice('Register failed: ' + err.message, 'error'); renderApp(); }
     };
 
     window.handleForgotPassword = async function(e) {
       e.preventDefault();
       const email = e.target.email.value.trim().toLowerCase();
-      if (HAS_FIREBASE) {
-        try {
-          await sendPasswordResetEmail(fbAuth, email);
-          setNotice('Password reset link sent to ' + email, 'success'); state.authView = 'login'; renderApp(); return;
-        } catch (err) { setNotice('Reset failed: ' + err.message, 'error'); renderApp(); return; }
-      }
-      setNotice('Local mode: Use Settings & Privacy after login to change password.', 'info'); renderApp();
+      try {
+        await sendPasswordResetEmail(fbAuth, email);
+        setNotice('Password reset email sent to ' + email, 'success'); state.authView = 'login'; renderApp();
+      } catch (err) { setNotice('Reset failed: ' + err.message, 'error'); renderApp(); }
     };
 
     window.fingerprintCheckIn = async function(workerId) {
       const w = state.workers.find(function(x) { return x.id === workerId; }); if (!w) return;
       if (!confirm(w.name + '-এর ফিঙ্গারপ্রিন্ট হাজিরা নিশ্চিত করবেন?')) return;
-      if (!w.attendanceRecords) w.attendanceRecords = {};
-      w.attendanceRecords[todayDateKey()] = 'present';
-      w.present = true;
-      if (HAS_FIREBASE) {
-        await updateDoc(doc(fbDb, 'workers', w.id), { present: true, attendanceRecords: w.attendanceRecords });
-      } else {
-        addLog('Fingerprint check-in: ' + w.name); saveState(); renderApp();
-      }
-    };
-
-    window.updateEmailSettings = async function(e) {
-      e.preventDefault();
-      const email = e.target.email.value.trim().toLowerCase();
-      if (HAS_FIREBASE && fbAuth.currentUser) {
-        try { await updateEmail(fbAuth.currentUser, email); await updateDoc(doc(fbDb, 'users', fbAuth.currentUser.uid), { email: email }); alert('Email updated.'); } catch (err) { alert(err.message); }
-        return;
-      }
-      const u = state.users.find(function(x) { return x.id === state.session.id; });
-      if (u) { u.email = email; state.session.email = email; saveState(); renderApp(); alert('Email updated.'); }
-    };
-
-    window.updatePasswordSettings = async function(e) {
-      e.preventDefault();
-      const next = e.target.newPassword.value;
-      if (next.length < 6) { alert('6+ chars required'); return; }
-      if (HAS_FIREBASE && fbAuth.currentUser) {
-        try { await updatePassword(fbAuth.currentUser, next); alert('Password updated.'); } catch (err) { alert(err.message); }
-        return;
-      }
-      const u = state.users.find(function(x) { return x.id === state.session.id; });
-      if (u) { u.password = next; saveState(); alert('Password updated.'); }
-    };
-
-    window.updatePhoneSettings = async function(e) {
-      e.preventDefault();
-      const phone = e.target.phone.value.trim();
-      if (HAS_FIREBASE && state.session && state.session.uid) {
-        await updateDoc(doc(fbDb, 'users', state.session.uid), { phone: phone });
-        await updateDoc(doc(fbDb, 'workers', state.session.id), { phone: phone });
-        alert('Phone updated.'); return;
-      }
-      const u = state.users.find(function(x) { return x.id === state.session.id; }); if (u) u.phone = phone;
-      const w = state.workers.find(function(x) { return x.id === state.session.id; }); if (w) w.phone = phone || 'N/A';
-      saveState(); renderApp(); alert('Phone updated.');
-    };
-
-    window.removePhoneSettings = async function() {
-      if (HAS_FIREBASE && state.session && state.session.uid) {
-        await updateDoc(doc(fbDb, 'users', state.session.uid), { phone: '' });
-        await updateDoc(doc(fbDb, 'workers', state.session.id), { phone: 'N/A' });
-        return;
-      }
-      const u = state.users.find(function(x) { return x.id === state.session.id; }); if (u) u.phone = '';
-      const w = state.workers.find(function(x) { return x.id === state.session.id; }); if (w) w.phone = 'N/A';
-      saveState(); renderApp();
+      const records = Object.assign({}, w.attendanceRecords || {});
+      records[todayDateKey()] = 'present';
+      await updateDoc(doc(fbDb, 'workers', w.id), { present: true, attendanceRecords: records });
     };
 
     window.toggleAttendance = async function(id) {
       const w = state.workers.find(function(x) { return x.id === id; }); if (!w) return;
-      if (!w.attendanceRecords) w.attendanceRecords = {};
       const next = !w.present;
-      w.attendanceRecords[todayDateKey()] = next ? 'present' : 'absent';
-      w.present = next;
-      if (HAS_FIREBASE) await updateDoc(doc(fbDb, 'workers', w.id), { present: next, attendanceRecords: w.attendanceRecords });
-      else { addLog(w.name + ' attendance toggled'); saveState(); renderApp(); }
+      const records = Object.assign({}, w.attendanceRecords || {});
+      records[todayDateKey()] = next ? 'present' : 'absent';
+      await updateDoc(doc(fbDb, 'workers', w.id), { present: next, attendanceRecords: records });
     };
 
     window.addWorker = async function(e) {
       e.preventDefault(); const f = e.target; const id = f.id.value.trim(), name = f.name.value.trim();
       if (!id || !name) return;
-      const nw = { id: id, uid: 'w-' + id, name: name, nationality: f.nationality.value, phone: f.phone.value.trim() || 'N/A', salary: Number(f.salary.value) || 1500, present: true, advance: 0, fingerprintId: null, facePhoto: '', attendanceRecords: {} };
-      if (HAS_FIREBASE) await setDoc(doc(fbDb, 'workers', id), nw);
-      else { state.workers.push(nw); addLog('Added: ' + name); saveState(); renderApp(); }
+      await setDoc(doc(fbDb, 'workers', id), { id: id, uid: 'w-' + id, name: name, nationality: f.nationality.value, phone: f.phone.value.trim() || 'N/A', salary: Number(f.salary.value) || 1500, present: true, advance: 0, fingerprintId: null, facePhoto: '', attendanceRecords: {} });
     };
 
     window.addAdvance = async function(id) {
       const el = document.getElementById('adv-' + id); const amt = Number(el && el.value || 0); if (amt <= 0) return;
       const w = state.workers.find(function(x) { return x.id === id; }); if (!w) return;
-      w.advance = (w.advance || 0) + amt;
-      if (HAS_FIREBASE) await updateDoc(doc(fbDb, 'workers', w.id), { advance: w.advance });
-      else { addLog(w.name + ' +' + amt + ' SAR'); saveState(); renderApp(); }
+      await updateDoc(doc(fbDb, 'workers', w.id), { advance: (w.advance || 0) + amt });
+    };
+
+    window.updateEmailSettings = async function(e) {
+      e.preventDefault(); const email = e.target.email.value.trim().toLowerCase();
+      try { await updateEmail(fbAuth.currentUser, email); await updateDoc(doc(fbDb, 'users', fbAuth.currentUser.uid), { email: email }); state.session.email = email; alert('Email updated.'); } catch (err) { alert(err.message); }
+    };
+
+    window.updatePasswordSettings = async function(e) {
+      e.preventDefault(); const next = e.target.newPassword.value;
+      try { await updatePassword(fbAuth.currentUser, next); alert('Password updated.'); } catch (err) { alert(err.message); }
+    };
+
+    window.updatePhoneSettings = async function(e) {
+      e.preventDefault(); const phone = e.target.phone.value.trim();
+      await updateDoc(doc(fbDb, 'users', state.session.uid), { phone: phone });
+      await updateDoc(doc(fbDb, 'workers', state.session.id), { phone: phone });
+      state.session.phone = phone; alert('Phone updated.');
+    };
+
+    window.removePhoneSettings = async function() {
+      await updateDoc(doc(fbDb, 'users', state.session.uid), { phone: '' });
+      await updateDoc(doc(fbDb, 'workers', state.session.id), { phone: 'N/A' });
+      state.session.phone = ''; renderApp();
     };
 
     window.unlockDevEdit = function(e) { e.preventDefault(); if (e.target.pin.value.trim() !== DEVELOPER_PIN) { alert('Wrong PIN'); return; } state.devUnlocked = true; renderApp(); };
-    window.saveDeveloperProfile = function(e) { e.preventDefault(); const f = e.target; state.developer = Object.assign({}, state.developer, { name: f.name.value.trim(), role: f.role.value.trim(), nationality: f.nationality.value }); saveState(); renderApp(); alert(t('save')); };
-    window.resetDeveloperProfile = function() { state.developer = Object.assign({}, DEFAULT_DEVELOPER); saveState(); renderApp(); };
-
-    window.logoutApp = async function() {
-      if (unsubWorkers) { unsubWorkers(); unsubWorkers = null; }
-      if (HAS_FIREBASE) { try { await signOut(fbAuth); } catch (e) {} }
-      state.session = null; state.activeTab = 'dashboard'; state.devUnlocked = false; saveState(); renderApp();
-    };
+    window.saveDeveloperProfile = function(e) { e.preventDefault(); const f = e.target; state.developer = Object.assign({}, state.developer, { name: f.name.value.trim(), role: f.role.value.trim(), nationality: f.nationality.value }); saveLocalPrefs(); renderApp(); alert(t('save')); };
+    window.resetDeveloperProfile = function() { state.developer = Object.assign({}, DEFAULT_DEVELOPER); saveLocalPrefs(); renderApp(); };
+    window.logoutApp = async function() { if (unsubWorkers) { unsubWorkers(); unsubWorkers = null; } await signOut(fbAuth); state.session = null; state.workers = []; renderApp(); };
 
     function renderAuth() {
       const noticeCls = state.authNoticeType === 'error' ? 'p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-800 font-semibold' : 'p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900 font-semibold';
@@ -577,11 +453,10 @@
     }
 
     function renderSettingsTab() {
-      const u = state.users.find(function(x) { return x.id === state.session.id; }) || { email: state.session.email || '', phone: '' };
       return '<section class="grid sm:grid-cols-3 gap-4">' +
-        '<form onsubmit="updateEmailSettings(event)" class="bg-white rounded-2xl border border-slate-200 p-4 space-y-3"><h3 class="font-bold text-sm">Email Change</h3><input name="email" type="email" required value="' + escapeAttr(u.email || state.session.email || '') + '" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" /><button type="submit" class="w-full py-2 rounded-xl bg-emerald-900 text-white text-xs font-semibold">' + t('save') + '</button></form>' +
+        '<form onsubmit="updateEmailSettings(event)" class="bg-white rounded-2xl border border-slate-200 p-4 space-y-3"><h3 class="font-bold text-sm">Email Change</h3><input name="email" type="email" required value="' + escapeAttr(state.session.email || '') + '" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" /><button type="submit" class="w-full py-2 rounded-xl bg-emerald-900 text-white text-xs font-semibold">' + t('save') + '</button></form>' +
         '<form onsubmit="updatePasswordSettings(event)" class="bg-white rounded-2xl border border-slate-200 p-4 space-y-3"><h3 class="font-bold text-sm">Password Change</h3><input name="newPassword" type="password" required placeholder="New Password (6+)" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" /><button type="submit" class="w-full py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold">' + t('save') + '</button></form>' +
-        '<div class="bg-white rounded-2xl border border-slate-200 p-4 space-y-3"><h3 class="font-bold text-sm">Phone Number</h3><form onsubmit="updatePhoneSettings(event)" class="space-y-2.5"><input name="phone" value="' + escapeAttr(u.phone || '') + '" placeholder="050..." class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" /><div class="flex gap-2"><button type="submit" class="flex-1 py-2 rounded-xl bg-emerald-700 text-white text-xs font-semibold">' + t('save') + '</button><button type="button" onclick="removePhoneSettings()" class="px-3 py-2 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 text-xs font-semibold">Remove</button></div></form></div>' +
+        '<div class="bg-white rounded-2xl border border-slate-200 p-4 space-y-3"><h3 class="font-bold text-sm">Phone Number</h3><form onsubmit="updatePhoneSettings(event)" class="space-y-2.5"><input name="phone" value="' + escapeAttr(state.session.phone || '') + '" placeholder="050..." class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" /><div class="flex gap-2"><button type="submit" class="flex-1 py-2 rounded-xl bg-emerald-700 text-white text-xs font-semibold">' + t('save') + '</button><button type="button" onclick="removePhoneSettings()" class="px-3 py-2 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 text-xs font-semibold">Remove</button></div></form></div>' +
       '</section>';
     }
 
@@ -602,6 +477,22 @@
       }).join('') + '</div><form onsubmit="addWorker(event)" class="bg-white rounded-2xl border p-4 grid sm:grid-cols-5 gap-2.5"><input name="id" required placeholder="ID" class="px-3 py-2 text-sm border rounded-xl" /><input name="name" required placeholder="' + t('namePh') + '" class="px-3 py-2 text-sm border rounded-xl" /><select name="nationality" class="px-3 py-2 text-sm border rounded-xl"><option value="BD">Bangladeshi</option><option value="PK">Pakistani</option></select><input name="phone" placeholder="' + t('phonePh') + '" class="px-3 py-2 text-sm border rounded-xl" /><div class="flex gap-2"><input name="salary" type="number" placeholder="' + t('salary') + '" class="w-full px-3 py-2 text-sm border rounded-xl" /><button type="submit" class="px-3.5 py-2 rounded-xl bg-emerald-900 text-white text-sm font-semibold">' + t('add') + '</button></div></form></section>';
     }
 
+    function syncHeaderLang() {
+      document.documentElement.lang = state.lang;
+      document.documentElement.dir = (state.lang === 'ar' || state.lang === 'ur') ? 'rtl' : 'ltr';
+      const sub = document.getElementById('headerSubtitle'); if (sub) sub.textContent = t('subtitle');
+      const menuBtn = document.getElementById('menuBtn'); if (menuBtn) menuBtn.classList.toggle('hidden', !state.session);
+      const map = { bn: 'langBnBtn', en: 'langEnBtn', ar: 'langArBtn', ur: 'langUrBtn' };
+      Object.keys(map).forEach(function(k) { const el = document.getElementById(map[k]); if (el) el.className = 'px-2 py-1 ' + (state.lang === k ? 'bg-emerald-500 text-emerald-950' : 'bg-emerald-900 text-emerald-100'); });
+    }
+
+    function updateClock() {
+      const now = new Date();
+      const c = document.getElementById('liveClock'), d = document.getElementById('liveDate');
+      if (c) c.textContent = now.toLocaleTimeString('en-US', { hour12: true });
+      if (d) d.textContent = now.toLocaleDateString('en-GB');
+    }
+
     function renderApp() {
       syncHeaderLang(); const app = document.getElementById('app'); if (!app) return;
       try {
@@ -620,27 +511,25 @@
           const presentCount = state.workers.filter(function(w) { return w.present; }).length;
           const totalAdvance = state.workers.reduce(function(s, w) { return s + (w.advance || 0); }, 0);
           const totalSalary = state.workers.reduce(function(s, w) { return s + (w.salary || 0); }, 0);
-          body = '<section class="grid grid-cols-2 sm:grid-cols-4 gap-3"><div class="bg-white p-4 rounded-2xl border"><div class="text-xs text-slate-500">' + t('totalWorkers') + '</div><div class="text-2xl font-bold mt-1">' + state.workers.length + '</div></div><div class="bg-white p-4 rounded-2xl border"><div class="text-xs text-slate-500">' + t('present') + '</div><div class="text-2xl font-bold text-emerald-700 mt-1">' + presentCount + '</div></div><div class="bg-white p-4 rounded-2xl border"><div class="text-xs text-slate-500">' + t('advance') + '</div><div class="text-2xl font-bold text-amber-700 mt-1">' + totalAdvance + ' SAR</div></div><div class="bg-white p-4 rounded-2xl border"><div class="text-xs text-slate-500">' + t('salary') + '</div><div class="text-2xl font-bold mt-1">' + totalSalary + ' SAR</div></div></section><section class="bg-white rounded-2xl border p-4 space-y-2.5"><h2 class="font-bold">' + t('logs') + '</h2><ul class="divide-y text-sm">' + state.logs.map(function(l) { return '<li class="py-2 flex justify-between gap-2"><span>' + escapeAttr(l.text) + '</span><span class="text-xs text-slate-400 font-mono">' + escapeAttr(l.time) + '</span></li>'; }).join('') + '</ul></section>';
+          body = '<section class="grid grid-cols-2 sm:grid-cols-4 gap-3"><div class="bg-white p-4 rounded-2xl border"><div class="text-xs text-slate-500">' + t('totalWorkers') + '</div><div class="text-2xl font-bold mt-1">' + state.workers.length + '</div></div><div class="bg-white p-4 rounded-2xl border"><div class="text-xs text-slate-500">' + t('present') + '</div><div class="text-2xl font-bold text-emerald-700 mt-1">' + presentCount + '</div></div><div class="bg-white p-4 rounded-2xl border"><div class="text-xs text-slate-500">' + t('advance') + '</div><div class="text-2xl font-bold text-amber-700 mt-1">' + totalAdvance + ' SAR</div></div><div class="bg-white p-4 rounded-2xl border"><div class="text-xs text-slate-500">' + t('salary') + '</div><div class="text-2xl font-bold mt-1">' + totalSalary + ' SAR</div></div></section>';
         }
         app.innerHTML = nav + body; updateClock();
       } catch (err) {
-        app.innerHTML = '<section class="bg-white rounded-2xl border border-rose-200 p-5 space-y-3"><h2 class="text-base font-bold text-rose-700">' + t('renderErr') + '</h2><p class="text-xs font-mono">' + escapeAttr(err && err.message ? err.message : err) + '</p><button onclick="resetAllLocalData()" class="px-4 py-2 rounded-xl bg-emerald-900 text-white text-xs font-semibold">' + t('resetData') + '</button></section>';
+        app.innerHTML = '<section class="bg-white rounded-2xl border border-rose-200 p-5"><h2 class="text-base font-bold text-rose-700">' + t('renderErr') + '</h2><p class="text-xs font-mono mt-2">' + escapeAttr(err && err.message ? err.message : err) + '</p></section>';
       }
     }
 
-    if (HAS_FIREBASE) {
-      onAuthStateChanged(fbAuth, async function(user) {
-        if (user) {
-          const uSnap = await getDoc(doc(fbDb, 'users', user.uid));
-          const p = uSnap.exists() ? uSnap.data() : { id: user.uid, name: user.email, role: 'Worker', nationality: 'BD' };
-          state.session = { uid: user.uid, id: p.id, name: p.name, role: p.role, nationality: p.nationality || 'BD', email: user.email };
-          attachRealtimeWorkers();
-        }
-        renderApp();
-      });
-    } else {
+    onAuthStateChanged(fbAuth, async function(user) {
+      if (user) {
+        const uSnap = await getDoc(doc(fbDb, 'users', user.uid));
+        const p = uSnap.exists() ? uSnap.data() : { id: user.uid, name: user.email, role: 'Worker', nationality: 'BD', phone: '' };
+        state.session = { uid: user.uid, id: p.id, name: p.name, role: p.role, nationality: p.nationality || 'BD', email: user.email, phone: p.phone || '' };
+        attachRealtimeWorkers();
+      } else {
+        state.session = null;
+      }
       renderApp();
-    }
+    });
 
     setInterval(updateClock, 1000);
     if ('serviceWorker' in navigator) { window.addEventListener('load', function() { navigator.serviceWorker.register('./sw.js').catch(function() {}); }); }
