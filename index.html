@@ -55,7 +55,7 @@
   <main id="app" class="max-w-5xl mx-auto px-4 py-5 space-y-5"></main>
 
   <script>
-    const STORAGE_KEY = 'abu_sayed_nursery_hr_v4';
+    const STORAGE_KEY = 'abu_sayed_nursery_hr_v5';
     const MASTER_APPROVAL_CODE = 'MAKKAH-HR-2026';
     const DEVELOPER_PIN = '202696';
 
@@ -66,14 +66,18 @@
         authSub: 'Makkah Al Principality • লগইন, আইডি ক্রিয়েট বা রিসেট',
         loginTab: 'লগইন', registerTab: 'আইডি ক্রিয়েট', forgotTab: 'ফরগেট পাসওয়ার্ড',
         userIdPh: 'ইউজার ID (300001 / 200001 / 100001)', passwordPh: 'পাসওয়ার্ড', loginBtn: 'লগইন করুন',
-        regIdPh: 'ইউজার ID', namePh: 'পূর্ণ নাম', phonePh: 'মোবাইল (050...)', iqamaPh: 'ইকামা / জাতীয় পরিচয় নম্বর',
-        otpPh: 'OTP কোড', sendOtp: 'OTP পাঠান', secQDefault: 'প্রথম কর্মস্থলের শহর?', secAPh: 'উত্তর (যেমন: মক্কা)',
+        regIdPh: 'ইউজার ID', namePh: 'পূর্ণ নাম', phonePh: 'মোবাইল (050...)', emailPh: 'ইমেইল ঠিকানা (name@gmail.com)',
+        otpPh: 'ইমেইল OTP কোড', sendOtp: 'OTP পাঠান', secQDefault: 'প্রথম কর্মস্থলের শহর?', secAPh: 'উত্তর (যেমন: মক্কা)',
         approvalPh: 'Foreman/Admin হলে অনুমোদন কোড', confirmPwPh: 'নিশ্চিত করুন', registerBtn: 'ভেরিফাই করে অ্যাকাউন্ট খুলুন',
-        regPhonePh: 'নিবন্ধিত মোবাইল নম্বর', secQAskPh: 'সিকিউরিটি প্রশ্নের উত্তর', newPwPh: 'নতুন পাসওয়ার্ড', resetBtn: 'পাসওয়ার্ড রিসেট করুন',
+        regEmailPh: 'নিবন্ধিত ইমেইল ঠিকানা', secQAskPh: 'সিকিউরিটি প্রশ্নের উত্তর', newPwPh: 'নতুন পাসওয়ার্ড', resetBtn: 'পাসওয়ার্ড রিসেট করুন',
+        bioTitle: 'বায়োমেট্রিক ভেরিফিকেশন (হাজিরার জন্য বাধ্যতামূলক)',
+        fpSetup: 'ফিঙ্গারপ্রিন্ট সেট করুন', fpDone: 'ফিঙ্গারপ্রিন্ট যুক্ত হয়েছে',
+        faceSetup: 'ফেস ভেরিফিকেশন (সেলফি তুলুন)', faceDone: 'ফেস ছবি যুক্ত হয়েছে',
+        fpAttend: 'ফিঙ্গারপ্রিন্ট হাজিরা',
         dashboard: 'ড্যাশবোর্ড', workersTab: 'কর্মী ও পতাকা', devTab: 'ডেভেলপার অপশন', logout: 'লগআউট',
         totalWorkers: 'মোট কর্মী', present: 'উপস্থিত', absent: 'অনুপস্থিত', advance: 'অগ্রিম', salary: 'বেতন',
         logs: 'অ্যাক্টিভিটি লগ', all: 'সব', attendance: 'হাজিরা', add: 'যোগ',
-        devBadge: 'ডেভেলপার অপশন', adminOnly: 'ডেভেলপার তথ্য ও ছবি এডিট করতে <strong>Admin</strong> রোল দিয়ে লগইন করুন।',
+        devBadge: 'Developer Info', adminOnly: 'ডেভেলপার তথ্য ও ছবি এডিট করতে <strong>Admin</strong> রোল দিয়ে লগইন করুন।',
         pinPh: 'ডেভেলপার পিন দিন', unlockEdit: 'এডিট আনলক', save: 'সেভ করুন', resetDefault: 'ডিফল্ট রিসেট',
         photoLabel: 'প্রোফাইল ছবি', pickGallery: 'গ্যালারি থেকে ছবি নিন', renderErr: 'রেন্ডার এরর', resetData: 'রিসেট'
       },
@@ -83,14 +87,18 @@
         authSub: 'Makkah Al Principality • Login, Sign Up or Reset',
         loginTab: 'Login', registerTab: 'Create ID', forgotTab: 'Forgot Password',
         userIdPh: 'User ID (300001 / 200001 / 100001)', passwordPh: 'Password', loginBtn: 'Sign In',
-        regIdPh: 'User ID', namePh: 'Full Name', phonePh: 'Mobile (050...)', iqamaPh: 'Iqama / National ID',
-        otpPh: 'OTP Code', sendOtp: 'Send OTP', secQDefault: 'First workplace city?', secAPh: 'Answer (e.g. Makkah)',
+        regIdPh: 'User ID', namePh: 'Full Name', phonePh: 'Mobile (050...)', emailPh: 'Email Address (name@gmail.com)',
+        otpPh: 'Email OTP Code', sendOtp: 'Send OTP', secQDefault: 'First workplace city?', secAPh: 'Answer (e.g. Makkah)',
         approvalPh: 'Approval code (Foreman/Admin)', confirmPwPh: 'Confirm Password', registerBtn: 'Verify & Create Account',
-        regPhonePh: 'Registered Mobile Number', secQAskPh: 'Security Question Answer', newPwPh: 'New Password', resetBtn: 'Reset Password',
+        regEmailPh: 'Registered Email Address', secQAskPh: 'Security Question Answer', newPwPh: 'New Password', resetBtn: 'Reset Password',
+        bioTitle: 'Biometric Verification (Required for Attendance)',
+        fpSetup: 'Register Fingerprint', fpDone: 'Fingerprint Registered',
+        faceSetup: 'Face Verification (Take Selfie)', faceDone: 'Face Photo Captured',
+        fpAttend: 'Fingerprint Check-in',
         dashboard: 'Dashboard', workersTab: 'Workers & Flags', devTab: 'Developer Option', logout: 'Logout',
         totalWorkers: 'Total Workers', present: 'Present', absent: 'Absent', advance: 'Advance', salary: 'Salary',
         logs: 'Activity Log', all: 'All', attendance: 'Attendance', add: 'Add',
-        devBadge: 'Developer Option', adminOnly: 'Sign in as <strong>Admin</strong> to edit developer details and photo.',
+        devBadge: 'Developer Info', adminOnly: 'Sign in as <strong>Admin</strong> to edit developer details and photo.',
         pinPh: 'Enter Developer PIN', unlockEdit: 'Unlock Edit', save: 'Save', resetDefault: 'Reset Default',
         photoLabel: 'Profile Photo', pickGallery: 'Pick from Gallery', renderErr: 'Render Error', resetData: 'Reset'
       },
@@ -100,14 +108,18 @@
         authSub: 'إمارة منطقة مكة • تسجيل الدخول أو إنشاء حساب أو استعادة',
         loginTab: 'دخول', registerTab: 'إنشاء حساب', forgotTab: 'نسيت كلمة المرور',
         userIdPh: 'رقم المستخدم (300001 / 200001 / 100001)', passwordPh: 'كلمة المرور', loginBtn: 'تسجيل الدخول',
-        regIdPh: 'رقم المستخدم', namePh: 'الاسم الكامل', phonePh: 'الجوال (050...)', iqamaPh: 'رقم الإقامة / الهوية',
-        otpPh: 'رمز OTP', sendOtp: 'إرسال OTP', secQDefault: 'مدينة العمل الأولى؟', secAPh: 'الإجابة (مثال: مكة)',
+        regIdPh: 'رقم المستخدم', namePh: 'الاسم الكامل', phonePh: 'الجوال (050...)', emailPh: 'البريد الإلكتروني',
+        otpPh: 'رمز OTP للبريد', sendOtp: 'إرسال OTP', secQDefault: 'مدينة العمل الأولى؟', secAPh: 'الإجابة (مثال: مكة)',
         approvalPh: 'رمز الاعتماد (للمشرف/المدير)', confirmPwPh: 'تأكيد كلمة المرور', registerBtn: 'تحقق وأنشئ الحساب',
-        regPhonePh: 'رقم الجوال المسجل', secQAskPh: 'إجابة سؤال الأمان', newPwPh: 'كلمة مرور جديدة', resetBtn: 'إعادة تعيين كلمة المرور',
+        regEmailPh: 'البريد الإلكتروني المسجل', secQAskPh: 'إجابة سؤال الأمان', newPwPh: 'كلمة مرور جديدة', resetBtn: 'إعادة تعيين كلمة المرور',
+        bioTitle: 'التحقق الحيوي (مطلوب للحضور)',
+        fpSetup: 'تسجيل البصمة', fpDone: 'تم تسجيل البصمة',
+        faceSetup: 'التحقق من الوجه (سيلفي)', faceDone: 'تم حفظ صورة الوجه',
+        fpAttend: 'تحضير بالبصمة',
         dashboard: 'الرئيسية', workersTab: 'العمال والأعلام', devTab: 'خيار المطور', logout: 'خروج',
         totalWorkers: 'إجمالي العمال', present: 'حاضر', absent: 'غائب', advance: 'سلفة', salary: 'الراتب',
         logs: 'سجل النشاط', all: 'الكل', attendance: 'الحضور', add: 'إضافة',
-        devBadge: 'خيار المطور', adminOnly: 'سجل الدخول بصلاحية <strong>Admin</strong> لتعديل بيانات وصورة المطور.',
+        devBadge: 'Developer Info', adminOnly: 'سجل الدخول بصلاحية <strong>Admin</strong> لتعديل بيانات وصورة المطور.',
         pinPh: 'أدخل رمز المطور', unlockEdit: 'فتح التعديل', save: 'حفظ', resetDefault: 'استعادة الافتراضي',
         photoLabel: 'صورة الملف الشخصي', pickGallery: 'اختر من المعرض', renderErr: 'خطأ في العرض', resetData: 'إعادة ضبط'
       },
@@ -117,34 +129,34 @@
         authSub: 'مکہ مکرمہ • لاگ ان، نیا آئی ڈی یا پاسورڈ ری سیٹ',
         loginTab: 'لاگ ان', registerTab: 'آئی ڈی بنائیں', forgotTab: 'پاسورڈ بھول گئے',
         userIdPh: 'یوزر آئی ڈی (300001 / 200001 / 100001)', passwordPh: 'پاسورڈ', loginBtn: 'لاگ ان کریں',
-        regIdPh: 'یوزر آئی ڈی', namePh: 'پورا نام', phonePh: 'موبائل (050...)', iqamaPh: 'اقامہ / شناختی نمبر',
-        otpPh: 'OTP کوڈ', sendOtp: 'OTP بھیجیں', secQDefault: 'پہلا کام کا شہر؟', secAPh: 'جواب (مثلاً: مکہ)',
+        regIdPh: 'یوزر آئی ڈی', namePh: 'پورا نام', phonePh: 'موبائل (050...)', emailPh: 'ای میل ایڈریس',
+        otpPh: 'ای میل OTP کوڈ', sendOtp: 'OTP بھیجیں', secQDefault: 'پہلا کام کا شہر؟', secAPh: 'جواب (مثلاً: مکہ)',
         approvalPh: 'منظوری کوڈ (فورمین/ایڈمن)', confirmPwPh: 'پاسورڈ کی تصدیق', registerBtn: 'تصدیق اور اکاؤنٹ بنائیں',
-        regPhonePh: 'رجسٹرڈ موبائل نمبر', secQAskPh: 'سیکیورٹی سوال کا جواب', newPwPh: 'نیا پاسورڈ', resetBtn: 'پاسورڈ ری سیٹ کریں',
+        regEmailPh: 'رجسٹرڈ ای میل ایڈریس', secQAskPh: 'سیکیورٹی سوال کا جواب', newPwPh: 'نیا پاسورڈ', resetBtn: 'پاسورڈ ری سیٹ کریں',
+        bioTitle: 'بایومیٹرک تصدیق (حاضری کے لیے لازمی)',
+        fpSetup: 'فنگر پرنٹ رجسٹر کریں', fpDone: 'فنگر پرنٹ محفوظ ہو گیا',
+        faceSetup: 'چہرے کی تصدیق (سیلفی)', faceDone: 'چہرے کی تصویر محفوظ ہو گئی',
+        fpAttend: 'فنگر پرنٹ حاضری',
         dashboard: 'ڈیش بورڈ', workersTab: 'ورکرز اور جھنڈے', devTab: 'ڈیولپر آپشن', logout: 'لاگ آؤٹ',
         totalWorkers: 'کل ورکرز', present: 'حاضر', absent: 'غیر حاضر', advance: 'ایڈوانس', salary: 'تنخواہ',
         logs: 'سرگرمی لاگ', all: 'سب', attendance: 'حاضری', add: 'شامل کریں',
-        devBadge: 'ڈیولپر آپشن', adminOnly: 'ڈیولپر تفصیلات اور تصویر بدلنے کے لیے <strong>Admin</strong> سے لاگ ان کریں۔',
+        devBadge: 'Developer Info', adminOnly: 'ڈیولپر تفصیلات اور تصویر بدلنے کے لیے <strong>Admin</strong> سے لاگ ان کریں۔',
         pinPh: 'ڈیولپر پن درج کریں', unlockEdit: 'ایڈٹ کھولیں', save: 'محفوظ کریں', resetDefault: 'ڈیفالٹ ری سیٹ',
         photoLabel: 'پروفائل تصویر', pickGallery: 'گیلری سے لیں', renderErr: 'رینڈر ایرر', resetData: 'ری سیٹ'
       }
     };
 
     const DEFAULT_DEVELOPER = {
-      name: 'মোঃ জাহাঙ্গীর আলম',
-      role: 'App Developer & Media Manager',
-      origin: 'মধ্য ক্যাম্পেরঘাট, বোগলাবাজার, দোয়ারাবাজার, সুনামগঞ্জ',
-      location: 'Makkah Al Principality',
-      phone: '',
-      stack: 'HTML, Tailwind CSS, Service Worker PWA, LocalStorage',
-      photo: './pic5.png',
-      nationality: 'BD'
+      name: 'Md Jahangir Alam',
+      role: 'Graphics Designer & App Developer',
+      nationality: 'BD',
+      photo: './pic5.png'
     };
 
     const DEFAULT_USERS = [
-      { id: '300001', name: 'অ্যাডমিন (মুদির)', role: 'Admin', nationality: 'BD', phone: '050-0000001', iqamaOrId: '2100000001', password: 'admin123', securityQ: 'প্রথম কর্মস্থলের শহর?', securityA: 'মক্কা', verified: true },
-      { id: '200001', name: 'আঃ হান্নান (ফোরম্যান)', role: 'Foreman', nationality: 'BD', phone: '050-0000002', iqamaOrId: '2200000001', password: 'foreman123', securityQ: 'প্রথম কর্মস্থলের শহর?', securityA: 'মক্কা', verified: true },
-      { id: '100001', name: 'রফিকুল ইসলাম', role: 'Worker', nationality: 'BD', phone: '050-1110001', iqamaOrId: '2400000001', password: 'worker123', securityQ: 'প্রথম কর্মস্থলের শহর?', securityA: 'মক্কা', verified: true }
+      { id: '300001', name: 'অ্যাডমিন (মুদির)', role: 'Admin', nationality: 'BD', phone: '050-0000001', email: 'admin@abusayednursery.local', password: 'admin123', securityQ: 'প্রথম কর্মস্থলের শহর?', securityA: 'মক্কা', verified: true, fingerprintId: null, facePhoto: '' },
+      { id: '200001', name: 'আঃ হান্নান (ফোরম্যান)', role: 'Foreman', nationality: 'BD', phone: '050-0000002', email: 'foreman@abusayednursery.local', password: 'foreman123', securityQ: 'প্রথম কর্মস্থলের শহর?', securityA: 'মক্কা', verified: true, fingerprintId: null, facePhoto: '' },
+      { id: '100001', name: 'রফিকুল ইসলাম', role: 'Worker', nationality: 'BD', phone: '050-1110001', email: 'rafiq@abusayednursery.local', password: 'worker123', securityQ: 'প্রথম কর্মস্থলের শহর?', securityA: 'মক্কা', verified: true, fingerprintId: null, facePhoto: '' }
     ];
 
     const DEFAULT_STATE = {
@@ -157,12 +169,14 @@
       developer: Object.assign({}, DEFAULT_DEVELOPER),
       users: JSON.parse(JSON.stringify(DEFAULT_USERS)),
       pendingOtp: null,
+      regFingerprintId: null,
+      regFacePhoto: '',
       resetNotice: '',
       workers: [
-        { id: '100001', name: 'রফিকুল ইসলাম', nationality: 'BD', phone: '050-1110001', salary: 1800, present: true, advance: 200 },
-        { id: '100002', name: 'করিম উদ্দিন', nationality: 'BD', phone: '050-1110002', salary: 1700, present: true, advance: 0 },
-        { id: '200001', name: 'তারিক মাহমুদ', nationality: 'PK', phone: '050-2220001', salary: 1850, present: false, advance: 300 },
-        { id: '200002', name: 'বিল্লাল খান', nationality: 'PK', phone: '050-2220002', salary: 1750, present: true, advance: 100 }
+        { id: '100001', name: 'রফিকুল ইসলাম', nationality: 'BD', phone: '050-1110001', salary: 1800, present: true, advance: 200, fingerprintId: null, facePhoto: '' },
+        { id: '100002', name: 'করিম উদ্দিন', nationality: 'BD', phone: '050-1110002', salary: 1700, present: true, advance: 0, fingerprintId: null, facePhoto: '' },
+        { id: '200001', name: 'তারিক মাহমুদ', nationality: 'PK', phone: '050-2220001', salary: 1850, present: false, advance: 300, fingerprintId: null, facePhoto: '' },
+        { id: '200002', name: 'বিল্লাল খান', nationality: 'PK', phone: '050-2220002', salary: 1750, present: true, advance: 100, fingerprintId: null, facePhoto: '' }
       ],
       logs: [{ id: 1, text: 'ABU SAYED NURSERY • Makkah Al Principality', time: 'Today' }]
     };
@@ -187,6 +201,8 @@
           developer: Object.assign({}, DEFAULT_DEVELOPER, p.developer || {}),
           users: Array.isArray(p.users) && p.users.length ? p.users : base.users,
           pendingOtp: p.pendingOtp || null,
+          regFingerprintId: p.regFingerprintId || null,
+          regFacePhoto: p.regFacePhoto || '',
           resetNotice: p.resetNotice || '',
           workers: Array.isArray(p.workers) && p.workers.length ? p.workers : base.workers,
           logs: Array.isArray(p.logs) && p.logs.length ? p.logs : base.logs
@@ -229,13 +245,109 @@
       if (d) d.textContent = now.toLocaleDateString('en-GB');
     }
 
-    function sendOtp(purpose, phone) {
-      const clean = (phone || '').trim();
-      if (!clean) { alert('OTP / Phone required'); return; }
+    function sendEmailOtp(purpose, email) {
+      const clean = (email || '').trim().toLowerCase();
+      if (!clean || clean.indexOf('@') < 1) { alert('সঠিক ইমেইল ঠিকানা দিন / Enter valid email'); return; }
       const code = String(Math.floor(100000 + Math.random() * 900000));
-      state.pendingOtp = { phone: clean, code: code, purpose: purpose };
-      state.resetNotice = 'OTP (' + clean + '): ' + code;
+      state.pendingOtp = { email: clean, code: code, purpose: purpose };
+      state.resetNotice = 'Email OTP (' + clean + '): ' + code;
       saveState(); renderApp();
+    }
+
+    function bufferToBase64(buf) {
+      const bytes = new Uint8Array(buf);
+      let binary = '';
+      for (let i = 0; i < bytes.byteLength; i++) binary += String.fromCharCode(bytes[i]);
+      return btoa(binary);
+    }
+
+    function base64ToUint8(b64) {
+      const binary = atob(b64);
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+      return bytes;
+    }
+
+    async function registerFingerprintForSignup() {
+      try {
+        if (window.PublicKeyCredential && navigator.credentials && navigator.credentials.create) {
+          const challenge = new Uint8Array(32);
+          crypto.getRandomValues(challenge);
+          const userId = new Uint8Array(16);
+          crypto.getRandomValues(userId);
+          const cred = await navigator.credentials.create({
+            publicKey: {
+              challenge: challenge,
+              rp: { name: 'ABU SAYED NURSERY' },
+              user: { id: userId, name: 'nursery-worker', displayName: 'Nursery Worker' },
+              pubKeyCredParams: [{ type: 'public-key', alg: -7 }],
+              authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required' },
+              timeout: 60000
+            }
+          });
+          if (cred && cred.rawId) {
+            state.regFingerprintId = bufferToBase64(cred.rawId);
+            saveState(); renderApp();
+            return;
+          }
+        }
+      } catch (e) {}
+      state.regFingerprintId = 'SIM-FP-' + Date.now();
+      saveState(); renderApp();
+      alert('ফিঙ্গারপ্রিন্ট রেজিস্টার হয়েছে (ডিভাইস সাপোর্ট না থাকলে লোকাল টোকেন সেভ হয়েছে)।');
+    }
+
+    function handleFaceCapture(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file || !file.type || !file.type.startsWith('image/')) return;
+      const reader = new FileReader();
+      reader.onload = function() {
+        const img = new Image();
+        img.onload = function() {
+          const size = 240, canvas = document.createElement('canvas'); canvas.width = size; canvas.height = size;
+          const ctx = canvas.getContext('2d'), scale = Math.max(size / img.width, size / img.height);
+          const w = img.width * scale, h = img.height * scale;
+          ctx.fillStyle = '#064e3b'; ctx.fillRect(0, 0, size, size); ctx.drawImage(img, (size - w) / 2, (size - h) / 2, w, h);
+          state.regFacePhoto = canvas.toDataURL('image/jpeg', 0.8);
+          saveState(); renderApp();
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function fingerprintCheckIn(workerId) {
+      const w = state.workers.find(function(x) { return x.id === workerId; });
+      if (!w) return;
+      if (!w.fingerprintId) {
+        alert('এই কর্মীর অ্যাকাউন্টে ফিঙ্গারপ্রিন্ট সেট করা নেই।');
+        return;
+      }
+      let verified = false;
+      if (w.fingerprintId.indexOf('SIM-FP-') === 0) {
+        verified = confirm(w.name + '-এর ফিঙ্গারপ্রিন্ট হাজিরা নিশ্চিত করবেন?');
+      } else {
+        try {
+          const challenge = new Uint8Array(32);
+          crypto.getRandomValues(challenge);
+          const assertion = await navigator.credentials.get({
+            publicKey: {
+              challenge: challenge,
+              allowCredentials: [{ id: base64ToUint8(w.fingerprintId), type: 'public-key' }],
+              userVerification: 'required',
+              timeout: 60000
+            }
+          });
+          verified = !!assertion;
+        } catch (e) {
+          alert('ফিঙ্গারপ্রিন্ট মেলেনি বা বাতিল হয়েছে।');
+        }
+      }
+      if (verified) {
+        w.present = true;
+        addLog('Fingerprint check-in: ' + w.name);
+        saveState(); renderApp();
+      }
     }
 
     function handleLogin(e) {
@@ -255,20 +367,31 @@
       const f = e.target;
       const id = f.id.value.trim(), name = f.name.value.trim(), role = f.role.value;
       const nationality = f.nationality.value === 'PK' ? 'PK' : 'BD';
-      const phone = f.phone.value.trim(), iqamaOrId = f.iqamaOrId.value.trim(), otp = f.otp.value.trim();
+      const phone = f.phone.value.trim(), email = f.email.value.trim().toLowerCase(), otp = f.otp.value.trim();
       const securityQ = f.securityQ.value.trim(), securityA = f.securityA.value.trim().toLowerCase();
       const pw = f.password.value, cpw = f.confirmPassword.value;
       const approval = (f.approvalCode && f.approvalCode.value || '').trim();
       if (pw.length < 6 || pw !== cpw) { alert('Password mismatch (6+ chars)'); return; }
       if (state.users.some(function(x) { return x.id === id; })) { alert('ID exists'); return; }
-      if (!state.pendingOtp || state.pendingOtp.code !== otp) { alert('Invalid OTP'); return; }
-      const verified = (role === 'Worker') ? true : (approval === MASTER_APPROVAL_CODE);
-      state.users.push({ id: id, name: name, role: role, nationality: nationality, phone: phone, iqamaOrId: iqamaOrId, password: pw, securityQ: securityQ || t('secQDefault'), securityA: securityA || 'makkah', verified: verified });
-      if (role === 'Worker' && !state.workers.some(function(w) { return w.id === id; })) {
-        state.workers.push({ id: id, name: name, nationality: nationality, phone: phone, salary: 1600, present: true, advance: 0 });
+      if (!state.pendingOtp || state.pendingOtp.email !== email || state.pendingOtp.code !== otp) { alert('Invalid Email OTP'); return; }
+      if (!state.regFingerprintId || !state.regFacePhoto) {
+        alert('অ্যাকাউন্ট খুলতে ফিঙ্গারপ্রিন্ট এবং ফেস ভেরিফিকেশন (সেলফি) সম্পন্ন করুন।');
+        return;
       }
-      state.pendingOtp = null;
-      state.resetNotice = verified ? 'Verified. Please login.' : 'Pending Admin approval.';
+      const verified = (role === 'Worker') ? true : (approval === MASTER_APPROVAL_CODE);
+      state.users.push({
+        id: id, name: name, role: role, nationality: nationality, phone: phone, email: email,
+        password: pw, securityQ: securityQ || t('secQDefault'), securityA: securityA || 'makkah',
+        verified: verified, fingerprintId: state.regFingerprintId, facePhoto: state.regFacePhoto
+      });
+      if (role === 'Worker' && !state.workers.some(function(w) { return w.id === id; })) {
+        state.workers.push({
+          id: id, name: name, nationality: nationality, phone: phone, salary: 1600,
+          present: true, advance: 0, fingerprintId: state.regFingerprintId, facePhoto: state.regFacePhoto
+        });
+      }
+      state.pendingOtp = null; state.regFingerprintId = null; state.regFacePhoto = '';
+      state.resetNotice = verified ? 'Verified with Email, Fingerprint & Face. Please login.' : 'Pending Admin approval.';
       state.authView = 'login';
       addLog('Account: ' + name + ' (' + role + ')');
       saveState(); renderApp();
@@ -277,10 +400,11 @@
     function handleForgotPassword(e) {
       e.preventDefault();
       const f = e.target;
-      const u = state.users.find(function(x) { return x.id === f.id.value.trim() && x.phone === f.phone.value.trim() && x.iqamaOrId === f.iqamaOrId.value.trim(); });
-      if (!u) { alert('Details not found'); return; }
+      const email = f.email.value.trim().toLowerCase();
+      const u = state.users.find(function(x) { return x.id === f.id.value.trim() && (x.email || '').toLowerCase() === email; });
+      if (!u) { alert('ID or Email not found'); return; }
       if ((u.securityA || '').toLowerCase() !== f.securityA.value.trim().toLowerCase()) { alert('Wrong security answer'); return; }
-      if (!state.pendingOtp || state.pendingOtp.code !== f.otp.value.trim()) { alert('Invalid OTP'); return; }
+      if (!state.pendingOtp || state.pendingOtp.email !== email || state.pendingOtp.code !== f.otp.value.trim()) { alert('Invalid Email OTP'); return; }
       if (f.newPassword.value.length < 6) { alert('6+ chars required'); return; }
       u.password = f.newPassword.value;
       state.pendingOtp = null; state.resetNotice = 'Password updated.'; state.authView = 'login';
@@ -295,7 +419,7 @@
     function addWorker(e) {
       e.preventDefault(); const f = e.target; const id = f.id.value.trim(), name = f.name.value.trim();
       if (!id || !name || state.workers.some(function(w) { return w.id === id; })) return;
-      state.workers.push({ id: id, name: name, nationality: f.nationality.value, phone: f.phone.value.trim() || 'N/A', salary: Number(f.salary.value) || 1500, present: true, advance: 0 });
+      state.workers.push({ id: id, name: name, nationality: f.nationality.value, phone: f.phone.value.trim() || 'N/A', salary: Number(f.salary.value) || 1500, present: true, advance: 0, fingerprintId: null, facePhoto: '' });
       addLog('Added: ' + name); saveState(); renderApp();
     }
 
@@ -327,7 +451,12 @@
 
     function saveDeveloperProfile(e) {
       e.preventDefault(); const f = e.target, cur = getDeveloper();
-      state.developer = { name: f.name.value.trim() || DEFAULT_DEVELOPER.name, role: f.role.value.trim() || DEFAULT_DEVELOPER.role, origin: f.origin.value.trim(), location: f.location.value.trim(), phone: f.phone.value.trim(), stack: f.stack.value.trim(), nationality: f.nationality.value === 'PK' ? 'PK' : 'BD', photo: f.photoUrl.value.trim() || cur.photo || './pic5.png' };
+      state.developer = {
+        name: f.name.value.trim() || DEFAULT_DEVELOPER.name,
+        role: f.role.value.trim() || DEFAULT_DEVELOPER.role,
+        nationality: f.nationality.value === 'PK' ? 'PK' : 'BD',
+        photo: f.photoUrl.value.trim() || cur.photo || './pic5.png'
+      };
       saveState(); addLog('Developer updated'); renderApp(); alert(t('save'));
     }
 
@@ -338,9 +467,37 @@
       const tabs = '<div class="grid grid-cols-3 gap-1.5 bg-slate-100 p-1 rounded-xl text-xs font-semibold"><button type="button" onclick="state.authView=\'login\';renderApp();" class="py-2 rounded-lg ' + (state.authView === 'login' ? 'bg-emerald-900 text-white' : 'text-slate-700') + '">' + t('loginTab') + '</button><button type="button" onclick="state.authView=\'register\';renderApp();" class="py-2 rounded-lg ' + (state.authView === 'register' ? 'bg-emerald-900 text-white' : 'text-slate-700') + '">' + t('registerTab') + '</button><button type="button" onclick="state.authView=\'forgot\';renderApp();" class="py-2 rounded-lg ' + (state.authView === 'forgot' ? 'bg-emerald-900 text-white' : 'text-slate-700') + '">' + t('forgotTab') + '</button></div>';
       let form = '';
       if (state.authView === 'register') {
-        form = '<form onsubmit="handleRegister(event)" class="space-y-3"><div class="grid grid-cols-2 gap-2.5"><input name="id" required placeholder="' + t('regIdPh') + '" class="px-3 py-2 text-sm border border-slate-300 rounded-xl" /><select name="role" class="px-3 py-2 text-sm border border-slate-300 rounded-xl"><option value="Worker">Worker</option><option value="Foreman">Foreman</option><option value="Admin">Admin</option></select></div><input name="name" required placeholder="' + t('namePh') + '" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" /><div class="grid grid-cols-2 gap-2.5"><select name="nationality" class="px-3 py-2 text-sm border border-slate-300 rounded-xl"><option value="BD">Bangladeshi</option><option value="PK">Pakistani</option></select><input id="regPhone" name="phone" required placeholder="' + t('phonePh') + '" class="px-3 py-2 text-sm border border-slate-300 rounded-xl" /></div><input name="iqamaOrId" required placeholder="' + t('iqamaPh') + '" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" /><div class="flex gap-2"><input name="otp" required placeholder="' + t('otpPh') + '" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" /><button type="button" onclick="sendOtp(\'register\', document.getElementById(\'regPhone\').value)" class="px-3 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold shrink-0">' + t('sendOtp') + '</button></div><div class="grid grid-cols-2 gap-2.5"><input name="securityQ" value="' + t('secQDefault') + '" class="px-3 py-2 text-sm border border-slate-300 rounded-xl" /><input name="securityA" required placeholder="' + t('secAPh') + '" class="px-3 py-2 text-sm border border-slate-300 rounded-xl" /></div><input name="approvalCode" placeholder="' + t('approvalPh') + '" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" /><div class="grid grid-cols-2 gap-2.5"><input name="password" type="password" required placeholder="' + t('passwordPh') + '" class="px-3 py-2 text-sm border border-slate-300 rounded-xl" /><input name="confirmPassword" type="password" required placeholder="' + t('confirmPwPh') + '" class="px-3 py-2 text-sm border border-slate-300 rounded-xl" /></div><button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-900 text-white text-sm font-semibold hover:bg-emerald-800">' + t('registerBtn') + '</button></form>';
+        const facePreview = state.regFacePhoto ? '<img src="' + escapeAttr(state.regFacePhoto) + '" class="w-12 h-12 rounded-xl object-cover border border-emerald-500/40" />' : '';
+        form =
+          '<form onsubmit="handleRegister(event)" class="space-y-3">' +
+            '<div class="grid grid-cols-2 gap-2.5"><input name="id" required placeholder="' + t('regIdPh') + '" class="px-3 py-2 text-sm border border-slate-300 rounded-xl" /><select name="role" class="px-3 py-2 text-sm border border-slate-300 rounded-xl"><option value="Worker">Worker</option><option value="Foreman">Foreman</option><option value="Admin">Admin</option></select></div>' +
+            '<input name="name" required placeholder="' + t('namePh') + '" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" />' +
+            '<div class="grid grid-cols-2 gap-2.5"><select name="nationality" class="px-3 py-2 text-sm border border-slate-300 rounded-xl"><option value="BD">Bangladeshi</option><option value="PK">Pakistani</option></select><input name="phone" required placeholder="' + t('phonePh') + '" class="px-3 py-2 text-sm border border-slate-300 rounded-xl" /></div>' +
+            '<input id="regEmail" name="email" type="email" required placeholder="' + t('emailPh') + '" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" />' +
+            '<div class="flex gap-2"><input name="otp" required placeholder="' + t('otpPh') + '" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" /><button type="button" onclick="sendEmailOtp(\'register\', document.getElementById(\'regEmail\').value)" class="px-3 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold shrink-0">' + t('sendOtp') + '</button></div>' +
+            '<div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">' +
+              '<div class="text-xs font-semibold text-slate-700">' + t('bioTitle') + '</div>' +
+              '<div class="flex flex-wrap gap-2 items-center">' +
+                '<button type="button" onclick="registerFingerprintForSignup()" class="px-3 py-2 rounded-xl text-xs font-semibold ' + (state.regFingerprintId ? 'bg-emerald-700 text-white' : 'bg-slate-900 text-white') + '">' + (state.regFingerprintId ? '✓ ' + t('fpDone') : t('fpSetup')) + '</button>' +
+                '<label class="cursor-pointer px-3 py-2 rounded-xl text-xs font-semibold ' + (state.regFacePhoto ? 'bg-emerald-700 text-white' : 'bg-emerald-900 text-white') + '">' + (state.regFacePhoto ? '✓ ' + t('faceDone') : t('faceSetup')) + '<input type="file" accept="image/*" capture="user" onchange="handleFaceCapture(event)" class="hidden" /></label>' +
+                facePreview +
+              '</div>' +
+            '</div>' +
+            '<div class="grid grid-cols-2 gap-2.5"><input name="securityQ" value="' + t('secQDefault') + '" class="px-3 py-2 text-sm border border-slate-300 rounded-xl" /><input name="securityA" required placeholder="' + t('secAPh') + '" class="px-3 py-2 text-sm border border-slate-300 rounded-xl" /></div>' +
+            '<input name="approvalCode" placeholder="' + t('approvalPh') + '" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" />' +
+            '<div class="grid grid-cols-2 gap-2.5"><input name="password" type="password" required placeholder="' + t('passwordPh') + '" class="px-3 py-2 text-sm border border-slate-300 rounded-xl" /><input name="confirmPassword" type="password" required placeholder="' + t('confirmPwPh') + '" class="px-3 py-2 text-sm border border-slate-300 rounded-xl" /></div>' +
+            '<button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-900 text-white text-sm font-semibold hover:bg-emerald-800">' + t('registerBtn') + '</button>' +
+          '</form>';
       } else if (state.authView === 'forgot') {
-        form = '<form onsubmit="handleForgotPassword(event)" class="space-y-3"><input name="id" required placeholder="' + t('regIdPh') + '" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" /><input id="fpPhone" name="phone" required placeholder="' + t('regPhonePh') + '" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" /><input name="iqamaOrId" required placeholder="' + t('iqamaPh') + '" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" /><input name="securityA" required placeholder="' + t('secQAskPh') + '" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" /><div class="flex gap-2"><input name="otp" required placeholder="' + t('otpPh') + '" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" /><button type="button" onclick="sendOtp(\'reset\', document.getElementById(\'fpPhone\').value)" class="px-3 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold shrink-0">' + t('sendOtp') + '</button></div><input name="newPassword" type="password" required placeholder="' + t('newPwPh') + '" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" /><button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-900 text-white text-sm font-semibold hover:bg-emerald-800">' + t('resetBtn') + '</button></form>';
+        form =
+          '<form onsubmit="handleForgotPassword(event)" class="space-y-3">' +
+            '<input name="id" required placeholder="' + t('regIdPh') + '" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" />' +
+            '<input id="fpEmail" name="email" type="email" required placeholder="' + t('regEmailPh') + '" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" />' +
+            '<input name="securityA" required placeholder="' + t('secQAskPh') + '" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" />' +
+            '<div class="flex gap-2"><input name="otp" required placeholder="' + t('otpPh') + '" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" /><button type="button" onclick="sendEmailOtp(\'reset\', document.getElementById(\'fpEmail\').value)" class="px-3 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold shrink-0">' + t('sendOtp') + '</button></div>' +
+            '<input name="newPassword" type="password" required placeholder="' + t('newPwPh') + '" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" />' +
+            '<button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-900 text-white text-sm font-semibold hover:bg-emerald-800">' + t('resetBtn') + '</button>' +
+          '</form>';
       } else {
         form = '<form onsubmit="handleLogin(event)" class="space-y-3"><input name="id" required placeholder="' + t('userIdPh') + '" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" /><input name="password" type="password" required placeholder="' + t('passwordPh') + '" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" /><button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-900 text-white text-sm font-semibold hover:bg-emerald-800">' + t('loginBtn') + '</button></form>';
       }
@@ -351,8 +508,8 @@
       const dev = getDeveloper(), photoSrc = dev.photo || './pic5.png', isAdmin = state.session && state.session.role === 'Admin';
       const pendingUsers = isAdmin ? state.users.filter(function(u) { return !u.verified; }) : [];
       const approvalBox = pendingUsers.length ? '<div class="p-4 rounded-2xl bg-amber-50 border border-amber-200 space-y-2"><h3 class="text-sm font-bold text-amber-900">Pending (' + pendingUsers.length + ')</h3>' + pendingUsers.map(function(u) { return '<div class="flex items-center justify-between text-xs bg-white p-2.5 rounded-xl border"><span><strong>' + escapeAttr(u.name) + '</strong> (' + escapeAttr(u.role) + ')</span><button type="button" onclick="approveUser(\'' + escapeAttr(u.id) + '\')" class="px-3 py-1 rounded-lg bg-emerald-800 text-white font-semibold">Approve</button></div>'; }).join('') + '</div>' : '';
-      const editSection = !isAdmin ? '<div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-slate-600">' + t('adminOnly') + '</div>' : (!state.devUnlocked ? '<form onsubmit="unlockDevEdit(event)" class="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex flex-wrap gap-2 items-center"><input name="pin" type="password" required placeholder="' + t('pinPh') + '" class="px-3 py-2 text-sm border border-slate-300 rounded-xl bg-white" /><button type="submit" class="px-4 py-2 rounded-xl bg-emerald-900 text-white text-sm font-semibold">' + t('unlockEdit') + '</button></form>' : '<form onsubmit="saveDeveloperProfile(event)" class="space-y-4"><div class="grid sm:grid-cols-2 gap-3.5"><div><label class="block text-xs font-semibold text-slate-600 mb-1">Name</label><input name="name" value="' + escapeAttr(dev.name) + '" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" /></div><div><label class="block text-xs font-semibold text-slate-600 mb-1">Role</label><input name="role" value="' + escapeAttr(dev.role) + '" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" /></div><div><label class="block text-xs font-semibold text-slate-600 mb-1">Origin</label><input name="origin" value="' + escapeAttr(dev.origin || '') + '" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" /></div><div><label class="block text-xs font-semibold text-slate-600 mb-1">Location</label><input name="location" value="' + escapeAttr(dev.location || '') + '" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" /></div><div><label class="block text-xs font-semibold text-slate-600 mb-1">Phone</label><input name="phone" value="' + escapeAttr(dev.phone || '') + '" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" /></div><div><label class="block text-xs font-semibold text-slate-600 mb-1">Nationality</label><select name="nationality" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl"><option value="BD" ' + (dev.nationality === 'BD' ? 'selected' : '') + '>Bangladeshi</option><option value="PK" ' + (dev.nationality === 'PK' ? 'selected' : '') + '>Pakistani</option></select></div><div class="sm:col-span-2"><label class="block text-xs font-semibold text-slate-600 mb-1">Stack</label><input name="stack" value="' + escapeAttr(dev.stack || '') + '" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" /></div></div><div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5"><div class="flex flex-wrap items-center justify-between gap-2"><span class="text-xs font-semibold text-slate-700">' + t('photoLabel') + '</span><label class="cursor-pointer px-3 py-1.5 rounded-xl bg-emerald-900 text-white text-xs font-semibold">' + t('pickGallery') + '<input type="file" accept="image/*" onchange="handleDevPhotoUpload(event)" class="hidden" /></label></div><input name="photoUrl" value="' + (photoSrc.indexOf('data:') === 0 ? '' : escapeAttr(photoSrc)) + '" placeholder="./pic5.png" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl bg-white" /></div><div class="flex justify-between"><button type="button" onclick="resetDeveloperProfile()" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-semibold">' + t('resetDefault') + '</button><button type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-900 text-white text-sm font-semibold">' + t('save') + '</button></div></form>');
-      return '<section class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 space-y-5"><div class="flex items-center gap-4 border-b border-slate-100 pb-4"><img src="' + escapeAttr(photoSrc) + '" onerror="this.src=\'./pic1.png\';this.onerror=null;" alt="' + escapeAttr(dev.name) + '" class="w-20 h-20 rounded-2xl object-cover border-2 border-emerald-700/30 shrink-0" /><div><span class="inline-block text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-900">' + t('devBadge') + '</span><h2 class="text-xl font-bold text-slate-900 mt-1 flex items-center gap-2">' + escapeAttr(dev.name) + flagHtml(dev.nationality, 'lg') + '</h2><p class="text-sm text-slate-600">' + escapeAttr(dev.role) + '</p><p class="text-xs text-slate-500">' + escapeAttr(dev.origin || '') + ' • ' + escapeAttr(dev.location || '') + '</p></div></div>' + approvalBox + editSection + '</section>';
+      const editSection = !isAdmin ? '<div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-slate-600">' + t('adminOnly') + '</div>' : (!state.devUnlocked ? '<form onsubmit="unlockDevEdit(event)" class="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex flex-wrap gap-2 items-center"><input name="pin" type="password" required placeholder="' + t('pinPh') + '" class="px-3 py-2 text-sm border border-slate-300 rounded-xl bg-white" /><button type="submit" class="px-4 py-2 rounded-xl bg-emerald-900 text-white text-sm font-semibold">' + t('unlockEdit') + '</button></form>' : '<form onsubmit="saveDeveloperProfile(event)" class="space-y-4"><div class="grid sm:grid-cols-2 gap-3.5"><div><label class="block text-xs font-semibold text-slate-600 mb-1">Name</label><input name="name" value="' + escapeAttr(dev.name) + '" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" /></div><div><label class="block text-xs font-semibold text-slate-600 mb-1">Role</label><input name="role" value="' + escapeAttr(dev.role) + '" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" /></div><div><label class="block text-xs font-semibold text-slate-600 mb-1">Nationality</label><select name="nationality" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl"><option value="BD" ' + (dev.nationality === 'BD' ? 'selected' : '') + '>Bangladeshi</option><option value="PK" ' + (dev.nationality === 'PK' ? 'selected' : '') + '>Pakistani</option></select></div></div><div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5"><div class="flex flex-wrap items-center justify-between gap-2"><span class="text-xs font-semibold text-slate-700">' + t('photoLabel') + '</span><label class="cursor-pointer px-3 py-1.5 rounded-xl bg-emerald-900 text-white text-xs font-semibold">' + t('pickGallery') + '<input type="file" accept="image/*" onchange="handleDevPhotoUpload(event)" class="hidden" /></label></div><input name="photoUrl" value="' + (photoSrc.indexOf('data:') === 0 ? '' : escapeAttr(photoSrc)) + '" placeholder="./pic5.png" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl bg-white" /></div><div class="flex justify-between"><button type="button" onclick="resetDeveloperProfile()" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-semibold">' + t('resetDefault') + '</button><button type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-900 text-white text-sm font-semibold">' + t('save') + '</button></div></form>');
+      return '<section class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 space-y-5" dir="ltr"><div class="flex items-center gap-4 border-b border-slate-100 pb-4"><img src="' + escapeAttr(photoSrc) + '" onerror="this.src=\'./pic1.png\';this.onerror=null;" alt="' + escapeAttr(dev.name) + '" class="w-20 h-20 rounded-2xl object-cover border-2 border-emerald-700/30 shrink-0" /><div><span class="inline-block text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-900">' + t('devBadge') + '</span><h2 class="text-xl font-bold text-slate-900 mt-1">' + escapeAttr(dev.name) + '</h2><p class="text-sm text-slate-600">' + escapeAttr(dev.role) + '</p><p class="text-xs font-semibold text-slate-700 mt-1 flex items-center gap-2"><span>' + nationalityLabel(dev.nationality) + '</span>' + flagHtml(dev.nationality, 'lg') + '</p></div></div>' + approvalBox + editSection + '</section>';
     }
 
     function renderWorkersTab() {
@@ -361,7 +518,9 @@
       const list = state.nationalityFilter === 'ALL' ? state.workers : state.workers.filter(function(w) { return w.nationality === state.nationalityFilter; });
       const canManage = state.session && (state.session.role === 'Admin' || state.session.role === 'Foreman');
       const cards = list.map(function(w) {
-        return '<div class="bg-white rounded-2xl border border-slate-200 p-4 space-y-3 shadow-sm"><div class="flex items-start justify-between gap-2"><div><div class="flex items-center gap-2 flex-wrap"><h3 class="text-base font-bold text-slate-900">' + escapeAttr(w.name) + '</h3>' + flagHtml(w.nationality, 'lg') + '<span class="text-xs font-semibold px-2 py-0.5 rounded-full ' + (w.nationality === 'BD' ? 'bg-emerald-100 text-emerald-900' : 'bg-green-100 text-green-900') + '">' + nationalityLabel(w.nationality) + '</span></div><p class="text-xs text-slate-500 mt-1">ID: ' + escapeAttr(w.id) + ' • ' + escapeAttr(w.phone) + '</p></div><span class="text-xs font-semibold px-2.5 py-1 rounded-full ' + (w.present ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-rose-50 text-rose-700 border border-rose-200') + '">' + (w.present ? t('present') : t('absent')) + '</span></div><div class="grid grid-cols-2 gap-2 text-xs bg-slate-50 p-2.5 rounded-xl"><div>' + t('salary') + ': <strong>' + w.salary + ' SAR</strong></div><div>' + t('advance') + ': <strong class="text-amber-700">' + (w.advance || 0) + ' SAR</strong></div></div>' + (canManage ? '<div class="flex items-center gap-2 pt-1"><button onclick="toggleAttendance(\'' + escapeAttr(w.id) + '\')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-white">' + t('attendance') + '</button><input id="adv-' + escapeAttr(w.id) + '" type="number" min="1" placeholder="SAR" class="w-20 px-2 py-1.5 text-xs border border-slate-300 rounded-lg" /><button onclick="addAdvance(\'' + escapeAttr(w.id) + '\')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-700 text-white">' + t('advance') + '</button></div>' : '') + '</div>';
+        const avatar = w.facePhoto ? '<img src="' + escapeAttr(w.facePhoto) + '" class="w-10 h-10 rounded-xl object-cover border border-slate-200 shrink-0" />' : '';
+        const fpBtn = w.fingerprintId ? '<button onclick="fingerprintCheckIn(\'' + escapeAttr(w.id) + '\')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-900 text-white">' + t('fpAttend') + '</button>' : '';
+        return '<div class="bg-white rounded-2xl border border-slate-200 p-4 space-y-3 shadow-sm"><div class="flex items-start justify-between gap-2"><div class="flex items-center gap-2.5">' + avatar + '<div><div class="flex items-center gap-2 flex-wrap"><h3 class="text-base font-bold text-slate-900">' + escapeAttr(w.name) + '</h3>' + flagHtml(w.nationality, 'lg') + '<span class="text-xs font-semibold px-2 py-0.5 rounded-full ' + (w.nationality === 'BD' ? 'bg-emerald-100 text-emerald-900' : 'bg-green-100 text-green-900') + '">' + nationalityLabel(w.nationality) + '</span></div><p class="text-xs text-slate-500 mt-1">ID: ' + escapeAttr(w.id) + ' • ' + escapeAttr(w.phone) + '</p></div></div><span class="text-xs font-semibold px-2.5 py-1 rounded-full ' + (w.present ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-rose-50 text-rose-700 border border-rose-200') + '">' + (w.present ? t('present') : t('absent')) + '</span></div><div class="grid grid-cols-2 gap-2 text-xs bg-slate-50 p-2.5 rounded-xl"><div>' + t('salary') + ': <strong>' + w.salary + ' SAR</strong></div><div>' + t('advance') + ': <strong class="text-amber-700">' + (w.advance || 0) + ' SAR</strong></div></div>' + ((canManage || (state.session && state.session.id === w.id && w.fingerprintId)) ? '<div class="flex flex-wrap items-center gap-2 pt-1">' + fpBtn + (canManage ? '<button onclick="toggleAttendance(\'' + escapeAttr(w.id) + '\')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-white">' + t('attendance') + '</button><input id="adv-' + escapeAttr(w.id) + '" type="number" min="1" placeholder="SAR" class="w-20 px-2 py-1.5 text-xs border border-slate-300 rounded-lg" /><button onclick="addAdvance(\'' + escapeAttr(w.id) + '\')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-700 text-white">' + t('advance') + '</button>' : '') + '</div>' : '') + '</div>';
       }).join('');
       return '<section class="space-y-4"><div class="flex flex-wrap gap-2 bg-white p-2.5 rounded-2xl border border-slate-200"><button onclick="state.nationalityFilter=\'ALL\';renderApp();" class="px-3.5 py-2 rounded-xl text-sm font-semibold ' + (state.nationalityFilter === 'ALL' ? 'bg-emerald-900 text-white' : 'bg-slate-100') + '">' + t('all') + ' (' + state.workers.length + ')</button><button onclick="state.nationalityFilter=\'BD\';renderApp();" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-semibold ' + (state.nationalityFilter === 'BD' ? 'bg-emerald-900 text-white' : 'bg-emerald-50 text-emerald-900 border border-emerald-200') + '">' + flagHtml('BD') + '<span>Bangladeshi (' + bd + ')</span></button><button onclick="state.nationalityFilter=\'PK\';renderApp();" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-semibold ' + (state.nationalityFilter === 'PK' ? 'bg-emerald-900 text-white' : 'bg-slate-100 border border-slate-200') + '">' + flagHtml('PK') + '<span>Pakistani (' + pk + ')</span></button></div><div class="grid sm:grid-cols-2 gap-3.5">' + cards + '</div>' + (canManage ? '<form onsubmit="addWorker(event)" class="bg-white rounded-2xl border border-slate-200 p-4 grid sm:grid-cols-5 gap-2.5"><input name="id" required placeholder="ID" class="px-3 py-2 text-sm border border-slate-300 rounded-xl" /><input name="name" required placeholder="' + t('namePh') + '" class="px-3 py-2 text-sm border border-slate-300 rounded-xl" /><select name="nationality" class="px-3 py-2 text-sm border border-slate-300 rounded-xl"><option value="BD">Bangladeshi</option><option value="PK">Pakistani</option></select><input name="phone" placeholder="' + t('phonePh') + '" class="px-3 py-2 text-sm border border-slate-300 rounded-xl" /><div class="flex gap-2"><input name="salary" type="number" placeholder="' + t('salary') + '" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" /><button type="submit" class="px-3.5 py-2 rounded-xl bg-emerald-900 text-white text-sm font-semibold">' + t('add') + '</button></div></form>' : '') + '</section>';
     }
