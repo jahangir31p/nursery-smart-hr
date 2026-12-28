@@ -14,7 +14,6 @@
   </style>
 </head>
 <body class="min-h-screen text-slate-800">
-  <!-- Inline SVG Flags (অফলাইন ও সব ফোনে পরিষ্কার দেখাবে) -->
   <svg xmlns="http://www.w3.org/2000/svg" class="hidden" aria-hidden="true">
     <symbol id="flag-bd" viewBox="0 0 60 40">
       <rect width="60" height="40" fill="#006a4e" />
@@ -29,13 +28,12 @@
     </symbol>
   </svg>
 
-  <!-- Top Header -->
   <header class="bg-emerald-950 text-white sticky top-0 z-30 shadow">
     <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
       <div class="flex items-center gap-3">
         <img src="./pic5.png" onerror="this.src='./pic1.png';this.onerror=null;" alt="Logo" class="w-10 h-10 rounded-xl object-cover border border-emerald-400/40" />
         <div>
-          <h1 class="text-base sm:text-lg font-bold leading-tight">আল-বারাকা নার্সারি</h1>
+          <h1 class="text-base sm:text-lg font-bold leading-tight">আবু জায়েদ নার্সারি</h1>
           <p class="text-xs text-emerald-200">Nursery Smart HR • ছাগিয়া, মক্কা</p>
         </div>
       </div>
@@ -64,9 +62,9 @@
 
     const DEFAULT_STATE = {
       session: null,
-      activeTab: 'dashboard', // dashboard | workers | developer
-      nationalityFilter: 'ALL', // ALL | BD | PK
-      developer: { ...DEFAULT_DEVELOPER },
+      activeTab: 'dashboard',
+      nationalityFilter: 'ALL',
+      developer: Object.assign({}, DEFAULT_DEVELOPER),
       workers: [
         { id: '100001', name: 'রফিকুল ইসলাম', nationality: 'BD', phone: '050-1110001', salary: 1800, present: true, advance: 200 },
         { id: '100002', name: 'করিম উদ্দিন', nationality: 'BD', phone: '050-1110002', salary: 1700, present: true, advance: 0 },
@@ -78,8 +76,12 @@
       ]
     };
 
+    function cloneDefault() {
+      return JSON.parse(JSON.stringify(DEFAULT_STATE));
+    }
+
     function escapeAttr(val) {
-      return String(val ?? '')
+      return String(val == null ? '' : val)
         .replace(/&/g, '&amp;')
         .replace(/"/g, '&quot;')
         .replace(/</g, '&lt;')
@@ -87,30 +89,39 @@
     }
 
     function loadState() {
+      const base = cloneDefault();
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return structuredClone(DEFAULT_STATE);
+        if (!raw) return base;
         const parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed !== 'object') return base;
         return {
-          ...structuredClone(DEFAULT_STATE),
-          ...parsed,
-          developer: { ...DEFAULT_DEVELOPER, ...(parsed.developer || {}) },
-          workers: Array.isArray(parsed.workers) ? parsed.workers : structuredClone(DEFAULT_STATE.workers),
-          logs: Array.isArray(parsed.logs) ? parsed.logs : structuredClone(DEFAULT_STATE.logs)
+          session: parsed.session || null,
+          activeTab: parsed.activeTab || 'dashboard',
+          nationalityFilter: parsed.nationalityFilter || 'ALL',
+          developer: Object.assign({}, DEFAULT_DEVELOPER, parsed.developer || {}),
+          workers: Array.isArray(parsed.workers) && parsed.workers.length ? parsed.workers : base.workers,
+          logs: Array.isArray(parsed.logs) && parsed.logs.length ? parsed.logs : base.logs
         };
-      } catch {
-        return structuredClone(DEFAULT_STATE);
+      } catch (e) {
+        return base;
       }
     }
 
     let state = loadState();
 
     function saveState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    function resetAllLocalData() {
+      try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+      state = cloneDefault();
+      renderApp();
     }
 
     function getDeveloper() {
-      if (!state.developer) state.developer = { ...DEFAULT_DEVELOPER };
+      if (!state.developer) state.developer = Object.assign({}, DEFAULT_DEVELOPER);
       return state.developer;
     }
 
@@ -120,11 +131,11 @@
       state.logs = state.logs.slice(0, 25);
     }
 
-    function flagHtml(nat, size = 'sm') {
+    function flagHtml(nat, size) {
       const cls = size === 'lg' ? 'flag-lg' : 'flag-svg';
       const symbolId = nat === 'PK' ? '#flag-pk' : '#flag-bd';
       const label = nat === 'PK' ? 'Pakistani' : 'Bangladeshi';
-      return `<svg class="${cls}" title="${label}" aria-label="${label}"><use href="${symbolId}"></use></svg>`;
+      return '<svg class="' + cls + '" title="' + label + '" aria-label="' + label + '"><use href="' + symbolId + '"></use></svg>';
     }
 
     function nationalityLabel(nat) {
@@ -140,9 +151,9 @@
     }
 
     function loginDemo(role, id) {
-      state.session = { role, id };
+      state.session = { role: role, id: id };
       state.activeTab = 'dashboard';
-      addLog(`${role} রোল দিয়ে লগইন (${id})`);
+      addLog(role + ' রোল দিয়ে লগইন (' + id + ')');
       saveState();
       renderApp();
     }
@@ -155,10 +166,10 @@
     }
 
     function toggleAttendance(id) {
-      const w = state.workers.find(x => x.id === id);
+      const w = state.workers.find(function(x) { return x.id === id; });
       if (!w) return;
       w.present = !w.present;
-      addLog(`${w.name} (${nationalityLabel(w.nationality)}) — ${w.present ? 'উপস্থিত' : 'অনুপস্থিত'}`);
+      addLog(w.name + ' (' + nationalityLabel(w.nationality) + ') — ' + (w.present ? 'উপস্থিত' : 'অনুপস্থিত'));
       saveState();
       renderApp();
     }
@@ -172,57 +183,53 @@
       const salary = Number(form.salary.value) || 1500;
       const phone = form.phone.value.trim() || 'N/A';
       if (!name || !id) return;
-      if (state.workers.some(w => w.id === id)) {
+      if (state.workers.some(function(w) { return w.id === id; })) {
         alert('এই ইউজার আইডি ইতিমধ্যে আছে।');
         return;
       }
-      state.workers.push({ id, name, nationality, phone, salary, present: true, advance: 0 });
-      addLog(`নতুন কর্মী যুক্ত: ${name} (${nationalityLabel(nationality)})`);
+      state.workers.push({ id: id, name: name, nationality: nationality, phone: phone, salary: salary, present: true, advance: 0 });
+      addLog('নতুন কর্মী যুক্ত: ' + name + ' (' + nationalityLabel(nationality) + ')');
       saveState();
       renderApp();
     }
 
     function addAdvance(id) {
-      const input = document.getElementById(`adv-${id}`);
-      const amount = Number(input?.value || 0);
+      const input = document.getElementById('adv-' + id);
+      const amount = Number(input && input.value || 0);
       if (amount <= 0) return;
-      const w = state.workers.find(x => x.id === id);
+      const w = state.workers.find(function(x) { return x.id === id; });
       if (!w) return;
       w.advance = (w.advance || 0) + amount;
-      addLog(`${w.name}-কে ${amount} SAR অগ্রিম দেওয়া হয়েছে`);
+      addLog(w.name + '-কে ' + amount + ' SAR অগ্রিম দেওয়া হয়েছে');
       saveState();
       renderApp();
     }
 
     function handleDevPhotoUpload(event) {
-      const file = event.target.files?.[0];
+      const file = event.target.files && event.target.files[0];
       if (!file) return;
-      if (!file.type.startsWith('image/')) {
+      if (!file.type || !file.type.startsWith('image/')) {
         alert('দয়া করে একটি ছবি (PNG/JPG) সিলেক্ট করুন।');
         return;
       }
-
       const reader = new FileReader();
-      reader.onload = () => {
+      reader.onload = function() {
         const img = new Image();
-        img.onload = () => {
+        img.onload = function() {
           const size = 320;
           const canvas = document.createElement('canvas');
           canvas.width = size;
           canvas.height = size;
           const ctx = canvas.getContext('2d');
-
           const scale = Math.max(size / img.width, size / img.height);
           const w = img.width * scale;
           const h = img.height * scale;
           const x = (size - w) / 2;
           const y = (size - h) / 2;
-
           ctx.fillStyle = '#064e3b';
           ctx.fillRect(0, 0, size, size);
           ctx.drawImage(img, x, y, w, h);
-
-          state.developer = { ...getDeveloper(), photo: canvas.toDataURL('image/jpeg', 0.82) };
+          state.developer = Object.assign({}, getDeveloper(), { photo: canvas.toDataURL('image/jpeg', 0.82) });
           saveState();
           addLog('ডেভেলপার প্রোফাইলের ছবি আপডেট করা হয়েছে');
           renderApp();
@@ -237,8 +244,6 @@
       const f = e.target;
       const current = getDeveloper();
       const photoUrlInput = f.photoUrl.value.trim();
-      const nextPhoto = photoUrlInput || current.photo || './pic5.png';
-
       state.developer = {
         name: f.name.value.trim() || DEFAULT_DEVELOPER.name,
         role: f.role.value.trim() || DEFAULT_DEVELOPER.role,
@@ -247,9 +252,8 @@
         phone: f.phone.value.trim(),
         stack: f.stack.value.trim(),
         nationality: f.nationality.value === 'PK' ? 'PK' : 'BD',
-        photo: nextPhoto
+        photo: photoUrlInput || current.photo || './pic5.png'
       };
-
       saveState();
       addLog('ডেভেলপার পরিচয় আপডেট করা হয়েছে');
       renderApp();
@@ -257,7 +261,7 @@
     }
 
     function resetDeveloperProfile() {
-      state.developer = { ...DEFAULT_DEVELOPER };
+      state.developer = Object.assign({}, DEFAULT_DEVELOPER);
       saveState();
       addLog('ডেভেলপার পরিচয় ডিফল্টে রিসেট করা হয়েছে');
       renderApp();
@@ -265,295 +269,194 @@
 
     function renderLogin() {
       const dev = getDeveloper();
-      return `
-        <section class="max-w-md mx-auto bg-white rounded-2xl shadow-sm border border-slate-200 p-6 space-y-5">
-          <div class="text-center space-y-1">
-            <h2 class="text-xl font-bold text-emerald-950">স্বাগতম!</h2>
-            <p class="text-sm text-slate-500">রোল নির্বাচন করে ড্যাশবোর্ডে প্রবেশ করুন</p>
-          </div>
-          <div class="grid grid-cols-1 gap-2.5">
-            <button onclick="loginDemo('Admin', '300001')" class="w-full py-2.5 px-4 rounded-xl bg-emerald-900 text-white font-semibold hover:bg-emerald-800">
-              Admin লগইন (300001)
-            </button>
-            <button onclick="loginDemo('Foreman', '200001')" class="w-full py-2.5 px-4 rounded-xl bg-slate-900 text-white font-semibold hover:bg-slate-800">
-              Foreman লগইন (200001)
-            </button>
-            <button onclick="loginDemo('Worker', '100001')" class="w-full py-2.5 px-4 rounded-xl bg-emerald-50 text-emerald-900 border border-emerald-200 font-semibold hover:bg-emerald-100">
-              Worker লগইন (100001)
-            </button>
-          </div>
-          <div class="pt-3 border-t border-slate-100 text-xs text-slate-500 flex items-center justify-between gap-2">
-            <span>ডেভেলপার: ${escapeAttr(dev.name)}</span>
-            <button onclick="state.activeTab='developer';renderApp();" class="text-emerald-700 font-semibold underline">ডেভেলপার অপশন</button>
-          </div>
-        </section>
-      `;
+      return (
+        '<section class="max-w-md mx-auto bg-white rounded-2xl shadow-sm border border-slate-200 p-6 space-y-5">' +
+          '<div class="text-center space-y-1">' +
+            '<h2 class="text-xl font-bold text-emerald-950">স্বাগতম!</h2>' +
+            '<p class="text-sm text-slate-500">রোল নির্বাচন করে ড্যাশবোর্ডে প্রবেশ করুন</p>' +
+          '</div>' +
+          '<div class="grid grid-cols-1 gap-2.5">' +
+            '<button onclick="loginDemo(\'Admin\', \'300001\')" class="w-full py-2.5 px-4 rounded-xl bg-emerald-900 text-white font-semibold hover:bg-emerald-800">Admin লগইন (300001)</button>' +
+            '<button onclick="loginDemo(\'Foreman\', \'200001\')" class="w-full py-2.5 px-4 rounded-xl bg-slate-900 text-white font-semibold hover:bg-slate-800">Foreman লগইন (200001)</button>' +
+            '<button onclick="loginDemo(\'Worker\', \'100001\')" class="w-full py-2.5 px-4 rounded-xl bg-emerald-50 text-emerald-900 border border-emerald-200 font-semibold hover:bg-emerald-100">Worker লগইন (100001)</button>' +
+          '</div>' +
+          '<div class="pt-3 border-t border-slate-100 text-xs text-slate-500 flex items-center justify-between gap-2">' +
+            '<span>ডেভেলপার: ' + escapeAttr(dev.name) + '</span>' +
+            '<button onclick="state.activeTab=\'developer\';renderApp();" class="text-emerald-700 font-semibold underline">ডেভেলপার অপশন</button>' +
+          '</div>' +
+        '</section>'
+      );
     }
 
     function renderDeveloperTab() {
       const dev = getDeveloper();
       const photoSrc = dev.photo || './pic5.png';
-
-      return `
-        <section class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 space-y-5">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-4">
-            <div class="flex items-center gap-4">
-              <img
-                src="${escapeAttr(photoSrc)}"
-                onerror="this.src='./pic1.png';this.onerror=null;"
-                alt="${escapeAttr(dev.name)}"
-                class="w-20 h-20 rounded-2xl object-cover border-2 border-emerald-700/30 shadow-sm shrink-0"
-              />
-              <div>
-                <span class="inline-block text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-900">ডেভেলপার অপশন</span>
-                <h2 class="text-xl font-bold text-slate-900 mt-1 flex items-center gap-2 flex-wrap">
-                  <span>${escapeAttr(dev.name)}</span>
-                  ${flagHtml(dev.nationality, 'lg')}
-                </h2>
-                <p class="text-sm text-slate-600">${escapeAttr(dev.role)}</p>
-                <p class="text-xs text-slate-500 mt-0.5">${escapeAttr(dev.location || '')}${dev.phone ? ' • ' + escapeAttr(dev.phone) : ''}</p>
-              </div>
-            </div>
-            <button
-              type="button"
-              onclick="resetDeveloperProfile()"
-              class="self-start sm:self-center px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200"
-            >
-              ডিফল্ট রিসেট
-            </button>
-          </div>
-
-          <form onsubmit="saveDeveloperProfile(event)" class="space-y-4">
-            <div class="grid sm:grid-cols-2 gap-3.5">
-              <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">নাম</label>
-                <input name="name" value="${escapeAttr(dev.name)}" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" />
-              </div>
-              <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">পদবি / পরিচয়</label>
-                <input name="role" value="${escapeAttr(dev.role)}" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" />
-              </div>
-              <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">স্থায়ী ঠিকানা</label>
-                <input name="origin" value="${escapeAttr(dev.origin || '')}" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" />
-              </div>
-              <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">বর্তমান কর্মস্থল</label>
-                <input name="location" value="${escapeAttr(dev.location || '')}" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" />
-              </div>
-              <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">ফোন / যোগাযোগ</label>
-                <input name="phone" value="${escapeAttr(dev.phone || '')}" placeholder="যেমন: +966..." class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" />
-              </div>
-              <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">জাতীয়তা</label>
-                <select name="nationality" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl">
-                  <option value="BD" ${dev.nationality === 'BD' ? 'selected' : ''}>Bangladeshi</option>
-                  <option value="PK" ${dev.nationality === 'PK' ? 'selected' : ''}>Pakistani</option>
-                </select>
-              </div>
-              <div class="sm:col-span-2">
-                <label class="block text-xs font-semibold text-slate-600 mb-1">টেক স্ট্যাক / নোট</label>
-                <input name="stack" value="${escapeAttr(dev.stack || '')}" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" />
-              </div>
-            </div>
-
-            <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <span class="text-xs font-semibold text-slate-700">প্রোফাইল ছবি (গ্যালারি থেকে বা GitHub ফাইল নাম)</span>
-                <label class="cursor-pointer px-3 py-1.5 rounded-xl bg-emerald-900 text-white text-xs font-semibold hover:bg-emerald-800">
-                  গ্যালারি থেকে ছবি নিন
-                  <input type="file" accept="image/*" onchange="handleDevPhotoUpload(event)" class="hidden" />
-                </label>
-              </div>
-              <input
-                name="photoUrl"
-                value="${photoSrc.startsWith('data:') ? '' : escapeAttr(photoSrc)}"
-                placeholder="অথবা লিংক/ফাইল দিন (যেমন: ./pic5.png বা ./pic4.png)"
-                class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl bg-white"
-              />
-              <p class="text-[11px] text-slate-500">গ্যালারি থেকে ছবি নিলে স্বয়ংক্রিয়ভাবে ছোট করে এই ফোনে সেভ হবে। অন্য ফোনেও একই ছবি দেখাতে চাইলে GitHub-এ আপলোড করে `./pic5.png` দিন।</p>
-            </div>
-
-            <div class="flex justify-end">
-              <button type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-900 text-white text-sm font-semibold hover:bg-emerald-800">
-                পরিচয় সেভ করুন
-              </button>
-            </div>
-          </form>
-        </section>
-      `;
+      return (
+        '<section class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 space-y-5">' +
+          '<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-4">' +
+            '<div class="flex items-center gap-4">' +
+              '<img src="' + escapeAttr(photoSrc) + '" onerror="this.src=\'./pic1.png\';this.onerror=null;" alt="' + escapeAttr(dev.name) + '" class="w-20 h-20 rounded-2xl object-cover border-2 border-emerald-700/30 shadow-sm shrink-0" />' +
+              '<div>' +
+                '<span class="inline-block text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-900">ডেভেলপার অপশন</span>' +
+                '<h2 class="text-xl font-bold text-slate-900 mt-1 flex items-center gap-2 flex-wrap"><span>' + escapeAttr(dev.name) + '</span>' + flagHtml(dev.nationality, 'lg') + '</h2>' +
+                '<p class="text-sm text-slate-600">' + escapeAttr(dev.role) + '</p>' +
+                '<p class="text-xs text-slate-500 mt-0.5">' + escapeAttr(dev.location || '') + (dev.phone ? ' • ' + escapeAttr(dev.phone) : '') + '</p>' +
+              '</div>' +
+            '</div>' +
+            '<button type="button" onclick="resetDeveloperProfile()" class="self-start sm:self-center px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">ডিফল্ট রিসেট</button>' +
+          '</div>' +
+          '<form onsubmit="saveDeveloperProfile(event)" class="space-y-4">' +
+            '<div class="grid sm:grid-cols-2 gap-3.5">' +
+              '<div><label class="block text-xs font-semibold text-slate-600 mb-1">নাম</label><input name="name" value="' + escapeAttr(dev.name) + '" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" /></div>' +
+              '<div><label class="block text-xs font-semibold text-slate-600 mb-1">পদবি / পরিচয়</label><input name="role" value="' + escapeAttr(dev.role) + '" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" /></div>' +
+              '<div><label class="block text-xs font-semibold text-slate-600 mb-1">স্থায়ী ঠিকানা</label><input name="origin" value="' + escapeAttr(dev.origin || '') + '" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" /></div>' +
+              '<div><label class="block text-xs font-semibold text-slate-600 mb-1">বর্তমান কর্মস্থল</label><input name="location" value="' + escapeAttr(dev.location || '') + '" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" /></div>' +
+              '<div><label class="block text-xs font-semibold text-slate-600 mb-1">ফোন / যোগাযোগ</label><input name="phone" value="' + escapeAttr(dev.phone || '') + '" placeholder="যেমন: +966..." class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" /></div>' +
+              '<div><label class="block text-xs font-semibold text-slate-600 mb-1">জাতীয়তা</label><select name="nationality" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl"><option value="BD" ' + (dev.nationality === 'BD' ? 'selected' : '') + '>Bangladeshi</option><option value="PK" ' + (dev.nationality === 'PK' ? 'selected' : '') + '>Pakistani</option></select></div>' +
+              '<div class="sm:col-span-2"><label class="block text-xs font-semibold text-slate-600 mb-1">টেক স্ট্যাক / নোট</label><input name="stack" value="' + escapeAttr(dev.stack || '') + '" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" /></div>' +
+            '</div>' +
+            '<div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">' +
+              '<div class="flex flex-wrap items-center justify-between gap-2">' +
+                '<span class="text-xs font-semibold text-slate-700">প্রোফাইল ছবি (গ্যালারি থেকে বা GitHub ফাইল নাম)</span>' +
+                '<label class="cursor-pointer px-3 py-1.5 rounded-xl bg-emerald-900 text-white text-xs font-semibold hover:bg-emerald-800">গ্যালারি থেকে ছবি নিন<input type="file" accept="image/*" onchange="handleDevPhotoUpload(event)" class="hidden" /></label>' +
+              '</div>' +
+              '<input name="photoUrl" value="' + (photoSrc.indexOf('data:') === 0 ? '' : escapeAttr(photoSrc)) + '" placeholder="অথবা লিংক/ফাইল দিন (যেমন: ./pic5.png বা ./pic4.png)" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl bg-white" />' +
+            '</div>' +
+            '<div class="flex justify-end"><button type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-900 text-white text-sm font-semibold hover:bg-emerald-800">পরিচয় সেভ করুন</button></div>' +
+          '</form>' +
+        '</section>'
+      );
     }
 
     function renderWorkersTab() {
-      const bdCount = state.workers.filter(w => w.nationality === 'BD').length;
-      const pkCount = state.workers.filter(w => w.nationality === 'PK').length;
+      const bdCount = state.workers.filter(function(w) { return w.nationality === 'BD'; }).length;
+      const pkCount = state.workers.filter(function(w) { return w.nationality === 'PK'; }).length;
       const filtered = state.nationalityFilter === 'ALL'
         ? state.workers
-        : state.workers.filter(w => w.nationality === state.nationalityFilter);
+        : state.workers.filter(function(w) { return w.nationality === state.nationalityFilter; });
+      const canManage = state.session && (state.session.role === 'Admin' || state.session.role === 'Foreman');
 
-      const canManage = state.session?.role === 'Admin' || state.session?.role === 'Foreman';
+      const cards = filtered.map(function(w) {
+        return (
+          '<div class="bg-white rounded-2xl border border-slate-200 p-4 space-y-3 shadow-sm">' +
+            '<div class="flex items-start justify-between gap-2">' +
+              '<div>' +
+                '<div class="flex items-center gap-2 flex-wrap">' +
+                  '<h3 class="text-base font-bold text-slate-900">' + escapeAttr(w.name) + '</h3>' +
+                  flagHtml(w.nationality, 'lg') +
+                  '<span class="text-xs font-semibold px-2 py-0.5 rounded-full ' + (w.nationality === 'BD' ? 'bg-emerald-100 text-emerald-900' : 'bg-green-100 text-green-900') + '">' + nationalityLabel(w.nationality) + '</span>' +
+                '</div>' +
+                '<p class="text-xs text-slate-500 mt-1">ID: ' + escapeAttr(w.id) + ' • ফোন: ' + escapeAttr(w.phone) + '</p>' +
+              '</div>' +
+              '<span class="text-xs font-semibold px-2.5 py-1 rounded-full ' + (w.present ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-rose-50 text-rose-700 border border-rose-200') + '">' + (w.present ? 'উপস্থিত' : 'অনুপস্থিত') + '</span>' +
+            '</div>' +
+            '<div class="grid grid-cols-2 gap-2 text-xs bg-slate-50 p-2.5 rounded-xl">' +
+              '<div>বেতন: <strong class="text-slate-900">' + w.salary + ' SAR</strong></div>' +
+              '<div>অগ্রিম: <strong class="text-amber-700">' + (w.advance || 0) + ' SAR</strong></div>' +
+            '</div>' +
+            (canManage ? (
+              '<div class="flex items-center gap-2 pt-1">' +
+                '<button onclick="toggleAttendance(\'' + escapeAttr(w.id) + '\')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-white hover:bg-slate-800">হাজিরা বদলান</button>' +
+                '<input id="adv-' + escapeAttr(w.id) + '" type="number" min="1" placeholder="অগ্রিম SAR" class="w-24 px-2 py-1.5 text-xs border border-slate-300 rounded-lg" />' +
+                '<button onclick="addAdvance(\'' + escapeAttr(w.id) + '\')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-700 text-white hover:bg-emerald-800">যোগ</button>' +
+              '</div>'
+            ) : '') +
+          '</div>'
+        );
+      }).join('');
 
-      return `
-        <section class="space-y-4">
-          <div class="flex flex-wrap items-center gap-2 bg-white p-2.5 rounded-2xl border border-slate-200">
-            <button onclick="state.nationalityFilter='ALL';renderApp();"
-              class="px-3.5 py-2 rounded-xl text-sm font-semibold ${state.nationalityFilter === 'ALL' ? 'bg-emerald-900 text-white' : 'bg-slate-100 text-slate-700'}">
-              সব কর্মী (${state.workers.length})
-            </button>
-            <button onclick="state.nationalityFilter='BD';renderApp();"
-              class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-semibold ${state.nationalityFilter === 'BD' ? 'bg-emerald-900 text-white' : 'bg-emerald-50 text-emerald-900 border border-emerald-200'}">
-              ${flagHtml('BD')}
-              <span>Bangladeshi (${bdCount})</span>
-            </button>
-            <button onclick="state.nationalityFilter='PK';renderApp();"
-              class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-semibold ${state.nationalityFilter === 'PK' ? 'bg-emerald-900 text-white' : 'bg-slate-100 text-slate-800 border border-slate-200'}">
-              ${flagHtml('PK')}
-              <span>Pakistani (${pkCount})</span>
-            </button>
-          </div>
-
-          <div class="grid sm:grid-cols-2 gap-3.5">
-            ${filtered.map(w => `
-              <div class="bg-white rounded-2xl border border-slate-200 p-4 space-y-3 shadow-sm">
-                <div class="flex items-start justify-between gap-2">
-                  <div>
-                    <div class="flex items-center gap-2 flex-wrap">
-                      <h3 class="text-base font-bold text-slate-900">${escapeAttr(w.name)}</h3>
-                      ${flagHtml(w.nationality, 'lg')}
-                      <span class="text-xs font-semibold px-2 py-0.5 rounded-full ${w.nationality === 'BD' ? 'bg-emerald-100 text-emerald-900' : 'bg-green-100 text-green-900'}">
-                        ${nationalityLabel(w.nationality)}
-                      </span>
-                    </div>
-                    <p class="text-xs text-slate-500 mt-1">ID: ${escapeAttr(w.id)} • ফোন: ${escapeAttr(w.phone)}</p>
-                  </div>
-                  <span class="text-xs font-semibold px-2.5 py-1 rounded-full ${w.present ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-rose-50 text-rose-700 border border-rose-200'}">
-                    ${w.present ? 'উপস্থিত' : 'অনুপস্থিত'}
-                  </span>
-                </div>
-
-                <div class="grid grid-cols-2 gap-2 text-xs bg-slate-50 p-2.5 rounded-xl">
-                  <div>বেতন: <strong class="text-slate-900">${w.salary} SAR</strong></div>
-                  <div>অগ্রিম: <strong class="text-amber-700">${w.advance || 0} SAR</strong></div>
-                </div>
-
-                ${canManage ? `
-                  <div class="flex items-center gap-2 pt-1">
-                    <button onclick="toggleAttendance('${escapeAttr(w.id)}')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-white hover:bg-slate-800">
-                      হাজিরা বদলান
-                    </button>
-                    <input id="adv-${escapeAttr(w.id)}" type="number" min="1" placeholder="অগ্রিম SAR" class="w-24 px-2 py-1.5 text-xs border border-slate-300 rounded-lg" />
-                    <button onclick="addAdvance('${escapeAttr(w.id)}')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-700 text-white hover:bg-emerald-800">
-                      যোগ
-                    </button>
-                  </div>
-                ` : ''}
-              </div>
-            `).join('')}
-          </div>
-
-          ${canManage ? `
-            <form onsubmit="addWorker(event)" class="bg-white rounded-2xl border border-slate-200 p-4 grid sm:grid-cols-5 gap-2.5">
-              <input name="id" required placeholder="ID (যেমন 100003)" class="px-3 py-2 text-sm border border-slate-300 rounded-xl" />
-              <input name="name" required placeholder="কর্মীর নাম" class="px-3 py-2 text-sm border border-slate-300 rounded-xl" />
-              <select name="nationality" class="px-3 py-2 text-sm border border-slate-300 rounded-xl">
-                <option value="BD">Bangladeshi</option>
-                <option value="PK">Pakistani</option>
-              </select>
-              <input name="phone" placeholder="ফোন নম্বর" class="px-3 py-2 text-sm border border-slate-300 rounded-xl" />
-              <div class="flex gap-2">
-                <input name="salary" type="number" placeholder="বেতন" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" />
-                <button type="submit" class="px-3.5 py-2 rounded-xl bg-emerald-900 text-white text-sm font-semibold hover:bg-emerald-800 shrink-0">যোগ</button>
-              </div>
-            </form>
-          ` : ''}
-        </section>
-      `;
+      return (
+        '<section class="space-y-4">' +
+          '<div class="flex flex-wrap items-center gap-2 bg-white p-2.5 rounded-2xl border border-slate-200">' +
+            '<button onclick="state.nationalityFilter=\'ALL\';renderApp();" class="px-3.5 py-2 rounded-xl text-sm font-semibold ' + (state.nationalityFilter === 'ALL' ? 'bg-emerald-900 text-white' : 'bg-slate-100 text-slate-700') + '">সব কর্মী (' + state.workers.length + ')</button>' +
+            '<button onclick="state.nationalityFilter=\'BD\';renderApp();" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-semibold ' + (state.nationalityFilter === 'BD' ? 'bg-emerald-900 text-white' : 'bg-emerald-50 text-emerald-900 border border-emerald-200') + '">' + flagHtml('BD') + '<span>Bangladeshi (' + bdCount + ')</span></button>' +
+            '<button onclick="state.nationalityFilter=\'PK\';renderApp();" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-semibold ' + (state.nationalityFilter === 'PK' ? 'bg-emerald-900 text-white' : 'bg-slate-100 text-slate-800 border border-slate-200') + '">' + flagHtml('PK') + '<span>Pakistani (' + pkCount + ')</span></button>' +
+          '</div>' +
+          '<div class="grid sm:grid-cols-2 gap-3.5">' + cards + '</div>' +
+          (canManage ? (
+            '<form onsubmit="addWorker(event)" class="bg-white rounded-2xl border border-slate-200 p-4 grid sm:grid-cols-5 gap-2.5">' +
+              '<input name="id" required placeholder="ID (যেমন 100003)" class="px-3 py-2 text-sm border border-slate-300 rounded-xl" />' +
+              '<input name="name" required placeholder="কর্মীর নাম" class="px-3 py-2 text-sm border border-slate-300 rounded-xl" />' +
+              '<select name="nationality" class="px-3 py-2 text-sm border border-slate-300 rounded-xl"><option value="BD">Bangladeshi</option><option value="PK">Pakistani</option></select>' +
+              '<input name="phone" placeholder="ফোন নম্বর" class="px-3 py-2 text-sm border border-slate-300 rounded-xl" />' +
+              '<div class="flex gap-2"><input name="salary" type="number" placeholder="বেতন" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" /><button type="submit" class="px-3.5 py-2 rounded-xl bg-emerald-900 text-white text-sm font-semibold hover:bg-emerald-800 shrink-0">যোগ</button></div>' +
+            '</form>'
+          ) : '') +
+        '</section>'
+      );
     }
 
     function renderApp() {
       const app = document.getElementById('app');
+      if (!app) return;
+      try {
+        if (!state.session && state.activeTab !== 'developer') {
+          app.innerHTML = renderLogin();
+          updateClock();
+          return;
+        }
+        const presentCount = state.workers.filter(function(w) { return w.present; }).length;
+        const totalAdvance = state.workers.reduce(function(s, w) { return s + (w.advance || 0); }, 0);
+        const totalSalary = state.workers.reduce(function(s, w) { return s + (w.salary || 0); }, 0);
 
-      if (!state.session && state.activeTab !== 'developer') {
-        app.innerHTML = renderLogin();
+        const navHtml =
+          '<nav class="flex flex-wrap items-center justify-between gap-2 bg-white p-2 rounded-2xl border border-slate-200">' +
+            '<div class="flex flex-wrap gap-1.5">' +
+              (state.session ? (
+                '<button onclick="state.activeTab=\'dashboard\';renderApp();" class="px-3.5 py-2 rounded-xl text-sm font-semibold ' + (state.activeTab === 'dashboard' ? 'bg-emerald-900 text-white' : 'text-slate-700 hover:bg-slate-100') + '">ড্যাশবোর্ড</button>' +
+                '<button onclick="state.activeTab=\'workers\';renderApp();" class="px-3.5 py-2 rounded-xl text-sm font-semibold ' + (state.activeTab === 'workers' ? 'bg-emerald-900 text-white' : 'text-slate-700 hover:bg-slate-100') + '">কর্মী ও পতাকা</button>'
+              ) : '') +
+              '<button onclick="state.activeTab=\'developer\';renderApp();" class="px-3.5 py-2 rounded-xl text-sm font-semibold ' + (state.activeTab === 'developer' ? 'bg-emerald-900 text-white' : 'text-slate-700 hover:bg-slate-100') + '">ডেভেলপার অপশন</button>' +
+            '</div>' +
+            '<div class="flex items-center gap-2 px-2">' +
+              (state.session ? (
+                '<span class="text-xs text-slate-600 font-medium">' + escapeAttr(state.session.role) + ' (' + escapeAttr(state.session.id) + ')</span>' +
+                '<button onclick="logout()" class="text-xs px-3 py-1.5 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 font-semibold">লগআউট</button>'
+              ) : (
+                '<button onclick="state.activeTab=\'dashboard\';renderApp();" class="text-xs px-3 py-1.5 rounded-lg bg-emerald-900 text-white font-semibold">লগইন পেজ</button>'
+              )) +
+            '</div>' +
+          '</nav>';
+
+        let bodyHtml = '';
+        if (state.activeTab === 'developer') {
+          bodyHtml = renderDeveloperTab();
+        } else if (state.activeTab === 'workers') {
+          bodyHtml = renderWorkersTab();
+        } else {
+          const logItems = state.logs.map(function(l) {
+            return '<li class="py-2 flex items-center justify-between gap-2"><span>' + escapeAttr(l.text) + '</span><span class="text-xs text-slate-400 font-mono">' + escapeAttr(l.time) + '</span></li>';
+          }).join('');
+          bodyHtml =
+            '<section class="grid grid-cols-2 sm:grid-cols-4 gap-3">' +
+              '<div class="bg-white p-4 rounded-2xl border border-slate-200"><div class="text-xs text-slate-500">মোট কর্মী</div><div class="text-2xl font-bold text-slate-900 mt-1">' + state.workers.length + '</div></div>' +
+              '<div class="bg-white p-4 rounded-2xl border border-slate-200"><div class="text-xs text-slate-500">আজ উপস্থিত</div><div class="text-2xl font-bold text-emerald-700 mt-1">' + presentCount + '</div></div>' +
+              '<div class="bg-white p-4 rounded-2xl border border-slate-200"><div class="text-xs text-slate-500">মোট অগ্রিম</div><div class="text-2xl font-bold text-amber-700 mt-1">' + totalAdvance + ' SAR</div></div>' +
+              '<div class="bg-white p-4 rounded-2xl border border-slate-200"><div class="text-xs text-slate-500">মোট বেতন</div><div class="text-2xl font-bold text-slate-900 mt-1">' + totalSalary + ' SAR</div></div>' +
+            '</section>' +
+            '<section class="bg-white rounded-2xl border border-slate-200 p-4 space-y-2.5">' +
+              '<h2 class="font-bold text-slate-900">সাম্প্রতিক অ্যাক্টিভিটি লগ</h2>' +
+              '<ul class="divide-y divide-slate-100 text-sm">' + logItems + '</ul>' +
+            '</section>';
+        }
+        app.innerHTML = navHtml + bodyHtml;
         updateClock();
-        return;
+      } catch (err) {
+        app.innerHTML =
+          '<section class="bg-white rounded-2xl border border-rose-200 p-5 space-y-3">' +
+            '<h2 class="text-base font-bold text-rose-700">অ্যাপ রেন্ডার করতে সমস্যা হয়েছে</h2>' +
+            '<p class="text-xs text-slate-600 font-mono">' + escapeAttr(err && err.message ? err.message : err) + '</p>' +
+            '<button onclick="resetAllLocalData()" class="px-4 py-2 rounded-xl bg-emerald-900 text-white text-xs font-semibold">লোকাল ডেটা রিসেট করে খুলুন</button>' +
+          '</section>';
       }
-
-      const presentCount = state.workers.filter(w => w.present).length;
-      const totalAdvance = state.workers.reduce((s, w) => s + (w.advance || 0), 0);
-      const totalSalary = state.workers.reduce((s, w) => s + (w.salary || 0), 0);
-
-      const navHtml = `
-        <nav class="flex flex-wrap items-center justify-between gap-2 bg-white p-2 rounded-2xl border border-slate-200">
-          <div class="flex flex-wrap gap-1.5">
-            ${state.session ? `
-              <button onclick="state.activeTab='dashboard';renderApp();" class="px-3.5 py-2 rounded-xl text-sm font-semibold ${state.activeTab==='dashboard'?'bg-emerald-900 text-white':'text-slate-700 hover:bg-slate-100'}">ড্যাশবোর্ড</button>
-              <button onclick="state.activeTab='workers';renderApp();" class="px-3.5 py-2 rounded-xl text-sm font-semibold ${state.activeTab==='workers'?'bg-emerald-900 text-white':'text-slate-700 hover:bg-slate-100'}">কর্মী ও পতাকা</button>
-            ` : ''}
-            <button onclick="state.activeTab='developer';renderApp();" class="px-3.5 py-2 rounded-xl text-sm font-semibold ${state.activeTab==='developer'?'bg-emerald-900 text-white':'text-slate-700 hover:bg-slate-100'}">ডেভেলপার অপশন</button>
-          </div>
-          <div class="flex items-center gap-2 px-2">
-            ${state.session ? `
-              <span class="text-xs text-slate-600 font-medium">${escapeAttr(state.session.role)} (${escapeAttr(state.session.id)})</span>
-              <button onclick="logout()" class="text-xs px-3 py-1.5 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 font-semibold">লগআউট</button>
-            ` : `
-              <button onclick="state.activeTab='dashboard';renderApp();" class="text-xs px-3 py-1.5 rounded-lg bg-emerald-900 text-white font-semibold">লগইন পেজ</button>
-            `}
-          </div>
-        </nav>
-      `;
-
-      let bodyHtml = '';
-      if (state.activeTab === 'developer') {
-        bodyHtml = renderDeveloperTab();
-      } else if (state.activeTab === 'workers') {
-        bodyHtml = renderWorkersTab();
-      } else {
-        bodyHtml = `
-          <section class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            <div class="bg-white p-4 rounded-2xl border border-slate-200">
-              <div class="text-xs text-slate-500">মোট কর্মী</div>
-              <div class="text-2xl font-bold text-slate-900 mt-1">${state.workers.length}</div>
-            </div>
-            <div class="bg-white p-4 rounded-2xl border border-slate-200">
-              <div class="text-xs text-slate-500">আজ উপস্থিত</div>
-              <div class="text-2xl font-bold text-emerald-700 mt-1">${presentCount}</div>
-            </div>
-            <div class="bg-white p-4 rounded-2xl border border-slate-200">
-              <div class="text-xs text-slate-500">মোট অগ্রিম</div>
-              <div class="text-2xl font-bold text-amber-700 mt-1">${totalAdvance} SAR</div>
-            </div>
-            <div class="bg-white p-4 rounded-2xl border border-slate-200">
-              <div class="text-xs text-slate-500">মোট বেতন</div>
-              <div class="text-2xl font-bold text-slate-900 mt-1">${totalSalary} SAR</div>
-            </div>
-          </section>
-
-          <section class="bg-white rounded-2xl border border-slate-200 p-4 space-y-2.5">
-            <h2 class="font-bold text-slate-900">সাম্প্রতিক অ্যাক্টিভিটি লগ</h2>
-            <ul class="divide-y divide-slate-100 text-sm">
-              ${state.logs.map(l => `
-                <li class="py-2 flex items-center justify-between gap-2">
-                  <span>${escapeAttr(l.text)}</span>
-                  <span class="text-xs text-slate-400 font-mono">${escapeAttr(l.time)}</span>
-                </li>
-              `).join('')}
-            </ul>
-          </section>
-        `;
-      }
-
-      app.innerHTML = navHtml + bodyHtml;
-      updateClock();
     }
 
     setInterval(updateClock, 1000);
     renderApp();
 
     if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      window.addEventListener('load', function() {
+        navigator.serviceWorker.register('./sw.js').catch(function() {});
       });
     }
   </script>
