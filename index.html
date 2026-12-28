@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="bn" dir="ltr">
 <head>
@@ -236,6 +235,36 @@
       return btoa(bin);
     }
 
+    function buildWebAuthnCreateOptions(userName, displayName) {
+      const challenge = new Uint8Array(32);
+      crypto.getRandomValues(challenge);
+      const userId = new Uint8Array(16);
+      crypto.getRandomValues(userId);
+      const opts = {
+        challenge: challenge,
+        rp: { name: 'ABU SAYED NURSERY' },
+        user: {
+          id: userId,
+          name: String(userName || 'nursery-worker'),
+          displayName: String(displayName || 'Nursery Worker')
+        },
+        pubKeyCredParams: [
+          { type: 'public-key', alg: -7 },
+          { type: 'public-key', alg: -257 }
+        ],
+        authenticatorSelection: {
+          authenticatorAttachment: 'platform',
+          requireResidentKey: false,
+          userVerification: 'required'
+        },
+        timeout: 60000
+      };
+      if (window.location && window.location.hostname && window.location.hostname !== 'localhost') {
+        opts.rp.id = window.location.hostname;
+      }
+      return opts;
+    }
+
     let unsubWorkers = null;
     let state = {
       lang: 'bn', session: null, authView: 'login', activeTab: 'dashboard', nationalityFilter: 'ALL',
@@ -338,7 +367,6 @@
       }
     };
 
-    // OTP কোড আর অটো-ফিল হবে না; ব্যবহারকারীকে নিজে ইনপুট দিতে হবে এবং Firebase ভেরিফিকেশন লিংকও যাচাই করতে হবে
     window.sendEmailOtp = function(purpose, email) {
       const emailEl = document.getElementById('regEmail');
       const clean = ((email || (emailEl && emailEl.value) || state.regDraft.email || '')).trim().toLowerCase();
@@ -364,30 +392,29 @@
 
     window.registerFingerprintForSignup = async function() {
       try {
-        if (window.PublicKeyCredential && navigator.credentials && navigator.credentials.create) {
-          const challenge = new Uint8Array(32); crypto.getRandomValues(challenge);
-          const userId = new Uint8Array(16); crypto.getRandomValues(userId);
-          const cred = await navigator.credentials.create({
-            publicKey: {
-              challenge: challenge,
-              rp: { name: 'ABU SAYED NURSERY' },
-              user: { id: userId, name: state.regDraft.id || 'nursery-worker', displayName: state.regDraft.name || 'Nursery Worker' },
-              pubKeyCredParams: [{ type: 'public-key', alg: -7 }],
-              authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required' },
-              timeout: 60000
-            }
-          });
-          if (cred && cred.rawId) {
-            state.regFingerprintId = bytesToBase64(cred.rawId);
-            setNotice('ফিঙ্গারপ্রিন্ট রেজিস্টার হয়েছে।', 'success');
-            renderApp();
-            return;
-          }
+        if (!window.PublicKeyCredential || !navigator.credentials || !navigator.credentials.create) {
+          state.regFingerprintId = null;
+          setNotice('এই ব্রাউজারে WebAuthn ফিঙ্গারপ্রিন্ট সাপোর্ট নেই।', 'error');
+          renderApp();
+          return;
         }
-      } catch (e) {}
-      state.regFingerprintId = null;
-      setNotice('এই ডিভাইসে WebAuthn ফিঙ্গারপ্রিন্ট সম্পন্ন হয়নি।', 'error');
-      renderApp();
+        const cred = await navigator.credentials.create({
+          publicKey: buildWebAuthnCreateOptions(state.regDraft.id || 'nursery-worker', state.regDraft.name || 'Nursery Worker')
+        });
+        if (!cred || !cred.rawId) {
+          state.regFingerprintId = null;
+          setNotice('ফিঙ্গারপ্রিন্ট রেজিস্টার করা যায়নি।', 'error');
+          renderApp();
+          return;
+        }
+        state.regFingerprintId = bytesToBase64(cred.rawId);
+        setNotice('ফিঙ্গারপ্রিন্ট রেজিস্টার হয়েছে।', 'success');
+        renderApp();
+      } catch (e) {
+        state.regFingerprintId = null;
+        setNotice('WebAuthn ত্রুটি: ' + (e && e.name ? e.name : 'NotAllowedError'), 'error');
+        renderApp();
+      }
     };
 
     window.handleFaceCapture = function(event) {
@@ -504,12 +531,11 @@
         setAttendanceNotice('ভেরিফিকেশন ইমেইল পাঠানো হয়েছে (' + user.email + ')। লিংকে ক্লিক করে আবার রিসেট চাপুন।', 'info');
         renderApp();
       } catch (err) {
-        setAttendanceNotice('ভেরিফিকেশন ইমেইল পাঠানো যায়নি: ' + err.message, 'error');
+        setAttendanceNotice('ভেরিফিকেশন ইমেইল পাঠানো যায়নি: ' + (err.code || err.message), 'error');
         renderApp();
       }
     };
 
-    // ইমেইল ভেরিফিকেশন ছাড়া ফিঙ্গারপ্রিন্ট রিসেট হবে না
     window.resetFingerprintWithEmailVerification = async function(workerId) {
       const w = state.workers.find(function(x) { return x.id === workerId; });
       const user = fbAuth.currentUser;
@@ -523,40 +549,47 @@
           renderApp();
           return;
         }
+      } catch (authErr) {
+        setAttendanceNotice('ইমেইল যাচাই করা যায়নি: ' + (authErr.code || authErr.message), 'error');
+        renderApp();
+        return;
+      }
 
-        if (!window.PublicKeyCredential || !navigator.credentials || !navigator.credentials.create) {
-          setAttendanceNotice('এই ব্রাউজারে ফিঙ্গারপ্রিন্ট (WebAuthn) সাপোর্ট নেই।', 'error');
-          renderApp();
-          return;
-        }
+      if (!window.PublicKeyCredential || !navigator.credentials || !navigator.credentials.create) {
+        setAttendanceNotice('এই ব্রাউজারে WebAuthn ফিঙ্গারপ্রিন্ট সাপোর্ট নেই।', 'error');
+        renderApp();
+        return;
+      }
 
-        const challenge = new Uint8Array(32); crypto.getRandomValues(challenge);
-        const userId = new Uint8Array(16); crypto.getRandomValues(userId);
-        const cred = await navigator.credentials.create({
-          publicKey: {
-            challenge: challenge,
-            rp: { name: 'ABU SAYED NURSERY' },
-            user: { id: userId, name: String(w.id || user.uid), displayName: String(w.name || user.email) },
-            pubKeyCredParams: [{ type: 'public-key', alg: -7 }],
-            authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required' },
-            timeout: 60000
-          }
+      let cred = null;
+      try {
+        cred = await navigator.credentials.create({
+          publicKey: buildWebAuthnCreateOptions(w.id || user.uid, w.name || user.email)
         });
+      } catch (waErr) {
+        const waCode = waErr && waErr.name ? waErr.name : 'WebAuthnError';
+        setAttendanceNotice('ফিঙ্গারপ্রিন্ট রিসেট বাতিল বা ব্যর্থ হয়েছে (' + waCode + ')।', 'error');
+        renderApp();
+        return;
+      }
 
-        if (!cred || !cred.rawId) {
-          setAttendanceNotice('নতুন ফিঙ্গারপ্রিন্ট সেট করা যায়নি।', 'error');
-          renderApp();
-          return;
-        }
+      if (!cred || !cred.rawId) {
+        setAttendanceNotice('নতুন ফিঙ্গারপ্রিন্ট সেট করা যায়নি।', 'error');
+        renderApp();
+        return;
+      }
 
-        const newFp = bytesToBase64(cred.rawId);
+      const newFp = bytesToBase64(cred.rawId);
+      try {
         await updateDoc(doc(fbDb, 'workers', w.id), { fingerprintId: newFp });
-        await updateDoc(doc(fbDb, 'users', user.uid), { fingerprintId: newFp, verified: true, emailVerified: true });
+        try {
+          await updateDoc(doc(fbDb, 'users', user.uid), { fingerprintId: newFp, verified: true, emailVerified: true });
+        } catch (userDbErr) {}
         state.session.emailVerified = true;
         setAttendanceNotice('ইমেইল ভেরিফাইড — নতুন ফিঙ্গারপ্রিন্ট রিসেট ও সেভ হয়েছে।', 'success');
         renderApp();
-      } catch (err) {
-        setAttendanceNotice('ফিঙ্গারপ্রিন্ট রিসেট বাতিল বা ব্যর্থ হয়েছে।', 'error');
+      } catch (dbErr) {
+        setAttendanceNotice('Firestore আপডেট আটকেছে: ' + (dbErr.code || dbErr.message), 'error');
         renderApp();
       }
     };
@@ -581,14 +614,16 @@
       try {
         const challenge = new Uint8Array(32);
         crypto.getRandomValues(challenge);
-        const cred = await navigator.credentials.get({
-          publicKey: {
-            challenge: challenge,
-            allowCredentials: [{ id: base64ToBytes(storedFp), type: 'public-key' }],
-            userVerification: 'required',
-            timeout: 60000
-          }
-        });
+        const getOpts = {
+          challenge: challenge,
+          allowCredentials: [{ id: base64ToBytes(storedFp), type: 'public-key' }],
+          userVerification: 'required',
+          timeout: 60000
+        };
+        if (window.location && window.location.hostname && window.location.hostname !== 'localhost') {
+          getOpts.rpId = window.location.hostname;
+        }
+        const cred = await navigator.credentials.get({ publicKey: getOpts });
 
         const returnedId = cred && cred.rawId ? bytesToBase64(cred.rawId) : '';
         if (!returnedId || returnedId !== storedFp) {
@@ -603,7 +638,8 @@
         setAttendanceNotice('ফিঙ্গারপ্রিন্ট ম্যাচ করেছে — হাজিরা জমা হয়েছে।', 'success');
         renderApp();
       } catch (err) {
-        setAttendanceNotice('ফিঙ্গারপ্রিন্ট ম্যাচ করেনি', 'error');
+        const errCode = err && err.name ? ' (' + err.name + ')' : '';
+        setAttendanceNotice('ফিঙ্গারপ্রিন্ট ম্যাচ করেনি' + errCode, 'error');
         renderApp();
       }
     };
