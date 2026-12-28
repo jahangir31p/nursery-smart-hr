@@ -1,14 +1,14 @@
 <!DOCTYPE html>
-<html lang="bn">
+<html lang="bn" dir="ltr">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ABU SAYED NURSERY — ALL TYPES TREE AVAILABLE </title>
+  <title>ABU SAYED NURSERY — Nursery Smart HR</title>
   <link rel="manifest" href="./manifest.json" />
   <meta name="theme-color" content="#064e3b" />
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
-    body { font-family: system-ui, -apple-system, "Noto Sans Bengali", sans-serif; background: #f8fafc; }
+    body { font-family: system-ui, -apple-system, "Noto Sans Bengali", "Noto Naskh Arabic", sans-serif; background: #f8fafc; }
     .flag-svg { width: 22px; height: 15px; border-radius: 2px; object-fit: cover; flex-shrink: 0; box-shadow: 0 0 0 1px rgba(0,0,0,.15); }
     .flag-lg { width: 28px; height: 19px; border-radius: 3px; object-fit: cover; flex-shrink: 0; box-shadow: 0 0 0 1px rgba(0,0,0,.15); }
   </style>
@@ -29,17 +29,25 @@
   </svg>
 
   <header class="bg-emerald-950 text-white sticky top-0 z-30 shadow">
-    <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-3 flex-wrap">
       <div class="flex items-center gap-3">
         <img src="./pic5.png" onerror="this.src='./pic1.png';this.onerror=null;" alt="Logo" class="w-10 h-10 rounded-xl object-cover border border-emerald-400/40" />
         <div>
           <h1 class="text-base sm:text-lg font-bold leading-tight">ABU SAYED NURSERY</h1>
-          <p class="text-xs text-emerald-200">ALL TYPES TREE AVAILABLE • Makkah Al Principality</p>
+          <p id="headerSubtitle" class="text-xs text-emerald-200">Nursery Smart HR • Makkah Al Principality</p>
         </div>
       </div>
-      <div class="text-right">
-        <div id="liveClock" class="text-xs sm:text-sm font-mono font-semibold text-emerald-300"></div>
-        <div id="liveDate" class="text-[11px] text-emerald-100/80"></div>
+      <div class="flex items-center gap-3">
+        <div class="flex rounded-lg overflow-hidden border border-emerald-500/40 text-xs font-semibold">
+          <button id="langBnBtn" type="button" onclick="setLanguage('bn')" class="px-2 py-1">বাংলা</button>
+          <button id="langEnBtn" type="button" onclick="setLanguage('en')" class="px-2 py-1">EN</button>
+          <button id="langArBtn" type="button" onclick="setLanguage('ar')" class="px-2 py-1">عربي</button>
+          <button id="langUrBtn" type="button" onclick="setLanguage('ur')" class="px-2 py-1">اردو</button>
+        </div>
+        <div class="text-right">
+          <div id="liveClock" class="text-xs sm:text-sm font-mono font-semibold text-emerald-300"></div>
+          <div id="liveDate" class="text-[11px] text-emerald-100/80"></div>
+        </div>
       </div>
     </div>
   </header>
@@ -47,16 +55,87 @@
   <main id="app" class="max-w-5xl mx-auto px-4 py-5 space-y-5"></main>
 
   <script>
-    const STORAGE_KEY = 'abu_sayed_nursery_hr_v1';
+    const STORAGE_KEY = 'abu_sayed_nursery_hr_v4';
     const MASTER_APPROVAL_CODE = 'MAKKAH-HR-2026';
     const DEVELOPER_PIN = '202696';
+
+    const I18N = {
+      bn: {
+        subtitle: 'Nursery Smart HR • Makkah Al Principality',
+        authTitle: 'ABU SAYED NURSERY',
+        authSub: 'Makkah Al Principality • লগইন, আইডি ক্রিয়েট বা রিসেট',
+        loginTab: 'লগইন', registerTab: 'আইডি ক্রিয়েট', forgotTab: 'ফরগেট পাসওয়ার্ড',
+        userIdPh: 'ইউজার ID (300001 / 200001 / 100001)', passwordPh: 'পাসওয়ার্ড', loginBtn: 'লগইন করুন',
+        regIdPh: 'ইউজার ID', namePh: 'পূর্ণ নাম', phonePh: 'মোবাইল (050...)', iqamaPh: 'ইকামা / জাতীয় পরিচয় নম্বর',
+        otpPh: 'OTP কোড', sendOtp: 'OTP পাঠান', secQDefault: 'প্রথম কর্মস্থলের শহর?', secAPh: 'উত্তর (যেমন: মক্কা)',
+        approvalPh: 'Foreman/Admin হলে অনুমোদন কোড', confirmPwPh: 'নিশ্চিত করুন', registerBtn: 'ভেরিফাই করে অ্যাকাউন্ট খুলুন',
+        regPhonePh: 'নিবন্ধিত মোবাইল নম্বর', secQAskPh: 'সিকিউরিটি প্রশ্নের উত্তর', newPwPh: 'নতুন পাসওয়ার্ড', resetBtn: 'পাসওয়ার্ড রিসেট করুন',
+        dashboard: 'ড্যাশবোর্ড', workersTab: 'কর্মী ও পতাকা', devTab: 'ডেভেলপার অপশন', logout: 'লগআউট',
+        totalWorkers: 'মোট কর্মী', present: 'উপস্থিত', absent: 'অনুপস্থিত', advance: 'অগ্রিম', salary: 'বেতন',
+        logs: 'অ্যাক্টিভিটি লগ', all: 'সব', attendance: 'হাজিরা', add: 'যোগ',
+        devBadge: 'ডেভেলপার অপশন', adminOnly: 'ডেভেলপার তথ্য ও ছবি এডিট করতে <strong>Admin</strong> রোল দিয়ে লগইন করুন।',
+        pinPh: 'ডেভেলপার পিন দিন', unlockEdit: 'এডিট আনলক', save: 'সেভ করুন', resetDefault: 'ডিফল্ট রিসেট',
+        photoLabel: 'প্রোফাইল ছবি', pickGallery: 'গ্যালারি থেকে ছবি নিন', renderErr: 'রেন্ডার এরর', resetData: 'রিসেট'
+      },
+      en: {
+        subtitle: 'Nursery Smart HR • Makkah Al Principality',
+        authTitle: 'ABU SAYED NURSERY',
+        authSub: 'Makkah Al Principality • Login, Sign Up or Reset',
+        loginTab: 'Login', registerTab: 'Create ID', forgotTab: 'Forgot Password',
+        userIdPh: 'User ID (300001 / 200001 / 100001)', passwordPh: 'Password', loginBtn: 'Sign In',
+        regIdPh: 'User ID', namePh: 'Full Name', phonePh: 'Mobile (050...)', iqamaPh: 'Iqama / National ID',
+        otpPh: 'OTP Code', sendOtp: 'Send OTP', secQDefault: 'First workplace city?', secAPh: 'Answer (e.g. Makkah)',
+        approvalPh: 'Approval code (Foreman/Admin)', confirmPwPh: 'Confirm Password', registerBtn: 'Verify & Create Account',
+        regPhonePh: 'Registered Mobile Number', secQAskPh: 'Security Question Answer', newPwPh: 'New Password', resetBtn: 'Reset Password',
+        dashboard: 'Dashboard', workersTab: 'Workers & Flags', devTab: 'Developer Option', logout: 'Logout',
+        totalWorkers: 'Total Workers', present: 'Present', absent: 'Absent', advance: 'Advance', salary: 'Salary',
+        logs: 'Activity Log', all: 'All', attendance: 'Attendance', add: 'Add',
+        devBadge: 'Developer Option', adminOnly: 'Sign in as <strong>Admin</strong> to edit developer details and photo.',
+        pinPh: 'Enter Developer PIN', unlockEdit: 'Unlock Edit', save: 'Save', resetDefault: 'Reset Default',
+        photoLabel: 'Profile Photo', pickGallery: 'Pick from Gallery', renderErr: 'Render Error', resetData: 'Reset'
+      },
+      ar: {
+        subtitle: 'إدارة موارد المشتل • إمارة منطقة مكة المكرمة',
+        authTitle: 'مشتل أبو سعيد',
+        authSub: 'إمارة منطقة مكة • تسجيل الدخول أو إنشاء حساب أو استعادة',
+        loginTab: 'دخول', registerTab: 'إنشاء حساب', forgotTab: 'نسيت كلمة المرور',
+        userIdPh: 'رقم المستخدم (300001 / 200001 / 100001)', passwordPh: 'كلمة المرور', loginBtn: 'تسجيل الدخول',
+        regIdPh: 'رقم المستخدم', namePh: 'الاسم الكامل', phonePh: 'الجوال (050...)', iqamaPh: 'رقم الإقامة / الهوية',
+        otpPh: 'رمز OTP', sendOtp: 'إرسال OTP', secQDefault: 'مدينة العمل الأولى؟', secAPh: 'الإجابة (مثال: مكة)',
+        approvalPh: 'رمز الاعتماد (للمشرف/المدير)', confirmPwPh: 'تأكيد كلمة المرور', registerBtn: 'تحقق وأنشئ الحساب',
+        regPhonePh: 'رقم الجوال المسجل', secQAskPh: 'إجابة سؤال الأمان', newPwPh: 'كلمة مرور جديدة', resetBtn: 'إعادة تعيين كلمة المرور',
+        dashboard: 'الرئيسية', workersTab: 'العمال والأعلام', devTab: 'خيار المطور', logout: 'خروج',
+        totalWorkers: 'إجمالي العمال', present: 'حاضر', absent: 'غائب', advance: 'سلفة', salary: 'الراتب',
+        logs: 'سجل النشاط', all: 'الكل', attendance: 'الحضور', add: 'إضافة',
+        devBadge: 'خيار المطور', adminOnly: 'سجل الدخول بصلاحية <strong>Admin</strong> لتعديل بيانات وصورة المطور.',
+        pinPh: 'أدخل رمز المطور', unlockEdit: 'فتح التعديل', save: 'حفظ', resetDefault: 'استعادة الافتراضي',
+        photoLabel: 'صورة الملف الشخصي', pickGallery: 'اختر من المعرض', renderErr: 'خطأ في العرض', resetData: 'إعادة ضبط'
+      },
+      ur: {
+        subtitle: 'نرسری اسمارٹ ایچ آر • مکہ مکرمہ',
+        authTitle: 'ابو سعید نرسری',
+        authSub: 'مکہ مکرمہ • لاگ ان، نیا آئی ڈی یا پاسورڈ ری سیٹ',
+        loginTab: 'لاگ ان', registerTab: 'آئی ڈی بنائیں', forgotTab: 'پاسورڈ بھول گئے',
+        userIdPh: 'یوزر آئی ڈی (300001 / 200001 / 100001)', passwordPh: 'پاسورڈ', loginBtn: 'لاگ ان کریں',
+        regIdPh: 'یوزر آئی ڈی', namePh: 'پورا نام', phonePh: 'موبائل (050...)', iqamaPh: 'اقامہ / شناختی نمبر',
+        otpPh: 'OTP کوڈ', sendOtp: 'OTP بھیجیں', secQDefault: 'پہلا کام کا شہر؟', secAPh: 'جواب (مثلاً: مکہ)',
+        approvalPh: 'منظوری کوڈ (فورمین/ایڈمن)', confirmPwPh: 'پاسورڈ کی تصدیق', registerBtn: 'تصدیق اور اکاؤنٹ بنائیں',
+        regPhonePh: 'رجسٹرڈ موبائل نمبر', secQAskPh: 'سیکیورٹی سوال کا جواب', newPwPh: 'نیا پاسورڈ', resetBtn: 'پاسورڈ ری سیٹ کریں',
+        dashboard: 'ڈیش بورڈ', workersTab: 'ورکرز اور جھنڈے', devTab: 'ڈیولپر آپشن', logout: 'لاگ آؤٹ',
+        totalWorkers: 'کل ورکرز', present: 'حاضر', absent: 'غیر حاضر', advance: 'ایڈوانس', salary: 'تنخواہ',
+        logs: 'سرگرمی لاگ', all: 'سب', attendance: 'حاضری', add: 'شامل کریں',
+        devBadge: 'ڈیولپر آپشن', adminOnly: 'ڈیولپر تفصیلات اور تصویر بدلنے کے لیے <strong>Admin</strong> سے لاگ ان کریں۔',
+        pinPh: 'ڈیولپر پن درج کریں', unlockEdit: 'ایڈٹ کھولیں', save: 'محفوظ کریں', resetDefault: 'ڈیفالٹ ری سیٹ',
+        photoLabel: 'پروفائل تصویر', pickGallery: 'گیلری سے لیں', renderErr: 'رینڈر ایرر', resetData: 'ری سیٹ'
+      }
+    };
 
     const DEFAULT_DEVELOPER = {
       name: 'মোঃ জাহাঙ্গীর আলম',
       role: 'App Developer & Media Manager',
-      origin: 'BANGLADESH',
+      origin: 'মধ্য ক্যাম্পেরঘাট, বোগলাবাজার, দোয়ারাবাজার, সুনামগঞ্জ',
       location: 'Makkah Al Principality',
-      phone: '+966560589897',
+      phone: '',
       stack: 'HTML, Tailwind CSS, Service Worker PWA, LocalStorage',
       photo: './pic5.png',
       nationality: 'BD'
@@ -69,6 +148,7 @@
     ];
 
     const DEFAULT_STATE = {
+      lang: 'bn',
       session: null,
       authView: 'login',
       activeTab: 'dashboard',
@@ -84,13 +164,11 @@
         { id: '200001', name: 'তারিক মাহমুদ', nationality: 'PK', phone: '050-2220001', salary: 1850, present: false, advance: 300 },
         { id: '200002', name: 'বিল্লাল খান', nationality: 'PK', phone: '050-2220002', salary: 1750, present: true, advance: 100 }
       ],
-      logs: [{ id: 1, text: 'সিস্টেম চালু হয়েছে — ABU SAYED NURSERY (Makkah Al Principality)', time: 'আজ' }]
+      logs: [{ id: 1, text: 'ABU SAYED NURSERY • Makkah Al Principality', time: 'Today' }]
     };
 
     function cloneDefault() { return JSON.parse(JSON.stringify(DEFAULT_STATE)); }
-    function escapeAttr(v) {
-      return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-    }
+    function escapeAttr(v) { return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
 
     function loadState() {
       const base = cloneDefault();
@@ -100,6 +178,7 @@
         const p = JSON.parse(raw);
         if (!p || typeof p !== 'object') return base;
         return {
+          lang: ['bn', 'en', 'ar', 'ur'].indexOf(p.lang) >= 0 ? p.lang : 'bn',
           session: p.session || null,
           authView: p.authView || 'login',
           activeTab: p.activeTab || 'dashboard',
@@ -116,12 +195,31 @@
     }
 
     let state = loadState();
+    function t(key) { return (I18N[state.lang] && I18N[state.lang][key]) || I18N.bn[key] || key; }
     function saveState() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {} }
+    function setLanguage(lang) {
+      state.lang = ['bn', 'en', 'ar', 'ur'].indexOf(lang) >= 0 ? lang : 'bn';
+      document.documentElement.lang = state.lang;
+      document.documentElement.dir = (state.lang === 'ar' || state.lang === 'ur') ? 'rtl' : 'ltr';
+      saveState(); renderApp();
+    }
     function resetAllLocalData() { try { localStorage.removeItem(STORAGE_KEY); } catch (e) {} state = cloneDefault(); renderApp(); }
     function getDeveloper() { if (!state.developer) state.developer = Object.assign({}, DEFAULT_DEVELOPER); return state.developer; }
-    function addLog(t) { const now = new Date().toLocaleTimeString('bn-BD', { hour: '2-digit', minute: '2-digit' }); state.logs.unshift({ id: Date.now(), text: t, time: now }); state.logs = state.logs.slice(0, 30); }
+    function addLog(msg) { const now = new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }); state.logs.unshift({ id: Date.now(), text: msg, time: now }); state.logs = state.logs.slice(0, 30); }
     function flagHtml(nat, size) { const cls = size === 'lg' ? 'flag-lg' : 'flag-svg'; const sym = nat === 'PK' ? '#flag-pk' : '#flag-bd'; const lbl = nat === 'PK' ? 'Pakistani' : 'Bangladeshi'; return '<svg class="' + cls + '" title="' + lbl + '" aria-label="' + lbl + '"><use href="' + sym + '"></use></svg>'; }
     function nationalityLabel(nat) { return nat === 'PK' ? 'Pakistani' : 'Bangladeshi'; }
+
+    function syncHeaderLang() {
+      document.documentElement.lang = state.lang;
+      document.documentElement.dir = (state.lang === 'ar' || state.lang === 'ur') ? 'rtl' : 'ltr';
+      const sub = document.getElementById('headerSubtitle');
+      if (sub) sub.textContent = t('subtitle');
+      const map = { bn: 'langBnBtn', en: 'langEnBtn', ar: 'langArBtn', ur: 'langUrBtn' };
+      Object.keys(map).forEach(function(k) {
+        const el = document.getElementById(map[k]);
+        if (el) el.className = 'px-2 py-1 ' + (state.lang === k ? 'bg-emerald-500 text-emerald-950' : 'bg-emerald-900 text-emerald-100');
+      });
+    }
 
     function updateClock() {
       const now = new Date();
@@ -133,133 +231,79 @@
 
     function sendOtp(purpose, phone) {
       const clean = (phone || '').trim();
-      if (!clean) { alert('আগে মোবাইল নম্বর দিন।'); return; }
+      if (!clean) { alert('OTP / Phone required'); return; }
       const code = String(Math.floor(100000 + Math.random() * 900000));
       state.pendingOtp = { phone: clean, code: code, purpose: purpose };
-      state.resetNotice = 'ডেমো OTP কোড (' + clean + '): ' + code;
+      state.resetNotice = 'OTP (' + clean + '): ' + code;
       saveState(); renderApp();
     }
 
     function handleLogin(e) {
       e.preventDefault();
       const f = e.target;
-      const id = f.id.value.trim();
-      const pw = f.password.value;
-      const u = state.users.find(function(x) { return x.id === id; });
-      if (!u || u.password !== pw) { alert('ইউজার আইডি বা পাসওয়ার্ড সঠিক নয়।'); return; }
-      if (!u.verified) { alert('এই অ্যাকাউন্টটি এখনো অনুমোদিত হয়নি।'); return; }
+      const u = state.users.find(function(x) { return x.id === f.id.value.trim(); });
+      if (!u || u.password !== f.password.value) { alert('Invalid ID / Password'); return; }
+      if (!u.verified) { alert('Pending approval'); return; }
       state.session = { id: u.id, name: u.name, role: u.role, nationality: u.nationality };
-      state.activeTab = 'dashboard';
-      state.devUnlocked = false;
-      state.resetNotice = '';
-      addLog(u.role + ' লগইন: ' + u.name);
+      state.activeTab = 'dashboard'; state.devUnlocked = false; state.resetNotice = '';
+      addLog(u.role + ' login: ' + u.name);
       saveState(); renderApp();
     }
 
     function handleRegister(e) {
       e.preventDefault();
       const f = e.target;
-      const id = f.id.value.trim();
-      const name = f.name.value.trim();
-      const role = f.role.value;
+      const id = f.id.value.trim(), name = f.name.value.trim(), role = f.role.value;
       const nationality = f.nationality.value === 'PK' ? 'PK' : 'BD';
-      const phone = f.phone.value.trim();
-      const iqamaOrId = f.iqamaOrId.value.trim();
-      const otp = f.otp.value.trim();
-      const securityQ = f.securityQ.value.trim();
-      const securityA = f.securityA.value.trim().toLowerCase();
-      const pw = f.password.value;
-      const cpw = f.confirmPassword.value;
+      const phone = f.phone.value.trim(), iqamaOrId = f.iqamaOrId.value.trim(), otp = f.otp.value.trim();
+      const securityQ = f.securityQ.value.trim(), securityA = f.securityA.value.trim().toLowerCase();
+      const pw = f.password.value, cpw = f.confirmPassword.value;
       const approval = (f.approvalCode && f.approvalCode.value || '').trim();
-
-      if (pw.length < 6 || pw !== cpw) { alert('পাসওয়ার্ড অন্তত ৬ অক্ষর হতে হবে এবং মিলতে হবে।'); return; }
-      if (state.users.some(function(x) { return x.id === id; })) { alert('এই ID ইতিমধ্যে আছে।'); return; }
-      if (!state.pendingOtp || state.pendingOtp.code !== otp) { alert('OTP কোড সঠিক নয়।'); return; }
-
+      if (pw.length < 6 || pw !== cpw) { alert('Password mismatch (6+ chars)'); return; }
+      if (state.users.some(function(x) { return x.id === id; })) { alert('ID exists'); return; }
+      if (!state.pendingOtp || state.pendingOtp.code !== otp) { alert('Invalid OTP'); return; }
       const verified = (role === 'Worker') ? true : (approval === MASTER_APPROVAL_CODE);
-      state.users.push({ id: id, name: name, role: role, nationality: nationality, phone: phone, iqamaOrId: iqamaOrId, password: pw, securityQ: securityQ || 'প্রথম কর্মস্থলের শহর?', securityA: securityA || 'মক্কা', verified: verified });
+      state.users.push({ id: id, name: name, role: role, nationality: nationality, phone: phone, iqamaOrId: iqamaOrId, password: pw, securityQ: securityQ || t('secQDefault'), securityA: securityA || 'makkah', verified: verified });
       if (role === 'Worker' && !state.workers.some(function(w) { return w.id === id; })) {
         state.workers.push({ id: id, name: name, nationality: nationality, phone: phone, salary: 1600, present: true, advance: 0 });
       }
       state.pendingOtp = null;
-      state.resetNotice = verified ? 'অ্যাকাউন্ট তৈরি ও ভেরিফাই হয়েছে। লগইন করুন।' : 'অ্যাকাউন্ট তৈরি হয়েছে (Pending Approval)। Admin অনুমোদন দিলে লগইন করতে পারবেন।';
+      state.resetNotice = verified ? 'Verified. Please login.' : 'Pending Admin approval.';
       state.authView = 'login';
-      addLog('নতুন অ্যাকাউন্ট: ' + name + ' (' + role + ')');
+      addLog('Account: ' + name + ' (' + role + ')');
       saveState(); renderApp();
     }
 
     function handleForgotPassword(e) {
       e.preventDefault();
       const f = e.target;
-      const id = f.id.value.trim();
-      const phone = f.phone.value.trim();
-      const iqamaOrId = f.iqamaOrId.value.trim();
-      const secA = f.securityA.value.trim().toLowerCase();
-      const otp = f.otp.value.trim();
-      const newPw = f.newPassword.value;
-      const u = state.users.find(function(x) { return x.id === id && x.phone === phone && x.iqamaOrId === iqamaOrId; });
-      if (!u) { alert('ID, ফোন বা ইকামা/আইডি মিলেনি।'); return; }
-      if ((u.securityA || '').toLowerCase() !== secA) { alert('সিকিউরিটি উত্তর সঠিক নয়।'); return; }
-      if (!state.pendingOtp || state.pendingOtp.code !== otp) { alert('OTP কোড সঠিক নয়।'); return; }
-      if (newPw.length < 6) { alert('নতুন পাসওয়ার্ড অন্তত ৬ অক্ষরের হতে হবে।'); return; }
-      u.password = newPw;
-      state.pendingOtp = null;
-      state.resetNotice = 'পাসওয়ার্ড পরিবর্তন হয়েছে। নতুন পাসওয়ার্ড দিয়ে লগইন করুন।';
-      state.authView = 'login';
-      addLog('পাসওয়ার্ড রিসেট: ' + u.name);
-      saveState(); renderApp();
+      const u = state.users.find(function(x) { return x.id === f.id.value.trim() && x.phone === f.phone.value.trim() && x.iqamaOrId === f.iqamaOrId.value.trim(); });
+      if (!u) { alert('Details not found'); return; }
+      if ((u.securityA || '').toLowerCase() !== f.securityA.value.trim().toLowerCase()) { alert('Wrong security answer'); return; }
+      if (!state.pendingOtp || state.pendingOtp.code !== f.otp.value.trim()) { alert('Invalid OTP'); return; }
+      if (f.newPassword.value.length < 6) { alert('6+ chars required'); return; }
+      u.password = f.newPassword.value;
+      state.pendingOtp = null; state.resetNotice = 'Password updated.'; state.authView = 'login';
+      addLog('Reset: ' + u.name); saveState(); renderApp();
     }
 
-    function unlockDevEdit(e) {
-      e.preventDefault();
-      const pin = e.target.pin.value.trim();
-      if (pin !== DEVELOPER_PIN) { alert('ডেভেলপার পিন সঠিক নয়।'); return; }
-      state.devUnlocked = true;
-      renderApp();
-    }
-
-    function approveUser(id) {
-      const u = state.users.find(function(x) { return x.id === id; });
-      if (!u) return;
-      u.verified = true;
-      addLog('অনুমোদিত: ' + u.name + ' (' + u.role + ')');
-      saveState(); renderApp();
-    }
-
+    function unlockDevEdit(e) { e.preventDefault(); if (e.target.pin.value.trim() !== DEVELOPER_PIN) { alert('Wrong PIN'); return; } state.devUnlocked = true; renderApp(); }
+    function approveUser(id) { const u = state.users.find(function(x) { return x.id === id; }); if (!u) return; u.verified = true; addLog('Approved: ' + u.name); saveState(); renderApp(); }
     function logout() { state.session = null; state.activeTab = 'dashboard'; state.devUnlocked = false; saveState(); renderApp(); }
-
-    function toggleAttendance(id) {
-      const w = state.workers.find(function(x) { return x.id === id; });
-      if (!w) return;
-      w.present = !w.present;
-      addLog(w.name + ' — ' + (w.present ? 'উপস্থিত' : 'অনুপস্থিত'));
-      saveState(); renderApp();
-    }
+    function toggleAttendance(id) { const w = state.workers.find(function(x) { return x.id === id; }); if (!w) return; w.present = !w.present; addLog(w.name + ' — ' + (w.present ? t('present') : t('absent'))); saveState(); renderApp(); }
 
     function addWorker(e) {
-      e.preventDefault();
-      const f = e.target;
-      const id = f.id.value.trim();
-      const name = f.name.value.trim();
-      const nationality = f.nationality.value;
-      const phone = f.phone.value.trim() || 'N/A';
-      const salary = Number(f.salary.value) || 1500;
-      if (!id || !name) return;
-      if (state.workers.some(function(w) { return w.id === id; })) { alert('এই ID ইতিমধ্যে আছে।'); return; }
-      state.workers.push({ id: id, name: name, nationality: nationality, phone: phone, salary: salary, present: true, advance: 0 });
-      addLog('কর্মী যুক্ত: ' + name + ' (' + nationalityLabel(nationality) + ')');
-      saveState(); renderApp();
+      e.preventDefault(); const f = e.target; const id = f.id.value.trim(), name = f.name.value.trim();
+      if (!id || !name || state.workers.some(function(w) { return w.id === id; })) return;
+      state.workers.push({ id: id, name: name, nationality: f.nationality.value, phone: f.phone.value.trim() || 'N/A', salary: Number(f.salary.value) || 1500, present: true, advance: 0 });
+      addLog('Added: ' + name); saveState(); renderApp();
     }
 
     function addAdvance(id) {
-      const el = document.getElementById('adv-' + id);
-      const amt = Number(el && el.value || 0);
+      const el = document.getElementById('adv-' + id); const amt = Number(el && el.value || 0);
       if (amt <= 0) return;
-      const w = state.workers.find(function(x) { return x.id === id; });
-      if (!w) return;
-      w.advance = (w.advance || 0) + amt;
-      addLog(w.name + ' অগ্রিম +' + amt + ' SAR');
-      saveState(); renderApp();
+      const w = state.workers.find(function(x) { return x.id === id; }); if (!w) return;
+      w.advance = (w.advance || 0) + amt; addLog(w.name + ' +' + amt + ' SAR'); saveState(); renderApp();
     }
 
     function handleDevPhotoUpload(event) {
@@ -269,14 +313,10 @@
       reader.onload = function() {
         const img = new Image();
         img.onload = function() {
-          const size = 320;
-          const canvas = document.createElement('canvas');
-          canvas.width = size; canvas.height = size;
-          const ctx = canvas.getContext('2d');
-          const scale = Math.max(size / img.width, size / img.height);
+          const size = 320, canvas = document.createElement('canvas'); canvas.width = size; canvas.height = size;
+          const ctx = canvas.getContext('2d'), scale = Math.max(size / img.width, size / img.height);
           const w = img.width * scale, h = img.height * scale;
-          ctx.fillStyle = '#064e3b'; ctx.fillRect(0, 0, size, size);
-          ctx.drawImage(img, (size - w) / 2, (size - h) / 2, w, h);
+          ctx.fillStyle = '#064e3b'; ctx.fillRect(0, 0, size, size); ctx.drawImage(img, (size - w) / 2, (size - h) / 2, w, h);
           state.developer = Object.assign({}, getDeveloper(), { photo: canvas.toDataURL('image/jpeg', 0.82) });
           saveState(); renderApp();
         };
@@ -286,102 +326,33 @@
     }
 
     function saveDeveloperProfile(e) {
-      e.preventDefault();
-      const f = e.target;
-      const cur = getDeveloper();
-      state.developer = {
-        name: f.name.value.trim() || DEFAULT_DEVELOPER.name,
-        role: f.role.value.trim() || DEFAULT_DEVELOPER.role,
-        origin: f.origin.value.trim(),
-        location: f.location.value.trim(),
-        phone: f.phone.value.trim(),
-        stack: f.stack.value.trim(),
-        nationality: f.nationality.value === 'PK' ? 'PK' : 'BD',
-        photo: f.photoUrl.value.trim() || cur.photo || './pic5.png'
-      };
-      saveState(); addLog('ডেভেলপার পরিচয় আপডেট'); renderApp(); alert('সেভ হয়েছে।');
+      e.preventDefault(); const f = e.target, cur = getDeveloper();
+      state.developer = { name: f.name.value.trim() || DEFAULT_DEVELOPER.name, role: f.role.value.trim() || DEFAULT_DEVELOPER.role, origin: f.origin.value.trim(), location: f.location.value.trim(), phone: f.phone.value.trim(), stack: f.stack.value.trim(), nationality: f.nationality.value === 'PK' ? 'PK' : 'BD', photo: f.photoUrl.value.trim() || cur.photo || './pic5.png' };
+      saveState(); addLog('Developer updated'); renderApp(); alert(t('save'));
     }
 
     function resetDeveloperProfile() { state.developer = Object.assign({}, DEFAULT_DEVELOPER); saveState(); renderApp(); }
 
     function renderAuth() {
       const notice = state.resetNotice ? '<div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900 font-medium">' + escapeAttr(state.resetNotice) + '</div>' : '';
-      const tabs =
-        '<div class="grid grid-cols-3 gap-1.5 bg-slate-100 p-1 rounded-xl text-xs font-semibold">' +
-          '<button type="button" onclick="state.authView=\'login\';renderApp();" class="py-2 rounded-lg ' + (state.authView === 'login' ? 'bg-emerald-900 text-white' : 'text-slate-700') + '">লগইন</button>' +
-          '<button type="button" onclick="state.authView=\'register\';renderApp();" class="py-2 rounded-lg ' + (state.authView === 'register' ? 'bg-emerald-900 text-white' : 'text-slate-700') + '">আইডি ক্রিয়েট</button>' +
-          '<button type="button" onclick="state.authView=\'forgot\';renderApp();" class="py-2 rounded-lg ' + (state.authView === 'forgot' ? 'bg-emerald-900 text-white' : 'text-slate-700') + '">ফরগেট পাসওয়ার্ড</button>' +
-        '</div>';
-
+      const tabs = '<div class="grid grid-cols-3 gap-1.5 bg-slate-100 p-1 rounded-xl text-xs font-semibold"><button type="button" onclick="state.authView=\'login\';renderApp();" class="py-2 rounded-lg ' + (state.authView === 'login' ? 'bg-emerald-900 text-white' : 'text-slate-700') + '">' + t('loginTab') + '</button><button type="button" onclick="state.authView=\'register\';renderApp();" class="py-2 rounded-lg ' + (state.authView === 'register' ? 'bg-emerald-900 text-white' : 'text-slate-700') + '">' + t('registerTab') + '</button><button type="button" onclick="state.authView=\'forgot\';renderApp();" class="py-2 rounded-lg ' + (state.authView === 'forgot' ? 'bg-emerald-900 text-white' : 'text-slate-700') + '">' + t('forgotTab') + '</button></div>';
       let form = '';
       if (state.authView === 'register') {
-        form =
-          '<form onsubmit="handleRegister(event)" class="space-y-3">' +
-            '<div class="grid grid-cols-2 gap-2.5"><input name="id" required placeholder="ইউজার ID" class="px-3 py-2 text-sm border border-slate-300 rounded-xl" /><select name="role" class="px-3 py-2 text-sm border border-slate-300 rounded-xl"><option value="Worker">Worker</option><option value="Foreman">Foreman</option><option value="Admin">Admin</option></select></div>' +
-            '<input name="name" required placeholder="পূর্ণ নাম" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" />' +
-            '<div class="grid grid-cols-2 gap-2.5"><select name="nationality" class="px-3 py-2 text-sm border border-slate-300 rounded-xl"><option value="BD">Bangladeshi</option><option value="PK">Pakistani</option></select><input id="regPhone" name="phone" required placeholder="মোবাইল (050...)" class="px-3 py-2 text-sm border border-slate-300 rounded-xl" /></div>' +
-            '<input name="iqamaOrId" required placeholder="ইকামা / জাতীয় পরিচয় নম্বর" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" />' +
-            '<div class="flex gap-2"><input name="otp" required placeholder="OTP কোড" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" /><button type="button" onclick="sendOtp(\'register\', document.getElementById(\'regPhone\').value)" class="px-3 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold shrink-0">OTP পাঠান</button></div>' +
-            '<div class="grid grid-cols-2 gap-2.5"><input name="securityQ" value="প্রথম কর্মস্থলের শহর?" class="px-3 py-2 text-sm border border-slate-300 rounded-xl" /><input name="securityA" required placeholder="উত্তর (যেমন: মক্কা)" class="px-3 py-2 text-sm border border-slate-300 rounded-xl" /></div>' +
-            '<input name="approvalCode" placeholder="Foreman/Admin হলে অনুমোদন কোড" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" />' +
-            '<div class="grid grid-cols-2 gap-2.5"><input name="password" type="password" required placeholder="পাসওয়ার্ড" class="px-3 py-2 text-sm border border-slate-300 rounded-xl" /><input name="confirmPassword" type="password" required placeholder="নিশ্চিত করুন" class="px-3 py-2 text-sm border border-slate-300 rounded-xl" /></div>' +
-            '<button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-900 text-white text-sm font-semibold hover:bg-emerald-800">ভেরিফাই করে অ্যাকাউন্ট খুলুন</button>' +
-          '</form>';
+        form = '<form onsubmit="handleRegister(event)" class="space-y-3"><div class="grid grid-cols-2 gap-2.5"><input name="id" required placeholder="' + t('regIdPh') + '" class="px-3 py-2 text-sm border border-slate-300 rounded-xl" /><select name="role" class="px-3 py-2 text-sm border border-slate-300 rounded-xl"><option value="Worker">Worker</option><option value="Foreman">Foreman</option><option value="Admin">Admin</option></select></div><input name="name" required placeholder="' + t('namePh') + '" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" /><div class="grid grid-cols-2 gap-2.5"><select name="nationality" class="px-3 py-2 text-sm border border-slate-300 rounded-xl"><option value="BD">Bangladeshi</option><option value="PK">Pakistani</option></select><input id="regPhone" name="phone" required placeholder="' + t('phonePh') + '" class="px-3 py-2 text-sm border border-slate-300 rounded-xl" /></div><input name="iqamaOrId" required placeholder="' + t('iqamaPh') + '" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" /><div class="flex gap-2"><input name="otp" required placeholder="' + t('otpPh') + '" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" /><button type="button" onclick="sendOtp(\'register\', document.getElementById(\'regPhone\').value)" class="px-3 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold shrink-0">' + t('sendOtp') + '</button></div><div class="grid grid-cols-2 gap-2.5"><input name="securityQ" value="' + t('secQDefault') + '" class="px-3 py-2 text-sm border border-slate-300 rounded-xl" /><input name="securityA" required placeholder="' + t('secAPh') + '" class="px-3 py-2 text-sm border border-slate-300 rounded-xl" /></div><input name="approvalCode" placeholder="' + t('approvalPh') + '" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" /><div class="grid grid-cols-2 gap-2.5"><input name="password" type="password" required placeholder="' + t('passwordPh') + '" class="px-3 py-2 text-sm border border-slate-300 rounded-xl" /><input name="confirmPassword" type="password" required placeholder="' + t('confirmPwPh') + '" class="px-3 py-2 text-sm border border-slate-300 rounded-xl" /></div><button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-900 text-white text-sm font-semibold hover:bg-emerald-800">' + t('registerBtn') + '</button></form>';
       } else if (state.authView === 'forgot') {
-        form =
-          '<form onsubmit="handleForgotPassword(event)" class="space-y-3">' +
-            '<input name="id" required placeholder="ইউজার ID" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" />' +
-            '<input id="fpPhone" name="phone" required placeholder="নিবন্ধিত মোবাইল নম্বর" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" />' +
-            '<input name="iqamaOrId" required placeholder="ইকামা / জাতীয় পরিচয় নম্বর" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" />' +
-            '<input name="securityA" required placeholder="সিকিউরিটি প্রশ্নের উত্তর" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" />' +
-            '<div class="flex gap-2"><input name="otp" required placeholder="OTP কোড" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" /><button type="button" onclick="sendOtp(\'reset\', document.getElementById(\'fpPhone\').value)" class="px-3 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold shrink-0">OTP পাঠান</button></div>' +
-            '<input name="newPassword" type="password" required placeholder="নতুন পাসওয়ার্ড" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" />' +
-            '<button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-900 text-white text-sm font-semibold hover:bg-emerald-800">পাসওয়ার্ড রিসেট করুন</button>' +
-          '</form>';
+        form = '<form onsubmit="handleForgotPassword(event)" class="space-y-3"><input name="id" required placeholder="' + t('regIdPh') + '" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" /><input id="fpPhone" name="phone" required placeholder="' + t('regPhonePh') + '" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" /><input name="iqamaOrId" required placeholder="' + t('iqamaPh') + '" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" /><input name="securityA" required placeholder="' + t('secQAskPh') + '" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" /><div class="flex gap-2"><input name="otp" required placeholder="' + t('otpPh') + '" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" /><button type="button" onclick="sendOtp(\'reset\', document.getElementById(\'fpPhone\').value)" class="px-3 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold shrink-0">' + t('sendOtp') + '</button></div><input name="newPassword" type="password" required placeholder="' + t('newPwPh') + '" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" /><button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-900 text-white text-sm font-semibold hover:bg-emerald-800">' + t('resetBtn') + '</button></form>';
       } else {
-        form =
-          '<form onsubmit="handleLogin(event)" class="space-y-3">' +
-            '<input name="id" required placeholder="ইউজার ID (300001 / 200001 / 100001)" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" />' +
-            '<input name="password" type="password" required placeholder="পাসওয়ার্ড" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" />' +
-            '<button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-900 text-white text-sm font-semibold hover:bg-emerald-800">লগইন করুন</button>' +
-          '</form>';
+        form = '<form onsubmit="handleLogin(event)" class="space-y-3"><input name="id" required placeholder="' + t('userIdPh') + '" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" /><input name="password" type="password" required placeholder="' + t('passwordPh') + '" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" /><button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-900 text-white text-sm font-semibold hover:bg-emerald-800">' + t('loginBtn') + '</button></form>';
       }
-
-      return '<section class="max-w-md mx-auto bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6 space-y-4"><div class="text-center space-y-1"><h2 class="text-xl font-bold text-emerald-950">ABU SAYED NURSERY</h2><p class="text-xs text-slate-500">Makkah Al Principality • লগইন, আইডি ক্রিয়েট বা রিসেট</p></div>' + tabs + notice + form + '</section>';
+      return '<section class="max-w-md mx-auto bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6 space-y-4"><div class="text-center space-y-1"><h2 class="text-xl font-bold text-emerald-950">' + t('authTitle') + '</h2><p class="text-xs text-slate-500">' + t('authSub') + '</p></div>' + tabs + notice + form + '</section>';
     }
 
     function renderDeveloperTab() {
-      const dev = getDeveloper();
-      const photoSrc = dev.photo || './pic5.png';
-      const isAdmin = state.session && state.session.role === 'Admin';
+      const dev = getDeveloper(), photoSrc = dev.photo || './pic5.png', isAdmin = state.session && state.session.role === 'Admin';
       const pendingUsers = isAdmin ? state.users.filter(function(u) { return !u.verified; }) : [];
-
-      const approvalBox = pendingUsers.length
-        ? '<div class="p-4 rounded-2xl bg-amber-50 border border-amber-200 space-y-2"><h3 class="text-sm font-bold text-amber-900">পেন্ডিং অনুমোদন (' + pendingUsers.length + ')</h3>' + pendingUsers.map(function(u) { return '<div class="flex items-center justify-between text-xs bg-white p-2.5 rounded-xl border"><span><strong>' + escapeAttr(u.name) + '</strong> (' + escapeAttr(u.role) + ')</span><button type="button" onclick="approveUser(\'' + escapeAttr(u.id) + '\')" class="px-3 py-1 rounded-lg bg-emerald-800 text-white font-semibold">অনুমোদন</button></div>'; }).join('') + '</div>'
-        : '';
-
-      const editSection = !isAdmin
-        ? '<div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-slate-600">ডেভেলপার তথ্য ও ছবি এডিট করতে <strong>Admin</strong> রোল দিয়ে লগইন করুন।</div>'
-        : (!state.devUnlocked
-          ? '<form onsubmit="unlockDevEdit(event)" class="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex flex-wrap gap-2 items-center"><input name="pin" type="password" required placeholder="ডেভেলপার পিন দিন" class="px-3 py-2 text-sm border border-slate-300 rounded-xl bg-white" /><button type="submit" class="px-4 py-2 rounded-xl bg-emerald-900 text-white text-sm font-semibold">এডিট আনলক</button></form>'
-          : '<form onsubmit="saveDeveloperProfile(event)" class="space-y-4">' +
-              '<div class="grid sm:grid-cols-2 gap-3.5">' +
-                '<div><label class="block text-xs font-semibold text-slate-600 mb-1">নাম</label><input name="name" value="' + escapeAttr(dev.name) + '" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" /></div>' +
-                '<div><label class="block text-xs font-semibold text-slate-600 mb-1">পদবি</label><input name="role" value="' + escapeAttr(dev.role) + '" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" /></div>' +
-                '<div><label class="block text-xs font-semibold text-slate-600 mb-1">স্থায়ী ঠিকানা</label><input name="origin" value="' + escapeAttr(dev.origin || '') + '" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" /></div>' +
-                '<div><label class="block text-xs font-semibold text-slate-600 mb-1">কর্মস্থল</label><input name="location" value="' + escapeAttr(dev.location || '') + '" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" /></div>' +
-                '<div><label class="block text-xs font-semibold text-slate-600 mb-1">ফোন</label><input name="phone" value="' + escapeAttr(dev.phone || '') + '" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" /></div>' +
-                '<div><label class="block text-xs font-semibold text-slate-600 mb-1">জাতীয়তা</label><select name="nationality" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl"><option value="BD" ' + (dev.nationality === 'BD' ? 'selected' : '') + '>Bangladeshi</option><option value="PK" ' + (dev.nationality === 'PK' ? 'selected' : '') + '>Pakistani</option></select></div>' +
-                '<div class="sm:col-span-2"><label class="block text-xs font-semibold text-slate-600 mb-1">টেক স্ট্যাক</label><input name="stack" value="' + escapeAttr(dev.stack || '') + '" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" /></div>' +
-              '</div>' +
-              '<div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">' +
-                '<div class="flex flex-wrap items-center justify-between gap-2"><span class="text-xs font-semibold text-slate-700">প্রোফাইল ছবি</span><label class="cursor-pointer px-3 py-1.5 rounded-xl bg-emerald-900 text-white text-xs font-semibold">গ্যালারি থেকে ছবি নিন<input type="file" accept="image/*" onchange="handleDevPhotoUpload(event)" class="hidden" /></label></div>' +
-                '<input name="photoUrl" value="' + (photoSrc.indexOf('data:') === 0 ? '' : escapeAttr(photoSrc)) + '" placeholder="./pic5.png" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl bg-white" />' +
-              '</div>' +
-              '<div class="flex justify-between"><button type="button" onclick="resetDeveloperProfile()" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-semibold">ডিফল্ট রিসেট</button><button type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-900 text-white text-sm font-semibold">সেভ করুন</button></div>' +
-            '</form>');
-
-      return '<section class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 space-y-5"><div class="flex items-center gap-4 border-b border-slate-100 pb-4"><img src="' + escapeAttr(photoSrc) + '" onerror="this.src=\'./pic1.png\';this.onerror=null;" alt="' + escapeAttr(dev.name) + '" class="w-20 h-20 rounded-2xl object-cover border-2 border-emerald-700/30 shrink-0" /><div><span class="inline-block text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-900">ডেভেলপার অপশন</span><h2 class="text-xl font-bold text-slate-900 mt-1 flex items-center gap-2">' + escapeAttr(dev.name) + flagHtml(dev.nationality, 'lg') + '</h2><p class="text-sm text-slate-600">' + escapeAttr(dev.role) + '</p><p class="text-xs text-slate-500">' + escapeAttr(dev.origin || '') + ' • ' + escapeAttr(dev.location || '') + '</p></div></div>' + approvalBox + editSection + '</section>';
+      const approvalBox = pendingUsers.length ? '<div class="p-4 rounded-2xl bg-amber-50 border border-amber-200 space-y-2"><h3 class="text-sm font-bold text-amber-900">Pending (' + pendingUsers.length + ')</h3>' + pendingUsers.map(function(u) { return '<div class="flex items-center justify-between text-xs bg-white p-2.5 rounded-xl border"><span><strong>' + escapeAttr(u.name) + '</strong> (' + escapeAttr(u.role) + ')</span><button type="button" onclick="approveUser(\'' + escapeAttr(u.id) + '\')" class="px-3 py-1 rounded-lg bg-emerald-800 text-white font-semibold">Approve</button></div>'; }).join('') + '</div>' : '';
+      const editSection = !isAdmin ? '<div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-slate-600">' + t('adminOnly') + '</div>' : (!state.devUnlocked ? '<form onsubmit="unlockDevEdit(event)" class="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex flex-wrap gap-2 items-center"><input name="pin" type="password" required placeholder="' + t('pinPh') + '" class="px-3 py-2 text-sm border border-slate-300 rounded-xl bg-white" /><button type="submit" class="px-4 py-2 rounded-xl bg-emerald-900 text-white text-sm font-semibold">' + t('unlockEdit') + '</button></form>' : '<form onsubmit="saveDeveloperProfile(event)" class="space-y-4"><div class="grid sm:grid-cols-2 gap-3.5"><div><label class="block text-xs font-semibold text-slate-600 mb-1">Name</label><input name="name" value="' + escapeAttr(dev.name) + '" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" /></div><div><label class="block text-xs font-semibold text-slate-600 mb-1">Role</label><input name="role" value="' + escapeAttr(dev.role) + '" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" /></div><div><label class="block text-xs font-semibold text-slate-600 mb-1">Origin</label><input name="origin" value="' + escapeAttr(dev.origin || '') + '" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" /></div><div><label class="block text-xs font-semibold text-slate-600 mb-1">Location</label><input name="location" value="' + escapeAttr(dev.location || '') + '" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" /></div><div><label class="block text-xs font-semibold text-slate-600 mb-1">Phone</label><input name="phone" value="' + escapeAttr(dev.phone || '') + '" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" /></div><div><label class="block text-xs font-semibold text-slate-600 mb-1">Nationality</label><select name="nationality" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl"><option value="BD" ' + (dev.nationality === 'BD' ? 'selected' : '') + '>Bangladeshi</option><option value="PK" ' + (dev.nationality === 'PK' ? 'selected' : '') + '>Pakistani</option></select></div><div class="sm:col-span-2"><label class="block text-xs font-semibold text-slate-600 mb-1">Stack</label><input name="stack" value="' + escapeAttr(dev.stack || '') + '" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" /></div></div><div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5"><div class="flex flex-wrap items-center justify-between gap-2"><span class="text-xs font-semibold text-slate-700">' + t('photoLabel') + '</span><label class="cursor-pointer px-3 py-1.5 rounded-xl bg-emerald-900 text-white text-xs font-semibold">' + t('pickGallery') + '<input type="file" accept="image/*" onchange="handleDevPhotoUpload(event)" class="hidden" /></label></div><input name="photoUrl" value="' + (photoSrc.indexOf('data:') === 0 ? '' : escapeAttr(photoSrc)) + '" placeholder="./pic5.png" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl bg-white" /></div><div class="flex justify-between"><button type="button" onclick="resetDeveloperProfile()" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-semibold">' + t('resetDefault') + '</button><button type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-900 text-white text-sm font-semibold">' + t('save') + '</button></div></form>');
+      return '<section class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 space-y-5"><div class="flex items-center gap-4 border-b border-slate-100 pb-4"><img src="' + escapeAttr(photoSrc) + '" onerror="this.src=\'./pic1.png\';this.onerror=null;" alt="' + escapeAttr(dev.name) + '" class="w-20 h-20 rounded-2xl object-cover border-2 border-emerald-700/30 shrink-0" /><div><span class="inline-block text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-900">' + t('devBadge') + '</span><h2 class="text-xl font-bold text-slate-900 mt-1 flex items-center gap-2">' + escapeAttr(dev.name) + flagHtml(dev.nationality, 'lg') + '</h2><p class="text-sm text-slate-600">' + escapeAttr(dev.role) + '</p><p class="text-xs text-slate-500">' + escapeAttr(dev.origin || '') + ' • ' + escapeAttr(dev.location || '') + '</p></div></div>' + approvalBox + editSection + '</section>';
     }
 
     function renderWorkersTab() {
@@ -390,12 +361,13 @@
       const list = state.nationalityFilter === 'ALL' ? state.workers : state.workers.filter(function(w) { return w.nationality === state.nationalityFilter; });
       const canManage = state.session && (state.session.role === 'Admin' || state.session.role === 'Foreman');
       const cards = list.map(function(w) {
-        return '<div class="bg-white rounded-2xl border border-slate-200 p-4 space-y-3 shadow-sm"><div class="flex items-start justify-between gap-2"><div><div class="flex items-center gap-2 flex-wrap"><h3 class="text-base font-bold text-slate-900">' + escapeAttr(w.name) + '</h3>' + flagHtml(w.nationality, 'lg') + '<span class="text-xs font-semibold px-2 py-0.5 rounded-full ' + (w.nationality === 'BD' ? 'bg-emerald-100 text-emerald-900' : 'bg-green-100 text-green-900') + '">' + nationalityLabel(w.nationality) + '</span></div><p class="text-xs text-slate-500 mt-1">ID: ' + escapeAttr(w.id) + ' • ' + escapeAttr(w.phone) + '</p></div><span class="text-xs font-semibold px-2.5 py-1 rounded-full ' + (w.present ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-rose-50 text-rose-700 border border-rose-200') + '">' + (w.present ? 'উপস্থিত' : 'অনুপস্থিত') + '</span></div><div class="grid grid-cols-2 gap-2 text-xs bg-slate-50 p-2.5 rounded-xl"><div>বেতন: <strong>' + w.salary + ' SAR</strong></div><div>অগ্রিম: <strong class="text-amber-700">' + (w.advance || 0) + ' SAR</strong></div></div>' + (canManage ? '<div class="flex items-center gap-2 pt-1"><button onclick="toggleAttendance(\'' + escapeAttr(w.id) + '\')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-white">হাজিরা</button><input id="adv-' + escapeAttr(w.id) + '" type="number" min="1" placeholder="SAR" class="w-20 px-2 py-1.5 text-xs border border-slate-300 rounded-lg" /><button onclick="addAdvance(\'' + escapeAttr(w.id) + '\')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-700 text-white">অগ্রিম</button></div>' : '') + '</div>';
+        return '<div class="bg-white rounded-2xl border border-slate-200 p-4 space-y-3 shadow-sm"><div class="flex items-start justify-between gap-2"><div><div class="flex items-center gap-2 flex-wrap"><h3 class="text-base font-bold text-slate-900">' + escapeAttr(w.name) + '</h3>' + flagHtml(w.nationality, 'lg') + '<span class="text-xs font-semibold px-2 py-0.5 rounded-full ' + (w.nationality === 'BD' ? 'bg-emerald-100 text-emerald-900' : 'bg-green-100 text-green-900') + '">' + nationalityLabel(w.nationality) + '</span></div><p class="text-xs text-slate-500 mt-1">ID: ' + escapeAttr(w.id) + ' • ' + escapeAttr(w.phone) + '</p></div><span class="text-xs font-semibold px-2.5 py-1 rounded-full ' + (w.present ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-rose-50 text-rose-700 border border-rose-200') + '">' + (w.present ? t('present') : t('absent')) + '</span></div><div class="grid grid-cols-2 gap-2 text-xs bg-slate-50 p-2.5 rounded-xl"><div>' + t('salary') + ': <strong>' + w.salary + ' SAR</strong></div><div>' + t('advance') + ': <strong class="text-amber-700">' + (w.advance || 0) + ' SAR</strong></div></div>' + (canManage ? '<div class="flex items-center gap-2 pt-1"><button onclick="toggleAttendance(\'' + escapeAttr(w.id) + '\')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-white">' + t('attendance') + '</button><input id="adv-' + escapeAttr(w.id) + '" type="number" min="1" placeholder="SAR" class="w-20 px-2 py-1.5 text-xs border border-slate-300 rounded-lg" /><button onclick="addAdvance(\'' + escapeAttr(w.id) + '\')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-700 text-white">' + t('advance') + '</button></div>' : '') + '</div>';
       }).join('');
-      return '<section class="space-y-4"><div class="flex flex-wrap gap-2 bg-white p-2.5 rounded-2xl border border-slate-200"><button onclick="state.nationalityFilter=\'ALL\';renderApp();" class="px-3.5 py-2 rounded-xl text-sm font-semibold ' + (state.nationalityFilter === 'ALL' ? 'bg-emerald-900 text-white' : 'bg-slate-100') + '">সব (' + state.workers.length + ')</button><button onclick="state.nationalityFilter=\'BD\';renderApp();" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-semibold ' + (state.nationalityFilter === 'BD' ? 'bg-emerald-900 text-white' : 'bg-emerald-50 text-emerald-900 border border-emerald-200') + '">' + flagHtml('BD') + '<span>Bangladeshi (' + bd + ')</span></button><button onclick="state.nationalityFilter=\'PK\';renderApp();" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-semibold ' + (state.nationalityFilter === 'PK' ? 'bg-emerald-900 text-white' : 'bg-slate-100 border border-slate-200') + '">' + flagHtml('PK') + '<span>Pakistani (' + pk + ')</span></button></div><div class="grid sm:grid-cols-2 gap-3.5">' + cards + '</div>' + (canManage ? '<form onsubmit="addWorker(event)" class="bg-white rounded-2xl border border-slate-200 p-4 grid sm:grid-cols-5 gap-2.5"><input name="id" required placeholder="ID" class="px-3 py-2 text-sm border border-slate-300 rounded-xl" /><input name="name" required placeholder="নাম" class="px-3 py-2 text-sm border border-slate-300 rounded-xl" /><select name="nationality" class="px-3 py-2 text-sm border border-slate-300 rounded-xl"><option value="BD">Bangladeshi</option><option value="PK">Pakistani</option></select><input name="phone" placeholder="ফোন" class="px-3 py-2 text-sm border border-slate-300 rounded-xl" /><div class="flex gap-2"><input name="salary" type="number" placeholder="বেতন" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" /><button type="submit" class="px-3.5 py-2 rounded-xl bg-emerald-900 text-white text-sm font-semibold">যোগ</button></div></form>' : '') + '</section>';
+      return '<section class="space-y-4"><div class="flex flex-wrap gap-2 bg-white p-2.5 rounded-2xl border border-slate-200"><button onclick="state.nationalityFilter=\'ALL\';renderApp();" class="px-3.5 py-2 rounded-xl text-sm font-semibold ' + (state.nationalityFilter === 'ALL' ? 'bg-emerald-900 text-white' : 'bg-slate-100') + '">' + t('all') + ' (' + state.workers.length + ')</button><button onclick="state.nationalityFilter=\'BD\';renderApp();" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-semibold ' + (state.nationalityFilter === 'BD' ? 'bg-emerald-900 text-white' : 'bg-emerald-50 text-emerald-900 border border-emerald-200') + '">' + flagHtml('BD') + '<span>Bangladeshi (' + bd + ')</span></button><button onclick="state.nationalityFilter=\'PK\';renderApp();" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-semibold ' + (state.nationalityFilter === 'PK' ? 'bg-emerald-900 text-white' : 'bg-slate-100 border border-slate-200') + '">' + flagHtml('PK') + '<span>Pakistani (' + pk + ')</span></button></div><div class="grid sm:grid-cols-2 gap-3.5">' + cards + '</div>' + (canManage ? '<form onsubmit="addWorker(event)" class="bg-white rounded-2xl border border-slate-200 p-4 grid sm:grid-cols-5 gap-2.5"><input name="id" required placeholder="ID" class="px-3 py-2 text-sm border border-slate-300 rounded-xl" /><input name="name" required placeholder="' + t('namePh') + '" class="px-3 py-2 text-sm border border-slate-300 rounded-xl" /><select name="nationality" class="px-3 py-2 text-sm border border-slate-300 rounded-xl"><option value="BD">Bangladeshi</option><option value="PK">Pakistani</option></select><input name="phone" placeholder="' + t('phonePh') + '" class="px-3 py-2 text-sm border border-slate-300 rounded-xl" /><div class="flex gap-2"><input name="salary" type="number" placeholder="' + t('salary') + '" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" /><button type="submit" class="px-3.5 py-2 rounded-xl bg-emerald-900 text-white text-sm font-semibold">' + t('add') + '</button></div></form>' : '') + '</section>';
     }
 
     function renderApp() {
+      syncHeaderLang();
       const app = document.getElementById('app');
       if (!app) return;
       try {
@@ -403,17 +375,17 @@
         const presentCount = state.workers.filter(function(w) { return w.present; }).length;
         const totalAdvance = state.workers.reduce(function(s, w) { return s + (w.advance || 0); }, 0);
         const totalSalary = state.workers.reduce(function(s, w) { return s + (w.salary || 0); }, 0);
-        const nav = '<nav class="flex flex-wrap items-center justify-between gap-2 bg-white p-2 rounded-2xl border border-slate-200"><div class="flex flex-wrap gap-1.5"><button onclick="state.activeTab=\'dashboard\';renderApp();" class="px-3.5 py-2 rounded-xl text-sm font-semibold ' + (state.activeTab === 'dashboard' ? 'bg-emerald-900 text-white' : 'text-slate-700 hover:bg-slate-100') + '">ড্যাশবোর্ড</button><button onclick="state.activeTab=\'workers\';renderApp();" class="px-3.5 py-2 rounded-xl text-sm font-semibold ' + (state.activeTab === 'workers' ? 'bg-emerald-900 text-white' : 'text-slate-700 hover:bg-slate-100') + '">কর্মী ও পতাকা</button><button onclick="state.activeTab=\'developer\';renderApp();" class="px-3.5 py-2 rounded-xl text-sm font-semibold ' + (state.activeTab === 'developer' ? 'bg-emerald-900 text-white' : 'text-slate-700 hover:bg-slate-100') + '">ডেভেলপার অপশন</button></div><div class="flex items-center gap-2 px-2"><span class="text-xs text-slate-600">' + escapeAttr(state.session.role) + ' (' + escapeAttr(state.session.id) + ')</span><button onclick="logout()" class="text-xs px-3 py-1.5 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 font-semibold">লগআউট</button></div></nav>';
+        const nav = '<nav class="flex flex-wrap items-center justify-between gap-2 bg-white p-2 rounded-2xl border border-slate-200"><div class="flex flex-wrap gap-1.5"><button onclick="state.activeTab=\'dashboard\';renderApp();" class="px-3.5 py-2 rounded-xl text-sm font-semibold ' + (state.activeTab === 'dashboard' ? 'bg-emerald-900 text-white' : 'text-slate-700 hover:bg-slate-100') + '">' + t('dashboard') + '</button><button onclick="state.activeTab=\'workers\';renderApp();" class="px-3.5 py-2 rounded-xl text-sm font-semibold ' + (state.activeTab === 'workers' ? 'bg-emerald-900 text-white' : 'text-slate-700 hover:bg-slate-100') + '">' + t('workersTab') + '</button><button onclick="state.activeTab=\'developer\';renderApp();" class="px-3.5 py-2 rounded-xl text-sm font-semibold ' + (state.activeTab === 'developer' ? 'bg-emerald-900 text-white' : 'text-slate-700 hover:bg-slate-100') + '">' + t('devTab') + '</button></div><div class="flex items-center gap-2 px-2"><span class="text-xs text-slate-600">' + escapeAttr(state.session.role) + ' (' + escapeAttr(state.session.id) + ')</span><button onclick="logout()" class="text-xs px-3 py-1.5 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 font-semibold">' + t('logout') + '</button></div></nav>';
         let body = '';
         if (state.activeTab === 'developer') body = renderDeveloperTab();
         else if (state.activeTab === 'workers') body = renderWorkersTab();
         else {
-          body = '<section class="grid grid-cols-2 sm:grid-cols-4 gap-3"><div class="bg-white p-4 rounded-2xl border border-slate-200"><div class="text-xs text-slate-500">মোট কর্মী</div><div class="text-2xl font-bold mt-1">' + state.workers.length + '</div></div><div class="bg-white p-4 rounded-2xl border border-slate-200"><div class="text-xs text-slate-500">উপস্থিত</div><div class="text-2xl font-bold text-emerald-700 mt-1">' + presentCount + '</div></div><div class="bg-white p-4 rounded-2xl border border-slate-200"><div class="text-xs text-slate-500">অগ্রিম</div><div class="text-2xl font-bold text-amber-700 mt-1">' + totalAdvance + ' SAR</div></div><div class="bg-white p-4 rounded-2xl border border-slate-200"><div class="text-xs text-slate-500">বেতন</div><div class="text-2xl font-bold mt-1">' + totalSalary + ' SAR</div></div></section><section class="bg-white rounded-2xl border border-slate-200 p-4 space-y-2.5"><h2 class="font-bold">অ্যাক্টিভিটি লগ</h2><ul class="divide-y divide-slate-100 text-sm">' + state.logs.map(function(l) { return '<li class="py-2 flex justify-between gap-2"><span>' + escapeAttr(l.text) + '</span><span class="text-xs text-slate-400 font-mono">' + escapeAttr(l.time) + '</span></li>'; }).join('') + '</ul></section>';
+          body = '<section class="grid grid-cols-2 sm:grid-cols-4 gap-3"><div class="bg-white p-4 rounded-2xl border border-slate-200"><div class="text-xs text-slate-500">' + t('totalWorkers') + '</div><div class="text-2xl font-bold mt-1">' + state.workers.length + '</div></div><div class="bg-white p-4 rounded-2xl border border-slate-200"><div class="text-xs text-slate-500">' + t('present') + '</div><div class="text-2xl font-bold text-emerald-700 mt-1">' + presentCount + '</div></div><div class="bg-white p-4 rounded-2xl border border-slate-200"><div class="text-xs text-slate-500">' + t('advance') + '</div><div class="text-2xl font-bold text-amber-700 mt-1">' + totalAdvance + ' SAR</div></div><div class="bg-white p-4 rounded-2xl border border-slate-200"><div class="text-xs text-slate-500">' + t('salary') + '</div><div class="text-2xl font-bold mt-1">' + totalSalary + ' SAR</div></div></section><section class="bg-white rounded-2xl border border-slate-200 p-4 space-y-2.5"><h2 class="font-bold">' + t('logs') + '</h2><ul class="divide-y divide-slate-100 text-sm">' + state.logs.map(function(l) { return '<li class="py-2 flex justify-between gap-2"><span>' + escapeAttr(l.text) + '</span><span class="text-xs text-slate-400 font-mono">' + escapeAttr(l.time) + '</span></li>'; }).join('') + '</ul></section>';
         }
         app.innerHTML = nav + body;
         updateClock();
       } catch (err) {
-        app.innerHTML = '<section class="bg-white rounded-2xl border border-rose-200 p-5 space-y-3"><h2 class="text-base font-bold text-rose-700">রেন্ডার এরর</h2><p class="text-xs font-mono">' + escapeAttr(err && err.message ? err.message : err) + '</p><button onclick="resetAllLocalData()" class="px-4 py-2 rounded-xl bg-emerald-900 text-white text-xs font-semibold">রিসেট</button></section>';
+        app.innerHTML = '<section class="bg-white rounded-2xl border border-rose-200 p-5 space-y-3"><h2 class="text-base font-bold text-rose-700">' + t('renderErr') + '</h2><p class="text-xs font-mono">' + escapeAttr(err && err.message ? err.message : err) + '</p><button onclick="resetAllLocalData()" class="px-4 py-2 rounded-xl bg-emerald-900 text-white text-xs font-semibold">' + t('resetData') + '</button></section>';
       }
     }
 
