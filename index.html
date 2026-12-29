@@ -66,10 +66,10 @@
           <h3 class="font-bold text-sm text-emerald-950">আমার নোটিফিকেশন</h3>
           <p id="notifSub" class="text-[11px] text-slate-500"></p>
         </div>
-        <div class="flex items-center gap-1.5">
+        <div class="flex items-center gap-1.5 flex-wrap">
           <button type="button" onclick="enableSystemNotifications()" class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 text-[11px] font-semibold">সাউন্ড ও বার চালু</button>
           <button type="button" onclick="markAllNotificationsRead()" class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-[11px] font-semibold">সব পঠিত</button>
-          <button type="button" onclick="toggleNotifPanel(false)" class="px-2 py-1 rounded-lg bg-rose-50 text-rose-700 text-xs font-bold">✕</button>
+          <button type="button" onclick="toggleNotifPanel(false)" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 text-xs font-bold">✕</button>
         </div>
       </div>
       <div id="notifList" class="space-y-2 text-xs"></div>
@@ -152,7 +152,7 @@
         faceSetup: 'ফেস ভেরিফিকেশন (সেলফি তুলুন)', faceDone: 'ফেস ছবি যুক্ত হয়েছে',
         fpAttend: 'ফিঙ্গারপ্রিন্ট হাজিরা', fpReset: 'ফিঙ্গারপ্রিন্ট রিসেট', backupAttend: 'ব্যাকআপ হাজিরা (সেলফি)',
         dashboard: 'ড্যাশবোর্ড', monthlyTab: 'মাসভিত্তিক হাজিরা', settingsTab: 'Settings & Privacy', workersTab: 'কর্মী ও পতাকা', devTab: 'ডেভেলপার অপশন', logout: 'লগআউট',
-        attendanceSubTab: 'হাজিরা হিস্টোরি', advanceSubTab: 'অগ্রিম হিস্টোরি',
+        attendanceSubTab: 'হাজিরা হিস্টোরি', advanceSubTab: 'অগ্রিম হিস্টোরি', salaryTab: 'বেতন ও হিসাব',
         totalWorkers: 'মোট কর্মী', present: 'উপস্থিত', absent: 'অনুপস্থিত', advance: 'অগ্রিম', salary: 'বেতন',
         monthlyPresent: 'মাসের মোট হাজিরা', attendanceHistory: 'হাজিরা হিস্টোরি', advanceHistory: 'অগ্রিম হিস্টোরি',
         all: 'সব', attendance: 'হাজিরা', add: 'যোগ',
@@ -175,7 +175,7 @@
         faceSetup: 'Face Verification (Take Selfie)', faceDone: 'Face Photo Captured',
         fpAttend: 'Fingerprint Check-in', fpReset: 'Reset Fingerprint', backupAttend: 'Backup Check-in (Selfie)',
         dashboard: 'Dashboard', monthlyTab: 'Monthly Attendance', settingsTab: 'Settings & Privacy', workersTab: 'Workers & Flags', devTab: 'Developer Option', logout: 'Logout',
-        attendanceSubTab: 'Attendance History', advanceSubTab: 'Advance History',
+        attendanceSubTab: 'Attendance History', advanceSubTab: 'Advance History', salaryTab: 'Salary & Ledger',
         totalWorkers: 'Total Workers', present: 'Present', absent: 'Absent', advance: 'Advance', salary: 'Salary',
         monthlyPresent: 'Monthly Attendance', attendanceHistory: 'Attendance History', advanceHistory: 'Advance History',
         all: 'All', attendance: 'Attendance', add: 'Add',
@@ -196,7 +196,7 @@
         fpSetup: 'تسجيل البصمة', fpDone: 'تم تسجيل البصمة', faceSetup: 'التحقق من الوجه (سيلفي)', faceDone: 'تم حفظ صورة الوجه',
         fpAttend: 'تحضير بالبصمة', fpReset: 'إعادة ضبط البصمة', backupAttend: 'حضور احتياطي (سيلفي)',
         dashboard: 'الرئيسية', monthlyTab: 'الحضور الشهري', settingsTab: 'الإعدادات والخصوصية', workersTab: 'العمال والأعلام', devTab: 'خيار المطور', logout: 'خروج',
-        attendanceSubTab: 'سجل الحضور', advanceSubTab: 'سجل السلف',
+        attendanceSubTab: 'سجل الحضور', advanceSubTab: 'سجل السلف', salaryTab: 'الرواتب والسجل',
         totalWorkers: 'إجمالي العمال', present: 'حاضر', absent: 'غائب', advance: 'سلفة', salary: 'الراتب',
         monthlyPresent: 'حضور الشهر', attendanceHistory: 'سجل الحضور', advanceHistory: 'سجل السلف',
         all: 'الكل', attendance: 'الحضور', add: 'إضافة',
@@ -216,7 +216,7 @@
         fpSetup: 'فنگر پرنٹ رجسٹر کریں', fpDone: 'فنگر پرنٹ محفوظ ہو گیا', faceSetup: 'چہرے کی تصدیق (سیلفی)', faceDone: 'چہرے کی تصویر محفوظ ہو گئی',
         fpAttend: 'فنگر پرنٹ حاضری', fpReset: 'فنگر پرنٹ ری سیٹ', backupAttend: 'بیک اپ حاضری (سیلفی)',
         dashboard: 'ڈیش بورڈ', monthlyTab: 'ماہانہ حاضری', settingsTab: 'سیٹنگز اور پرائیویسی', workersTab: 'ورکرز اور جھنڈے', devTab: 'ڈیولپر آپشن', logout: 'لاگ آؤٹ',
-        attendanceSubTab: 'حاضری ہسٹری', advanceSubTab: 'ایڈوانس ہسٹری',
+        attendanceSubTab: 'حاضری ہسٹری', advanceSubTab: 'ایڈوانس ہسٹری', salaryTab: 'تنخواہ اور کھاتہ',
         totalWorkers: 'کل ورکرز', present: 'حاضر', absent: 'غیر حاضر', advance: 'ایڈوانس', salary: 'تنخواہ',
         monthlyPresent: 'ماہانہ حاضری', attendanceHistory: 'حاضری ہسٹری', advanceHistory: 'ایڈوانس ہسٹری',
         all: 'سب', attendance: 'حاضری', add: 'شامل کریں',
@@ -264,16 +264,17 @@
       };
     }
 
-    let unsubWorkers = null, unsubRequests = null, unsubNotifs = null, notifInitialized = false;
+    let unsubWorkers = null, unsubRequests = null, unsubSalaryReqs = null, unsubNotifs = null, notifInitialized = false;
     const seenNotifIds = new Set();
 
     let state = {
       lang: 'bn', session: null, authView: 'login', activeTab: 'dashboard', monthlySubTab: 'attendance',
+      workersListTab: 'all', presentSubFilter: 'ALL',
       nationalityFilter: 'ALL', selectedMonth: currentMonthKey(), selectedWorkerId: '', devUnlocked: false,
       developer: Object.assign({}, DEFAULT_DEVELOPER), regDraft: Object.assign({}, DEFAULT_DRAFT),
       pendingOtp: null, regFingerprintId: null, regFacePhoto: '', lastRegisteredLogin: '',
       authNotice: '', authNoticeType: 'info', attendanceNotice: '', attendanceNoticeType: 'info',
-      workers: [], backupRequests: [], notifications: [], notifPanelOpen: false
+      workers: [], backupRequests: [], salaryRequests: [], notifications: [], notifPanelOpen: false
     };
 
     try { const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); if (saved.lang) state.lang = saved.lang; if (saved.developer) state.developer = Object.assign({}, DEFAULT_DEVELOPER, saved.developer); } catch (e) {}
@@ -286,8 +287,16 @@
     function setNotice(msg, type) { state.authNotice = msg || ''; state.authNoticeType = type || 'info'; }
     function setAttendanceNotice(msg, type) { state.attendanceNotice = msg || ''; state.attendanceNoticeType = type || 'info'; }
     function isWorkerRole() { return state.session && state.session.role === 'Worker'; }
+    function isAdminRole() { return state.session && state.session.role === 'Admin'; }
     function flagHtml(nat, size) { const cls = size === 'lg' ? 'flag-lg' : 'flag-svg'; const sym = nat === 'PK' ? '#flag-pk' : '#flag-bd'; const lbl = nat === 'PK' ? 'Pakistani' : 'Bangladeshi'; return '<svg class="' + cls + '" title="' + lbl + '" aria-label="' + lbl + '"><use href="' + sym + '"></use></svg>'; }
     function nationalityLabel(nat) { return nat === 'PK' ? 'Pakistani' : 'Bangladeshi'; }
+
+    function calcAdvanceTotal(w) {
+      if (w && Array.isArray(w.advanceHistory)) {
+        return w.advanceHistory.reduce(function(sum, item) { return sum + (Number(item && item.amount) || 0); }, 0);
+      }
+      return Number(w && w.advance) || 0;
+    }
 
     function playNotificationSound() {
       try {
@@ -414,6 +423,7 @@
     function attachRealtimeListeners() {
       if (unsubWorkers) { unsubWorkers(); unsubWorkers = null; }
       if (unsubRequests) { unsubRequests(); unsubRequests = null; }
+      if (unsubSalaryReqs) { unsubSalaryReqs(); unsubSalaryReqs = null; }
       if (unsubNotifs) { unsubNotifs(); unsubNotifs = null; }
       notifInitialized = false; seenNotifIds.clear();
       if (!state.session) return;
@@ -421,10 +431,20 @@
       const isStaff = !isWorkerRole();
       if (!isStaff) {
         unsubWorkers = onSnapshot(doc(fbDb, 'workers', state.session.id), function(snap) { state.workers = snap.exists() ? [snap.data()] : []; renderApp(); });
-        unsubRequests = onSnapshot(doc(fbDb, 'attendanceRequests', state.session.id + '_' + todayDateKey()), function(snap) { state.backupRequests = snap.exists() ? [snap.data()] : []; renderApp(); });
+        unsubRequests = onSnapshot(query(collection(fbDb, 'attendanceRequests'), where('workerId', '==', state.session.id)), function(snap) {
+          const list = []; snap.forEach(function(d) { list.push(d.data()); });
+          list.sort(function(a, b) { return (b.createdAt || 0) - (a.createdAt || 0); });
+          state.backupRequests = list; renderApp();
+        });
+        unsubSalaryReqs = onSnapshot(query(collection(fbDb, 'salaryRequests'), where('workerId', '==', state.session.id)), function(snap) {
+          const list = []; snap.forEach(function(d) { list.push(d.data()); });
+          list.sort(function(a, b) { return (b.createdAt || 0) - (a.createdAt || 0); });
+          state.salaryRequests = list; renderApp();
+        });
       } else {
         unsubWorkers = onSnapshot(collection(fbDb, 'workers'), function(snap) { const list = []; snap.forEach(function(d) { list.push(d.data()); }); state.workers = list; if (!state.selectedWorkerId && list.length) state.selectedWorkerId = list[0].id; renderApp(); });
         unsubRequests = onSnapshot(collection(fbDb, 'attendanceRequests'), function(snap) { const list = []; snap.forEach(function(d) { list.push(d.data()); }); list.sort(function(a, b) { return (b.createdAt || 0) - (a.createdAt || 0); }); state.backupRequests = list; renderApp(); });
+        unsubSalaryReqs = onSnapshot(collection(fbDb, 'salaryRequests'), function(snap) { const list = []; snap.forEach(function(d) { list.push(d.data()); }); list.sort(function(a, b) { return (b.createdAt || 0) - (a.createdAt || 0); }); state.salaryRequests = list; renderApp(); });
       }
 
       const targets = isStaff ? [state.session.id, 'ALL_STAFF', 'ALL'] : [state.session.id, 'ALL'];
@@ -456,6 +476,8 @@
     window.setLanguage = function(lang) { state.lang = ['bn', 'en', 'ar', 'ur'].indexOf(lang) >= 0 ? lang : 'bn'; saveLocalPrefs(); renderApp(); };
     window.setTab = function(tab) { state.activeTab = tab; renderApp(); };
     window.setMonthlySubTab = function(sub) { state.monthlySubTab = sub; renderApp(); };
+    window.setWorkersListTab = function(tab) { state.workersListTab = tab; renderApp(); };
+    window.setPresentSubFilter = function(f) { state.presentSubFilter = f; renderApp(); };
     window.setAuthView = function(v) { state.authView = v; renderApp(); };
     window.setNationalityFilter = function(f) { state.nationalityFilter = f; renderApp(); };
     window.setSelectedMonth = function(m) { state.selectedMonth = m; renderApp(); };
@@ -468,7 +490,12 @@
       if (show && state.session) {
         document.getElementById('drawerName').textContent = state.session.name;
         document.getElementById('drawerMeta').textContent = state.session.role + ' • ID ' + state.session.id;
-        const items = [{ tab: 'dashboard', label: t('dashboard') }, { tab: 'monthly', label: t('monthlyTab') }, { tab: 'settings', label: t('settingsTab') }];
+        const items = [
+          { tab: 'dashboard', label: t('dashboard') },
+          { tab: 'monthly', label: t('monthlyTab') },
+          { tab: 'salary', label: t('salaryTab') },
+          { tab: 'settings', label: t('settingsTab') }
+        ];
         if (!isWorkerRole()) { items.splice(1, 0, { tab: 'workers', label: t('workersTab') }); items.push({ tab: 'developer', label: t('devTab') }); }
         document.getElementById('drawerItems').innerHTML = items.map(function(it) {
           return '<button type="button" onclick="setTab(\'' + it.tab + '\');toggleDrawer(false);" class="w-full text-left px-3 py-2.5 rounded-xl font-semibold ' + (state.activeTab === it.tab ? 'bg-emerald-900 text-white' : 'bg-slate-50 text-slate-800') + '">' + it.label + '</button>';
@@ -566,7 +593,7 @@
         const cred = await createUserWithEmailAndPassword(fbAuth, email, pw);
         await sendEmailVerification(cred.user);
         await setDoc(doc(fbDb, 'users', cred.user.uid), { uid: cred.user.uid, id, name, role: assignedRole, nationality, phone, email, verified: false, emailVerified: false, fingerprintId: state.regFingerprintId || null, facePhoto: state.regFacePhoto });
-        await setDoc(doc(fbDb, 'workers', id), { id, uid: cred.user.uid, name, nationality, phone, salary: 1600, present: false, advance: 0, advanceHistory: [], fingerprintId: state.regFingerprintId || null, facePhoto: state.regFacePhoto, attendanceRecords: {} });
+        await setDoc(doc(fbDb, 'workers', id), { id, uid: cred.user.uid, name, nationality, phone, salary: 1600, previousSalary: 1600, salaryHistory: [], present: false, advance: 0, advanceHistory: [], deletedAdvanceHistory: [], fingerprintId: state.regFingerprintId || null, facePhoto: state.regFacePhoto, attendanceRecords: {} });
         state.pendingOtp = null; state.regFingerprintId = null; state.regFacePhoto = ''; state.lastRegisteredLogin = email;
         state.regDraft = Object.assign({}, DEFAULT_DRAFT, { role: 'Worker', id: generateRoleUserId('Worker') });
         try { sessionStorage.removeItem(DRAFT_KEY); } catch (err2) {}
@@ -618,10 +645,15 @@
         const cred = await navigator.credentials.get({ publicKey: { challenge, allowCredentials: [{ id: base64ToBytes(storedFp), type: 'public-key' }], userVerification: 'required', timeout: 60000 } });
         const returnedId = cred && cred.rawId ? bytesToBase64(cred.rawId) : '';
         if (!returnedId || returnedId !== storedFp) { setAttendanceNotice('ফিঙ্গারপ্রিন্ট ম্যাচ করেনি', 'error'); renderApp(); return; }
-        const records = Object.assign({}, w.attendanceRecords || {}); records[todayDateKey()] = 'present';
-        await updateDoc(doc(fbDb, 'workers', w.id), { present: true, attendanceRecords: records });
-        await pushNotification(w.id, 'ফিঙ্গারপ্রিন্ট হাজিরা জমা হয়েছে', todayDateKey() + ' তারিখের হাজিরা সফলভাবে রেকর্ড হয়েছে।', 'attendance');
-        setAttendanceNotice('ফিঙ্গারপ্রিন্ট ম্যাচ করেছে — হাজিরা জমা হয়েছে।', 'success'); renderApp();
+        const dateKey = todayDateKey();
+        const reqId = w.id + '_' + dateKey;
+        await setDoc(doc(fbDb, 'attendanceRequests', reqId), {
+          id: reqId, workerId: w.id, uid: state.session.uid, name: w.name, date: dateKey,
+          email: state.session.email, emailVerified: true, selfiePhoto: w.facePhoto || '',
+          method: 'fingerprint', status: 'pending', reason: '', createdAt: Date.now()
+        });
+        await pushNotification('ALL_STAFF', 'ফিঙ্গারপ্রিন্ট হাজিরা রিকোয়েস্ট', w.name + ' (' + w.id + ') ' + dateKey + ' তারিখের ফিঙ্গারপ্রিন্ট হাজিরা পাঠিয়েছেন।', 'request');
+        setAttendanceNotice('ফিঙ্গারপ্রিন্ট ম্যাচ করেছে — হাজিরা রিকোয়েস্ট জমা হয়েছে (Admin/Foreman অনুমোদনের অপেক্ষায়)।', 'success'); renderApp();
       } catch (err) { setAttendanceNotice('ফিঙ্গারপ্রিন্ট ম্যাচ করেনি' + (err && err.name ? ' (' + err.name + ')' : ''), 'error'); renderApp(); }
     };
 
@@ -637,7 +669,7 @@
       if (existingReq && existingReq.status === 'pending') { setAttendanceNotice('আজকের ব্যাকআপ হাজিরা রিকোয়েস্ট ইতিমধ্যে পেন্ডিং আছে।', 'info'); renderApp(); return; }
       compressPhotoFile(file, async function(selfieDataUrl) {
         try {
-          await setDoc(doc(fbDb, 'attendanceRequests', reqId), { id: reqId, workerId: w.id, uid: user.uid, name: w.name, date: dateKey, email: user.email, emailVerified: true, selfiePhoto: selfieDataUrl, status: 'pending', reason: '', createdAt: Date.now() });
+          await setDoc(doc(fbDb, 'attendanceRequests', reqId), { id: reqId, workerId: w.id, uid: user.uid, name: w.name, date: dateKey, email: user.email, emailVerified: true, selfiePhoto: selfieDataUrl, method: 'selfie', status: 'pending', reason: '', createdAt: Date.now() });
           await pushNotification('ALL_STAFF', 'নতুন ব্যাকআপ হাজিরা রিকোয়েস্ট', w.name + ' (' + w.id + ') ' + dateKey + ' তারিখের সেলফি হাজিরা পাঠিয়েছেন।', 'request');
           state.session.emailVerified = true; setAttendanceNotice('ইমেইল ভেরিফাইড — সেলফি ব্যাকআপ হাজিরা পাঠানো হয়েছে (Admin/Foreman অনুমোদনের অপেক্ষায়)।', 'success'); renderApp();
         } catch (err) { setAttendanceNotice('ব্যাকআপ হাজিরা পাঠানো যায়নি: ' + (err.code || err.message), 'error'); renderApp(); }
@@ -650,7 +682,7 @@
       const records = Object.assign({}, (w && w.attendanceRecords) || {}); records[dateKey] = 'present';
       await updateDoc(doc(fbDb, 'workers', workerId), { present: true, attendanceRecords: records });
       await updateDoc(doc(fbDb, 'attendanceRequests', reqId), { status: 'approved', approvedBy: state.session.id, approvedAt: Date.now() });
-      await pushNotification(workerId, 'ব্যাকআপ হাজিরা অনুমোদিত', dateKey + ' তারিখের সেলফি হাজিরা অনুমোদন করা হয়েছে।', 'attendance');
+      await pushNotification(workerId, 'হাজিরা অনুমোদিত', dateKey + ' তারিখের হাজিরা অনুমোদন করা হয়েছে।', 'attendance');
     };
 
     window.rejectBackupAttendance = async function(reqId) {
@@ -659,19 +691,36 @@
       const reason = (noteEl && noteEl.value || '').trim() || 'সেলফি/তথ্য মেলেনি';
       const reqObj = state.backupRequests.find(function(r) { return r.id === reqId; });
       await updateDoc(doc(fbDb, 'attendanceRequests', reqId), { status: 'rejected', reason, rejectedBy: state.session.id, rejectedAt: Date.now() });
-      if (reqObj) await pushNotification(reqObj.workerId, 'ব্যাকআপ হাজিরা বাতিল', (reqObj.date || '') + ' তারিখের হাজিরা বাতিল: ' + reason, 'attendance');
+      if (reqObj) {
+        const w = state.workers.find(function(x) { return x.id === reqObj.workerId; });
+        const records = Object.assign({}, (w && w.attendanceRecords) || {});
+        if (reqObj.date) records[reqObj.date] = 'absent';
+        await updateDoc(doc(fbDb, 'workers', reqObj.workerId), { present: false, attendanceRecords: records });
+        await pushNotification(reqObj.workerId, 'হাজিরা বাতিল', (reqObj.date || '') + ' তারিখের হাজিরা বাতিল: ' + reason, 'attendance');
+      }
     };
 
     window.toggleAttendance = async function(id) {
+      if (!state.session || isWorkerRole()) return;
       const w = state.workers.find(function(x) { return x.id === id; }); if (!w) return;
-      const next = !w.present; const records = Object.assign({}, w.attendanceRecords || {}); records[todayDateKey()] = next ? 'present' : 'absent';
+      const next = !w.present; const dateKey = todayDateKey();
+      const records = Object.assign({}, w.attendanceRecords || {}); records[dateKey] = next ? 'present' : 'absent';
       await updateDoc(doc(fbDb, 'workers', w.id), { present: next, attendanceRecords: records });
-      await pushNotification(w.id, 'হাজিরা আপডেট', todayDateKey() + ' তারিখের হাজিরা ' + (next ? 'উপস্থিত' : 'অনুপস্থিত') + ' হিসেবে মার্ক হয়েছে।', 'attendance');
+      if (!next) {
+        const reqId = w.id + '_' + dateKey;
+        const reqObj = state.backupRequests.find(function(r) { return r.id === reqId; });
+        if (reqObj && reqObj.status === 'pending') {
+          await updateDoc(doc(fbDb, 'attendanceRequests', reqId), { status: 'rejected', reason: 'অনুপস্থিত মার্ক করা হয়েছে', rejectedBy: state.session.id, rejectedAt: Date.now() });
+        }
+      }
+      await pushNotification(w.id, 'হাজিরা আপডেট', dateKey + ' তারিখের হাজিরা ' + (next ? 'উপস্থিত' : 'অনুপস্থিত') + ' হিসেবে মার্ক হয়েছে।', 'attendance');
     };
 
     window.addWorker = async function(e) {
-      e.preventDefault(); const f = e.target; const id = (f.id.value || '').trim() || generateRoleUserId('Worker'); const name = f.name.value.trim(); if (!name) return;
-      await setDoc(doc(fbDb, 'workers', id), { id, uid: 'w-' + id, name, nationality: f.nationality.value, phone: f.phone.value.trim() || 'N/A', salary: Number(f.salary.value) || 1500, present: true, advance: 0, advanceHistory: [], fingerprintId: null, facePhoto: '', attendanceRecords: {} });
+      e.preventDefault(); if (!state.session || isWorkerRole()) return;
+      const f = e.target; const id = (f.id.value || '').trim() || generateRoleUserId('Worker'); const name = f.name.value.trim(); if (!name) return;
+      const sal = Number(f.salary.value) || 1500;
+      await setDoc(doc(fbDb, 'workers', id), { id, uid: 'w-' + id, name, nationality: f.nationality.value, phone: f.phone.value.trim() || 'N/A', salary: sal, previousSalary: sal, salaryHistory: [], present: true, advance: 0, advanceHistory: [], deletedAdvanceHistory: [], fingerprintId: null, facePhoto: '', attendanceRecords: {} });
     };
 
     window.addAdvance = async function(id) {
@@ -682,9 +731,88 @@
       const now = new Date();
       const entry = { id: 'adv_' + Date.now(), amount: amt, date: todayDateKey(), time: now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true }), byId: state.session.id, byName: state.session.name || state.session.role, note: (noteEl && noteEl.value || '').trim() };
       const nextHistory = Array.isArray(w.advanceHistory) ? w.advanceHistory.slice() : []; nextHistory.unshift(entry);
-      await updateDoc(doc(fbDb, 'workers', w.id), { advance: (w.advance || 0) + amt, advanceHistory: nextHistory });
+      const totalAdv = calcAdvanceTotal({ advanceHistory: nextHistory });
+      await updateDoc(doc(fbDb, 'workers', w.id), { advance: totalAdv, advanceHistory: nextHistory });
       await pushNotification(w.id, 'নতুন অগ্রিম যুক্ত হয়েছে', amt + ' SAR অগ্রিম যুক্ত হয়েছে (' + entry.date + ' ' + entry.time + ')' + (entry.note ? ' • নোট: ' + entry.note : ''), 'advance');
       if (el) el.value = ''; if (noteEl) noteEl.value = '';
+    };
+
+    window.editAdvanceEntry = async function(workerId, advId) {
+      if (!state.session || isWorkerRole()) return;
+      const w = state.workers.find(function(x) { return x.id === workerId; }); if (!w) return;
+      const hist = Array.isArray(w.advanceHistory) ? w.advanceHistory.slice() : [];
+      const idx = hist.findIndex(function(x) { return x.id === advId; }); if (idx < 0) return;
+      const cur = hist[idx];
+      const nextAmtStr = prompt('নতুন অগ্রিম পরিমাণ (SAR):', String(cur.amount || 0));
+      if (nextAmtStr === null) return;
+      const nextAmt = Number(nextAmtStr); if (!(nextAmt > 0)) { alert('সঠিক পরিমাণ দিন।'); return; }
+      const nextNote = prompt('নোট:', String(cur.note || ''));
+      hist[idx] = Object.assign({}, cur, { amount: nextAmt, note: nextNote === null ? (cur.note || '') : nextNote.trim(), editedBy: state.session.id, editedAt: Date.now() });
+      await updateDoc(doc(fbDb, 'workers', w.id), { advance: calcAdvanceTotal({ advanceHistory: hist }), advanceHistory: hist });
+      await pushNotification(w.id, 'অগ্রিম আপডেট হয়েছে', cur.date + ' তারিখের অগ্রিম ' + nextAmt + ' SAR করা হয়েছে।', 'advance');
+    };
+
+    window.deleteAdvanceEntry = async function(workerId, advId) {
+      if (!state.session || isWorkerRole()) return;
+      const w = state.workers.find(function(x) { return x.id === workerId; }); if (!w) return;
+      const hist = Array.isArray(w.advanceHistory) ? w.advanceHistory.slice() : [];
+      const idx = hist.findIndex(function(x) { return x.id === advId; }); if (idx < 0) return;
+      const removed = Object.assign({}, hist[idx], { deletedAt: Date.now(), deletedBy: state.session.id });
+      hist.splice(idx, 1);
+      const delHist = Array.isArray(w.deletedAdvanceHistory) ? w.deletedAdvanceHistory.slice() : [];
+      delHist.unshift(removed);
+      await updateDoc(doc(fbDb, 'workers', w.id), { advance: calcAdvanceTotal({ advanceHistory: hist }), advanceHistory: hist, deletedAdvanceHistory: delHist });
+      await pushNotification(w.id, 'অগ্রিম মুছে ফেলা হয়েছে', removed.date + ' তারিখের ' + removed.amount + ' SAR অগ্রিম রিসাইকেল/ডিলিট হিস্টোরিতে নেওয়া হয়েছে।', 'advance');
+    };
+
+    window.restoreAdvanceEntry = async function(workerId, advId) {
+      if (!state.session || isWorkerRole()) return;
+      const w = state.workers.find(function(x) { return x.id === workerId; }); if (!w) return;
+      const delHist = Array.isArray(w.deletedAdvanceHistory) ? w.deletedAdvanceHistory.slice() : [];
+      const idx = delHist.findIndex(function(x) { return x.id === advId; }); if (idx < 0) return;
+      const item = Object.assign({}, delHist[idx]); delete item.deletedAt; delete item.deletedBy;
+      delHist.splice(idx, 1);
+      const hist = Array.isArray(w.advanceHistory) ? w.advanceHistory.slice() : [];
+      hist.unshift(item);
+      await updateDoc(doc(fbDb, 'workers', w.id), { advance: calcAdvanceTotal({ advanceHistory: hist }), advanceHistory: hist, deletedAdvanceHistory: delHist });
+      await pushNotification(w.id, 'অগ্রিম রিস্টোর হয়েছে', item.date + ' তারিখের ' + item.amount + ' SAR অগ্রিম আবার যুক্ত হয়েছে।', 'advance');
+    };
+
+    window.requestSalaryChange = async function(e) {
+      e.preventDefault(); if (!state.session) return;
+      const f = e.target;
+      const workerId = isWorkerRole() ? state.session.id : (f.workerId ? f.workerId.value : state.session.id);
+      const w = state.workers.find(function(x) { return x.id === workerId; });
+      const newSalary = Number(f.newSalary.value);
+      const reason = (f.reason.value || '').trim();
+      if (!(newSalary > 0)) return;
+      const reqId = 'sal_' + workerId + '_' + Date.now();
+      await setDoc(doc(fbDb, 'salaryRequests', reqId), {
+        id: reqId, workerId, workerName: w ? w.name : state.session.name,
+        oldSalary: w ? (w.salary || 0) : 0, newSalary, reason,
+        requestedBy: state.session.id, requestedByName: state.session.name,
+        status: 'pending', createdAt: Date.now()
+      });
+      await pushNotification('ALL_STAFF', 'বেতন পরিবর্তনের রিকোয়েস্ট', (w ? w.name : workerId) + ' এর বেতন ' + newSalary + ' SAR করার রিকোয়েস্ট এসেছে।', 'salary');
+      f.reset(); alert('বেতন রিকোয়েস্ট পাঠানো হয়েছে।');
+    };
+
+    window.approveSalaryRequest = async function(reqId) {
+      if (!isAdminRole()) { alert('শুধুমাত্র Admin বেতন অনুমোদন করতে পারবেন।'); return; }
+      const r = state.salaryRequests.find(function(x) { return x.id === reqId; }); if (!r) return;
+      const w = state.workers.find(function(x) { return x.id === r.workerId; });
+      const hist = w && Array.isArray(w.salaryHistory) ? w.salaryHistory.slice() : [];
+      hist.unshift({ date: todayDateKey(), from: r.oldSalary, to: r.newSalary, approvedBy: state.session.id, reason: r.reason || '' });
+      await updateDoc(doc(fbDb, 'workers', r.workerId), { previousSalary: r.oldSalary, salary: r.newSalary, salaryHistory: hist });
+      await updateDoc(doc(fbDb, 'salaryRequests', reqId), { status: 'approved', approvedBy: state.session.id, approvedAt: Date.now() });
+      await pushNotification(r.workerId, 'বেতন অনুমোদিত', 'আপনার বেতন ' + r.newSalary + ' SAR অনুমোদন করা হয়েছে।', 'salary');
+    };
+
+    window.rejectSalaryRequest = async function(reqId) {
+      if (!isAdminRole()) return;
+      const r = state.salaryRequests.find(function(x) { return x.id === reqId; }); if (!r) return;
+      await updateDoc(doc(fbDb, 'salaryRequests', reqId), { status: 'rejected', rejectedBy: state.session.id, rejectedAt: Date.now() });
+      await pushNotification(r.workerId, 'বেতন রিকোয়েস্ট বাতিল', r.newSalary + ' SAR বেতন পরিবর্তনের রিকোয়েস্ট বাতিল হয়েছে।', 'salary');
     };
 
     window.updateEmailSettings = async function(e) {
@@ -716,8 +844,9 @@
     window.logoutApp = async function() {
       if (unsubWorkers) { unsubWorkers(); unsubWorkers = null; }
       if (unsubRequests) { unsubRequests(); unsubRequests = null; }
+      if (unsubSalaryReqs) { unsubSalaryReqs(); unsubSalaryReqs = null; }
       if (unsubNotifs) { unsubNotifs(); unsubNotifs = null; }
-      state.session = null; state.workers = []; state.backupRequests = []; state.notifications = []; state.notifPanelOpen = false;
+      state.session = null; state.workers = []; state.backupRequests = []; state.salaryRequests = []; state.notifications = []; state.notifPanelOpen = false;
       setAttendanceNotice('', 'info'); renderNotificationsUI();
       await signOut(fbAuth); renderApp();
     };
@@ -750,33 +879,42 @@
     }
 
     function renderWorkerDashboard() {
-      const w = state.workers.find(function(x) { return x.id === state.session.id; }) || { id: state.session.id, name: state.session.name, nationality: state.session.nationality || 'BD', salary: 1600, advance: 0, attendanceRecords: {} };
+      const w = state.workers.find(function(x) { return x.id === state.session.id; }) || { id: state.session.id, name: state.session.name, nationality: state.session.nationality || 'BD', salary: 1600, advance: 0, advanceHistory: [], attendanceRecords: {} };
+      const advTotal = calcAdvanceTotal(w);
       const records = w.attendanceRecords || {};
       const month = state.selectedMonth || currentMonthKey();
       const monthPresent = Object.keys(records).filter(function(k) { return k.indexOf(month) === 0 && records[k] === 'present'; }).length;
       const todayReq = state.backupRequests.find(function(r) { return r.id === w.id + '_' + todayDateKey(); });
       const attBanner = state.attendanceNotice ? '<div class="p-3 rounded-xl border text-xs font-semibold ' + (state.attendanceNoticeType === 'error' ? 'bg-rose-50 border-rose-200 text-rose-800' : 'bg-emerald-50 border-emerald-200 text-emerald-900') + '">' + escapeAttr(state.attendanceNotice) + '</div>' : '';
       const verifyBadge = state.session.emailVerified ? '<span class="text-[11px] px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-semibold">Email Verified</span>' : '<button type="button" onclick="sendVerificationForReset()" class="text-[11px] px-2.5 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200 font-semibold">ইমেইল ভেরিফাই করুন</button>';
-      const backupStatusHtml = todayReq ? '<div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-3 text-xs"><div class="flex items-center gap-2.5">' + (todayReq.selfiePhoto ? '<img src="' + escapeAttr(todayReq.selfiePhoto) + '" class="w-10 h-10 rounded-lg object-cover border" />' : '') + '<div><div class="font-semibold">আজকের ব্যাকআপ হাজিরা (' + escapeAttr(todayReq.date) + ')</div><div class="text-slate-500">' + (todayReq.reason ? 'কারণ: ' + escapeAttr(todayReq.reason) : 'ইমেইল ভেরিফাইড সেলফি') + '</div></div></div><span class="px-2.5 py-1 rounded-full font-semibold ' + (todayReq.status === 'approved' ? 'bg-emerald-50 text-emerald-700' : (todayReq.status === 'rejected' ? 'bg-rose-50 text-rose-700' : 'bg-amber-50 text-amber-800')) + '">' + escapeAttr(todayReq.status) + '</span></div>' : '';
+      const backupStatusHtml = todayReq ? '<div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-3 text-xs"><div class="flex items-center gap-2.5">' + (todayReq.selfiePhoto ? '<img src="' + escapeAttr(todayReq.selfiePhoto) + '" class="w-10 h-10 rounded-lg object-cover border" />' : '') + '<div><div class="font-semibold">আজকের হাজিরা রিকোয়েস্ট (' + escapeAttr(todayReq.date) + ' • ' + escapeAttr(todayReq.method || 'selfie') + ')</div><div class="text-slate-500">' + (todayReq.reason ? 'কারণ: ' + escapeAttr(todayReq.reason) : 'অনুমোদনের অপেক্ষায় / যাচাইকৃত') + '</div></div></div><span class="px-2.5 py-1 rounded-full font-semibold ' + (todayReq.status === 'approved' ? 'bg-emerald-50 text-emerald-700' : (todayReq.status === 'rejected' ? 'bg-rose-50 text-rose-700' : 'bg-amber-50 text-amber-800')) + '">' + escapeAttr(todayReq.status) + '</span></div>' : '';
       return attBanner +
         '<section class="bg-white rounded-2xl border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-3"><div class="flex items-center gap-3">' + (w.facePhoto ? '<img src="' + escapeAttr(w.facePhoto) + '" class="w-12 h-12 rounded-xl object-cover border" />' : '') + '<div><h2 class="font-bold flex items-center gap-2">' + escapeAttr(w.name) + flagHtml(w.nationality, 'lg') + '</h2><p class="text-xs text-slate-500 flex items-center gap-2 flex-wrap"><span>ID: ' + escapeAttr(w.id) + '</span>' + verifyBadge + '</p></div></div><div class="flex flex-wrap items-center gap-2"><input type="month" value="' + escapeAttr(month) + '" onchange="setSelectedMonth(this.value)" class="px-3 py-1.5 text-xs border border-slate-300 rounded-xl" /><button type="button" onclick="fingerprintCheckIn(\'' + escapeAttr(w.id) + '\')" class="px-3.5 py-2 rounded-xl bg-emerald-900 text-white text-xs font-semibold">' + t('fpAttend') + '</button><label class="cursor-pointer px-3.5 py-2 rounded-xl bg-emerald-700 text-white text-xs font-semibold">' + t('backupAttend') + '<input type="file" accept="image/*" capture="user" onchange="handleBackupSelfieCapture(event, \'' + escapeAttr(w.id) + '\')" class="hidden" /></label><button type="button" onclick="resetFingerprintWithEmailVerification(\'' + escapeAttr(w.id) + '\')" class="px-3.5 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold">' + t('fpReset') + '</button></div></section>' +
         backupStatusHtml +
-        '<section class="grid grid-cols-3 gap-3"><div class="bg-white p-4 rounded-2xl border border-slate-200"><div class="text-xs text-slate-500">' + t('monthlyPresent') + '</div><div class="text-2xl font-bold text-emerald-700 mt-1">' + monthPresent + '</div></div><div class="bg-white p-4 rounded-2xl border border-slate-200"><div class="text-xs text-slate-500">' + t('salary') + '</div><div class="text-2xl font-bold mt-1">' + (w.salary || 0) + ' SAR</div></div><div class="bg-white p-4 rounded-2xl border border-slate-200"><div class="text-xs text-slate-500">' + t('advance') + '</div><div class="text-2xl font-bold text-amber-700 mt-1">' + (w.advance || 0) + ' SAR</div></div></section>';
+        '<section class="grid grid-cols-3 gap-3"><div class="bg-white p-4 rounded-2xl border border-slate-200"><div class="text-xs text-slate-500">' + t('monthlyPresent') + '</div><div class="text-2xl font-bold text-emerald-700 mt-1">' + monthPresent + '</div></div><div class="bg-white p-4 rounded-2xl border border-slate-200"><div class="text-xs text-slate-500">' + t('salary') + '</div><div class="text-2xl font-bold mt-1">' + (w.salary || 0) + ' SAR</div></div><div class="bg-white p-4 rounded-2xl border border-slate-200"><div class="text-xs text-slate-500">' + t('advance') + '</div><div class="text-2xl font-bold text-amber-700 mt-1">' + advTotal + ' SAR</div></div></section>';
     }
 
     function renderMonthlyAdvanceHistory(worker, month) {
       const history = Array.isArray(worker && worker.advanceHistory) ? worker.advanceHistory : [];
       const rows = history.filter(function(item) { return item && String(item.date || '').indexOf(month) === 0; });
       const monthTotal = rows.reduce(function(sum, item) { return sum + (Number(item.amount) || 0); }, 0);
+      const isStaff = state.session && !isWorkerRole();
+      const delHist = Array.isArray(worker && worker.deletedAdvanceHistory) ? worker.deletedAdvanceHistory : [];
+      const deletedBox = isStaff && delHist.length
+        ? '<div class="mt-4 pt-3 border-t border-slate-100 space-y-2"><div class="text-xs font-bold text-rose-700">মুছে ফেলা অগ্রিম হিস্টোরি (' + delHist.length + ')</div>' + delHist.map(function(d) {
+            return '<div class="flex items-center justify-between gap-2 text-xs bg-rose-50/60 px-3 py-2 rounded-xl"><span>' + escapeAttr(d.date || '') + ' • ' + Number(d.amount || 0) + ' SAR' + (d.note ? ' • ' + escapeAttr(d.note) : '') + '</span><button type="button" onclick="restoreAdvanceEntry(\'' + escapeAttr(worker.id) + '\', \'' + escapeAttr(d.id) + '\')" class="px-2.5 py-1 rounded-lg bg-emerald-800 text-white font-semibold">রিস্টোর</button></div>';
+          }).join('') + '</div>'
+        : '';
       if (!rows.length) {
-        return '<div class="bg-white rounded-2xl border border-slate-200 p-4 space-y-2"><h3 class="font-bold text-sm">' + t('advanceHistory') + ' (' + escapeAttr(month) + ')</h3><p class="text-xs text-slate-500">এই মাসে কোনো অগ্রিম নেওয়ার রেকর্ড নেই।</p></div>';
+        return '<div class="bg-white rounded-2xl border border-slate-200 p-4 space-y-2"><h3 class="font-bold text-sm">' + t('advanceHistory') + ' (' + escapeAttr(month) + ')</h3><p class="text-xs text-slate-500">এই মাসে কোনো অগ্রিম নেওয়ার রেকর্ড নেই।</p>' + deletedBox + '</div>';
       }
       return '<div class="bg-white rounded-2xl border border-slate-200 p-4 space-y-3">' +
         '<div class="flex items-center justify-between gap-2"><h3 class="font-bold text-sm">' + t('advanceHistory') + ' (' + escapeAttr(month) + ')</h3><span class="text-xs font-bold px-2.5 py-1 rounded-full bg-amber-50 text-amber-800">মোট: ' + monthTotal + ' SAR</span></div>' +
         '<ul class="divide-y divide-slate-100 text-sm">' + rows.map(function(item) {
           const meta = [item.date, item.time, item.byName ? 'অনুমোদন: ' + item.byName : '', item.note ? 'নোট: ' + item.note : ''].filter(Boolean).join(' • ');
-          return '<li class="py-2.5 flex items-center justify-between gap-3"><span class="text-xs text-slate-600">' + escapeAttr(meta) + '</span><span class="font-bold text-amber-700 shrink-0">' + Number(item.amount || 0) + ' SAR</span></li>';
-        }).join('') + '</ul></div>';
+          const actions = isStaff ? '<div class="flex gap-1.5 shrink-0"><button type="button" onclick="editAdvanceEntry(\'' + escapeAttr(worker.id) + '\', \'' + escapeAttr(item.id) + '\')" class="px-2 py-1 rounded-lg bg-slate-100 text-slate-800 text-xs font-semibold">এডিট</button><button type="button" onclick="deleteAdvanceEntry(\'' + escapeAttr(worker.id) + '\', \'' + escapeAttr(item.id) + '\')" class="px-2 py-1 rounded-lg bg-rose-50 text-rose-700 text-xs font-semibold">ডিলিট</button></div>' : '';
+          return '<li class="py-2.5 flex items-center justify-between gap-3"><span class="text-xs text-slate-600">' + escapeAttr(meta) + '</span><div class="flex items-center gap-2 shrink-0"><span class="font-bold text-amber-700">' + Number(item.amount || 0) + ' SAR</span>' + actions + '</div></li>';
+        }).join('') + '</ul>' + deletedBox + '</div>';
     }
 
     function renderMonthlyAttendanceTab() {
@@ -784,6 +922,7 @@
       const targetWorker = isStaff
         ? (state.workers.find(function(x) { return x.id === state.selectedWorkerId; }) || state.workers[0])
         : (state.workers.find(function(x) { return x.id === state.session.id; }) || { id: state.session.id, name: state.session.name, nationality: state.session.nationality || 'BD', salary: 1600, advance: 0, advanceHistory: [], attendanceRecords: {} });
+      const advTotal = calcAdvanceTotal(targetWorker);
       const month = state.selectedMonth || currentMonthKey();
       const records = (targetWorker && targetWorker.attendanceRecords) || {};
       const keys = Object.keys(records).filter(function(k) { return k.indexOf(month) === 0; }).sort().reverse();
@@ -792,7 +931,7 @@
       const pickerHtml = isStaff && state.workers.length ? '<select onchange="setSelectedWorkerId(this.value)" class="px-3 py-1.5 text-xs border border-slate-300 rounded-xl">' + state.workers.map(function(w) { return '<option value="' + escapeAttr(w.id) + '" ' + (targetWorker && w.id === targetWorker.id ? 'selected' : '') + '>' + escapeAttr(w.name) + ' (' + escapeAttr(w.id) + ')</option>'; }).join('') + '</select>' : '';
       const subTabs = '<div class="grid grid-cols-1 gap-2 bg-white p-2 rounded-2xl border border-slate-200">' +
         '<button type="button" onclick="setMonthlySubTab(\'attendance\')" class="w-full text-left px-4 py-2.5 rounded-xl text-sm font-bold flex items-center justify-between ' + (state.monthlySubTab === 'attendance' ? 'bg-emerald-900 text-white' : 'bg-slate-50 text-slate-800') + '"><span>' + t('attendanceSubTab') + '</span><span class="text-xs opacity-80">' + keys.length + '</span></button>' +
-        '<button type="button" onclick="setMonthlySubTab(\'advance\')" class="w-full text-left px-4 py-2.5 rounded-xl text-sm font-bold flex items-center justify-between ' + (state.monthlySubTab === 'advance' ? 'bg-amber-600 text-white' : 'bg-slate-50 text-slate-800') + '"><span>' + t('advanceSubTab') + '</span><span class="text-xs opacity-80">' + ((targetWorker && targetWorker.advance) || 0) + ' SAR</span></button>' +
+        '<button type="button" onclick="setMonthlySubTab(\'advance\')" class="w-full text-left px-4 py-2.5 rounded-xl text-sm font-bold flex items-center justify-between ' + (state.monthlySubTab === 'advance' ? 'bg-amber-600 text-white' : 'bg-slate-50 text-slate-800') + '"><span>' + t('advanceSubTab') + '</span><span class="text-xs opacity-80">' + advTotal + ' SAR</span></button>' +
       '</div>';
       const rowsHtml = keys.length ? '<ul class="divide-y divide-slate-100 text-sm">' + keys.map(function(k) { const ok = records[k] === 'present'; return '<li class="py-2.5 flex items-center justify-between"><span class="font-mono text-xs">' + escapeAttr(k) + '</span><span class="text-xs font-semibold px-2.5 py-0.5 rounded-full ' + (ok ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700') + '">' + (ok ? t('present') : t('absent')) + '</span></li>'; }).join('') + '</ul>' : '<p class="text-xs text-slate-500">এই মাসে কোনো হাজিরা রেকর্ড নেই।</p>';
       const detailCard = state.monthlySubTab === 'advance'
@@ -800,9 +939,34 @@
         : '<div class="bg-white rounded-2xl border border-slate-200 p-4 space-y-2.5"><h3 class="font-bold text-sm">' + t('attendanceHistory') + ' (' + escapeAttr(month) + ')</h3>' + rowsHtml + '</div>';
       return '<section class="space-y-4">' +
         '<div class="bg-white rounded-2xl border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-3"><div><h2 class="font-bold text-base">' + t('monthlyTab') + '</h2><p class="text-xs text-slate-500">' + escapeAttr((targetWorker && targetWorker.name) || '') + ' • ID: ' + escapeAttr((targetWorker && targetWorker.id) || '') + '</p></div><div class="flex flex-wrap gap-2">' + pickerHtml + '<input type="month" value="' + escapeAttr(month) + '" onchange="setSelectedMonth(this.value)" class="px-3 py-1.5 text-xs border border-slate-300 rounded-xl" /></div></div>' +
-        '<div class="grid grid-cols-2 sm:grid-cols-4 gap-3"><div class="bg-white p-4 rounded-2xl border"><div class="text-xs text-slate-500">' + t('present') + '</div><div class="text-2xl font-bold text-emerald-700 mt-1">' + presentDays + '</div></div><div class="bg-white p-4 rounded-2xl border"><div class="text-xs text-slate-500">' + t('absent') + '</div><div class="text-2xl font-bold text-rose-700 mt-1">' + absentDays + '</div></div><div class="bg-white p-4 rounded-2xl border"><div class="text-xs text-slate-500">' + t('salary') + '</div><div class="text-2xl font-bold mt-1">' + ((targetWorker && targetWorker.salary) || 0) + ' SAR</div></div><div class="bg-white p-4 rounded-2xl border"><div class="text-xs text-slate-500">' + t('advance') + '</div><div class="text-2xl font-bold text-amber-700 mt-1">' + ((targetWorker && targetWorker.advance) || 0) + ' SAR</div></div></div>' +
+        '<div class="grid grid-cols-2 sm:grid-cols-4 gap-3"><div class="bg-white p-4 rounded-2xl border"><div class="text-xs text-slate-500">' + t('present') + '</div><div class="text-2xl font-bold text-emerald-700 mt-1">' + presentDays + '</div></div><div class="bg-white p-4 rounded-2xl border"><div class="text-xs text-slate-500">' + t('absent') + '</div><div class="text-2xl font-bold text-rose-700 mt-1">' + absentDays + '</div></div><div class="bg-white p-4 rounded-2xl border"><div class="text-xs text-slate-500">' + t('salary') + '</div><div class="text-2xl font-bold mt-1">' + ((targetWorker && targetWorker.salary) || 0) + ' SAR</div></div><div class="bg-white p-4 rounded-2xl border"><div class="text-xs text-slate-500">' + t('advance') + '</div><div class="text-2xl font-bold text-amber-700 mt-1">' + advTotal + ' SAR</div></div></div>' +
         subTabs + detailCard +
       '</section>';
+    }
+
+    function renderSalaryTab() {
+      const isStaff = !isWorkerRole();
+      const workerOptions = isStaff
+        ? state.workers.map(function(w) { return '<option value="' + escapeAttr(w.id) + '">' + escapeAttr(w.name) + ' (' + escapeAttr(w.id) + ')</option>'; }).join('')
+        : '<option value="' + escapeAttr(state.session.id) + '">' + escapeAttr(state.session.name) + '</option>';
+      const reqForm = '<form onsubmit="requestSalaryChange(event)" class="bg-white rounded-2xl border border-slate-200 p-4 space-y-3"><h3 class="font-bold text-sm">বেতন পরিবর্তনের রিকোয়েস্ট</h3><div class="grid sm:grid-cols-3 gap-2.5">' +
+        (isStaff ? '<select name="workerId" class="px-3 py-2 text-sm border rounded-xl">' + workerOptions + '</select>' : '') +
+        '<input name="newSalary" type="number" min="1" required placeholder="নতুন বেতন (SAR)" class="px-3 py-2 text-sm border rounded-xl" />' +
+        '<input name="reason" placeholder="কারণ..." class="px-3 py-2 text-sm border rounded-xl" /></div><button type="submit" class="px-4 py-2 rounded-xl bg-emerald-900 text-white text-xs font-semibold">রিকোয়েস্ট পাঠান</button></form>';
+      const pendingSal = state.salaryRequests.filter(function(r) { return r.status === 'pending'; });
+      const salPanel = pendingSal.length
+        ? '<div class="bg-white rounded-2xl border border-amber-200 p-4 space-y-2.5"><h3 class="font-bold text-sm text-amber-950">Pending Salary Requests (' + pendingSal.length + ')</h3>' + pendingSal.map(function(r) {
+            const btns = isAdminRole() ? '<div class="flex gap-2"><button type="button" onclick="approveSalaryRequest(\'' + escapeAttr(r.id) + '\')" class="px-3 py-1 rounded-lg bg-emerald-800 text-white text-xs font-semibold">Approve</button><button type="button" onclick="rejectSalaryRequest(\'' + escapeAttr(r.id) + '\')" class="px-3 py-1 rounded-lg bg-rose-600 text-white text-xs font-semibold">Reject</button></div>' : '<span class="text-xs text-amber-700 font-semibold">Admin অনুমোদনের অপেক্ষায়</span>';
+            return '<div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl bg-amber-50/60 border border-amber-200 text-xs"><div><strong>' + escapeAttr(r.workerName) + '</strong> (' + escapeAttr(r.workerId) + ') • ' + r.oldSalary + ' → <strong>' + r.newSalary + ' SAR</strong>' + (r.reason ? ' • ' + escapeAttr(r.reason) : '') + '</div>' + btns + '</div>';
+          }).join('') + '</div>'
+        : '';
+      const ledgerRows = (isStaff ? state.workers : state.workers.filter(function(w) { return w.id === state.session.id; })).map(function(w) {
+        const adv = calcAdvanceTotal(w);
+        const sal = Number(w.salary) || 0;
+        const net = sal - adv;
+        return '<div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl bg-slate-50 border text-xs"><div><strong>' + escapeAttr(w.name) + '</strong> (' + escapeAttr(w.id) + ')</div><div class="flex items-center gap-3"><span>বেতন: <strong>' + sal + '</strong></span><span class="text-amber-700">অগ্রিম: <strong>' + adv + '</strong></span><span class="text-emerald-800">বাকি: <strong>' + net + ' SAR</strong></span></div></div>';
+      }).join('');
+      return '<section class="space-y-4">' + reqForm + salPanel + '<div class="bg-white rounded-2xl border border-slate-200 p-4 space-y-2.5"><h3 class="font-bold text-sm">' + t('salaryTab') + '</h3>' + (ledgerRows || '<p class="text-xs text-slate-500">কোনো তথ্য নেই।</p>') + '</div></section>';
     }
 
     function renderSettingsTab() {
@@ -824,41 +988,58 @@
     function renderBackupRequestsPanel() {
       const pending = state.backupRequests.filter(function(r) { return r.status === 'pending'; });
       if (!pending.length) return '';
-      return '<div class="bg-amber-50/70 rounded-2xl border border-amber-200 p-4 space-y-3"><h3 class="font-bold text-sm text-amber-950">Pending Backup Attendance (' + pending.length + ')</h3><div class="grid sm:grid-cols-2 gap-3">' + pending.map(function(r) {
+      return '<div class="bg-amber-50/70 rounded-2xl border border-amber-200 p-4 space-y-3"><h3 class="font-bold text-sm text-amber-950">Pending Attendance Requests (' + pending.length + ')</h3><div class="grid sm:grid-cols-2 gap-3">' + pending.map(function(r) {
         const w = state.workers.find(function(x) { return x.id === r.workerId; });
         const origPhoto = w && w.facePhoto ? '<img src="' + escapeAttr(w.facePhoto) + '" class="w-12 h-12 rounded-xl object-cover border" />' : '<div class="w-12 h-12 rounded-xl bg-slate-200 flex items-center justify-center text-[10px]">No ID</div>';
         const selfiePhoto = r.selfiePhoto ? '<img src="' + escapeAttr(r.selfiePhoto) + '" class="w-12 h-12 rounded-xl object-cover border" />' : '';
-        return '<div class="bg-white rounded-xl border border-amber-200 p-3 space-y-2.5"><div class="flex items-center justify-between gap-2"><div><div class="font-bold text-sm">' + escapeAttr(r.name) + '</div><div class="text-xs text-slate-500">ID: ' + escapeAttr(r.workerId) + ' • ' + escapeAttr(r.date) + '</div></div><span class="text-[11px] px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-semibold">Email Verified</span></div><div class="flex items-center gap-2 text-xs text-slate-500">' + origPhoto + '<span>→</span>' + selfiePhoto + '</div><div class="flex gap-2"><button type="button" onclick="approveBackupAttendance(\'' + escapeAttr(r.id) + '\', \'' + escapeAttr(r.workerId) + '\', \'' + escapeAttr(r.date) + '\')" class="px-3 py-1.5 rounded-lg bg-emerald-800 text-white text-xs font-semibold">Approve</button><input id="reject-reason-' + escapeAttr(r.id) + '" placeholder="কারণ..." class="flex-1 px-2.5 py-1.5 text-xs border rounded-lg" /><button type="button" onclick="rejectBackupAttendance(\'' + escapeAttr(r.id) + '\')" class="px-3 py-1.5 rounded-lg bg-rose-600 text-white text-xs font-semibold">Reject</button></div></div>';
+        return '<div class="bg-white rounded-xl border border-amber-200 p-3 space-y-2.5"><div class="flex items-center justify-between gap-2"><div><div class="font-bold text-sm">' + escapeAttr(r.name) + '</div><div class="text-xs text-slate-500">ID: ' + escapeAttr(r.workerId) + ' • ' + escapeAttr(r.date) + ' • ' + escapeAttr(r.method || 'selfie') + '</div></div><span class="text-[11px] px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-semibold">Email Verified</span></div><div class="flex items-center gap-2 text-xs text-slate-500">' + origPhoto + '<span>→</span>' + selfiePhoto + '</div><div class="flex gap-2"><button type="button" onclick="approveBackupAttendance(\'' + escapeAttr(r.id) + '\', \'' + escapeAttr(r.workerId) + '\', \'' + escapeAttr(r.date) + '\')" class="px-3 py-1.5 rounded-lg bg-emerald-800 text-white text-xs font-semibold">Approve</button><input id="reject-reason-' + escapeAttr(r.id) + '" placeholder="কারণ..." class="flex-1 px-2.5 py-1.5 text-xs border rounded-lg" /><button type="button" onclick="rejectBackupAttendance(\'' + escapeAttr(r.id) + '\')" class="px-3 py-1.5 rounded-lg bg-rose-600 text-white text-xs font-semibold">Reject</button></div></div>';
       }).join('') + '</div></div>';
     }
 
     function renderWorkersTab() {
-  const bd = state.workers.filter(function(w) { return w.nationality === 'BD'; }).length;
-  const pk = state.workers.filter(function(w) { return w.nationality === 'PK'; }).length;
-  const list = state.nationalityFilter === 'ALL' ? state.workers : state.workers.filter(function(w) { return w.nationality === state.nationalityFilter; });
-  return '<section class="space-y-4">' + renderBackupRequestsPanel() +
-    '<div class="flex flex-wrap gap-2 bg-white p-2.5 rounded-2xl border">' +
-      '<button onclick="setNationalityFilter(\'ALL\')" class="px-3.5 py-2 rounded-xl text-sm font-semibold ' + (state.nationalityFilter === 'ALL' ? 'bg-emerald-900 text-white' : 'bg-slate-100') + '">' + t('all') + ' (' + state.workers.length + ')</button>' +
-      '<button onclick="setNationalityFilter(\'BD\')" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-semibold ' + (state.nationalityFilter === 'BD' ? 'bg-emerald-900 text-white' : 'bg-emerald-50 text-emerald-900') + '">' + flagHtml('BD') + '<span>Bangladeshi (' + bd + ')</span></button>' +
-      '<button onclick="setNationalityFilter(\'PK\')" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-semibold ' + (state.nationalityFilter === 'PK' ? 'bg-emerald-900 text-white' : 'bg-slate-100') + '">' + flagHtml('PK') + '<span>Pakistani (' + pk + ')</span></button>' +
-    '</div>' +
-    '<div class="grid sm:grid-cols-2 gap-3.5">' + list.map(function(w) {
-      const avatarHtml = w.facePhoto
-        ? '<img src="' + escapeAttr(w.facePhoto) + '" onerror="this.src=\'./pic1.png\';this.onerror=null;" alt="' + escapeAttr(w.name) + '" class="w-12 h-12 rounded-xl object-cover border border-slate-200 shrink-0" />'
-        : '<div class="w-12 h-12 rounded-xl bg-emerald-900 text-white font-bold flex items-center justify-center text-sm shrink-0">' + escapeAttr((w.name || '?').slice(0, 1)) + '</div>';
-      return '<div class="bg-white rounded-2xl border p-4 space-y-3">' +
-        '<div class="flex items-start justify-between gap-2">' +
-          '<div class="flex items-center gap-3 min-w-0">' + avatarHtml +
-            '<div class="min-w-0"><h3 class="font-bold flex items-center gap-2 truncate">' + escapeAttr(w.name) + flagHtml(w.nationality, 'lg') + '</h3><p class="text-xs text-slate-500">ID: ' + escapeAttr(w.id) + ' • ' + escapeAttr(w.phone) + '</p></div>' +
-          '</div>' +
-          '<span class="text-xs font-semibold px-2.5 py-1 rounded-full shrink-0 ' + (w.present ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700') + '">' + (w.present ? t('present') : t('absent')) + '</span>' +
-        '</div>' +
-        '<div class="grid grid-cols-2 gap-2 text-xs bg-slate-50 p-2.5 rounded-xl"><div>' + t('salary') + ': <strong>' + w.salary + ' SAR</strong></div><div>' + t('advance') + ': <strong>' + (w.advance || 0) + ' SAR</strong></div></div>' +
-        '<div class="flex flex-wrap gap-2"><button onclick="toggleAttendance(\'' + escapeAttr(w.id) + '\')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-white">' + t('attendance') + '</button><input id="adv-' + escapeAttr(w.id) + '" type="number" min="1" placeholder="SAR" class="w-20 px-2 py-1.5 text-xs border rounded-lg" /><input id="adv-note-' + escapeAttr(w.id) + '" placeholder="নোট..." class="flex-1 min-w-[90px] px-2 py-1.5 text-xs border rounded-lg" /><button onclick="addAdvance(\'' + escapeAttr(w.id) + '\')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-700 text-white">' + t('advance') + '</button></div>' +
+      const bd = state.workers.filter(function(w) { return w.nationality === 'BD'; }).length;
+      const pk = state.workers.filter(function(w) { return w.nationality === 'PK'; }).length;
+      const presentList = state.workers.filter(function(w) { return w.present; });
+      const pendingIds = new Set(state.backupRequests.filter(function(r) { return r.status === 'pending'; }).map(function(r) { return r.workerId; }));
+      let baseList = state.workers;
+      if (state.workersListTab === 'present') {
+        baseList = presentList.filter(function(w) { return state.presentSubFilter === 'ALL' || w.nationality === state.presentSubFilter; });
+      } else if (state.workersListTab === 'pending') {
+        baseList = state.workers.filter(function(w) { return pendingIds.has(w.id); });
+      } else if (state.nationalityFilter !== 'ALL') {
+        baseList = state.workers.filter(function(w) { return w.nationality === state.nationalityFilter; });
+      }
+      const listTabs = '<div class="flex flex-wrap gap-2 bg-white p-2 rounded-2xl border">' +
+        '<button type="button" onclick="setWorkersListTab(\'all\')" class="px-3 py-1.5 rounded-xl text-xs font-semibold ' + (state.workersListTab === 'all' ? 'bg-slate-900 text-white' : 'bg-slate-100') + '">সব কর্মী (' + state.workers.length + ')</button>' +
+        '<button type="button" onclick="setWorkersListTab(\'present\')" class="px-3 py-1.5 rounded-xl text-xs font-semibold ' + (state.workersListTab === 'present' ? 'bg-emerald-800 text-white' : 'bg-emerald-50 text-emerald-900') + '">উপস্থিত (' + presentList.length + ')</button>' +
+        '<button type="button" onclick="setWorkersListTab(\'pending\')" class="px-3 py-1.5 rounded-xl text-xs font-semibold ' + (state.workersListTab === 'pending' ? 'bg-amber-600 text-white' : 'bg-amber-50 text-amber-900') + '">পেন্ডিং (' + pendingIds.size + ')</button>' +
       '</div>';
-    }).join('') + '</div>' +
-    '<form onsubmit="addWorker(event)" class="bg-white rounded-2xl border p-4 grid sm:grid-cols-5 gap-2.5"><input name="id" placeholder="Auto ID" class="px-3 py-2 text-sm border rounded-xl" /><input name="name" required placeholder="' + t('namePh') + '" class="px-3 py-2 text-sm border rounded-xl" /><select name="nationality" class="px-3 py-2 text-sm border rounded-xl"><option value="BD">Bangladeshi</option><option value="PK">Pakistani</option></select><input name="phone" placeholder="' + t('phonePh') + '" class="px-3 py-2 text-sm border rounded-xl" /><div class="flex gap-2"><input name="salary" type="number" placeholder="' + t('salary') + '" class="w-full px-3 py-2 text-sm border rounded-xl" /><button type="submit" class="px-3.5 py-2 rounded-xl bg-emerald-900 text-white text-sm font-semibold">' + t('add') + '</button></div></form>' +
-  '</section>';
+      const natBar = state.workersListTab === 'present'
+        ? '<div class="flex flex-wrap gap-2 bg-white p-2 rounded-2xl border"><button onclick="setPresentSubFilter(\'ALL\')" class="px-3 py-1.5 rounded-xl text-xs font-semibold ' + (state.presentSubFilter === 'ALL' ? 'bg-emerald-900 text-white' : 'bg-slate-100') + '">সব উপস্থিত</button><button onclick="setPresentSubFilter(\'BD\')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold ' + (state.presentSubFilter === 'BD' ? 'bg-emerald-900 text-white' : 'bg-emerald-50 text-emerald-900') + '">' + flagHtml('BD') + '<span>BD</span></button><button onclick="setPresentSubFilter(\'PK\')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold ' + (state.presentSubFilter === 'PK' ? 'bg-emerald-900 text-white' : 'bg-slate-100') + '">' + flagHtml('PK') + '<span>PK</span></button></div>'
+        : '<div class="flex flex-wrap gap-2 bg-white p-2.5 rounded-2xl border">' +
+            '<button onclick="setNationalityFilter(\'ALL\')" class="px-3.5 py-2 rounded-xl text-sm font-semibold ' + (state.nationalityFilter === 'ALL' ? 'bg-emerald-900 text-white' : 'bg-slate-100') + '">' + t('all') + ' (' + state.workers.length + ')</button>' +
+            '<button onclick="setNationalityFilter(\'BD\')" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-semibold ' + (state.nationalityFilter === 'BD' ? 'bg-emerald-900 text-white' : 'bg-emerald-50 text-emerald-900') + '">' + flagHtml('BD') + '<span>Bangladeshi (' + bd + ')</span></button>' +
+            '<button onclick="setNationalityFilter(\'PK\')" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-semibold ' + (state.nationalityFilter === 'PK' ? 'bg-emerald-900 text-white' : 'bg-slate-100') + '">' + flagHtml('PK') + '<span>Pakistani (' + pk + ')</span></button>' +
+          '</div>';
+      return '<section class="space-y-4">' + renderBackupRequestsPanel() + listTabs + natBar +
+        '<div class="grid sm:grid-cols-2 gap-3.5">' + baseList.map(function(w) {
+          const advTotal = calcAdvanceTotal(w);
+          const avatarHtml = w.facePhoto
+            ? '<img src="' + escapeAttr(w.facePhoto) + '" onerror="this.src=\'./pic1.png\';this.onerror=null;" alt="' + escapeAttr(w.name) + '" class="w-12 h-12 rounded-xl object-cover border border-slate-200 shrink-0" />'
+            : '<div class="w-12 h-12 rounded-xl bg-emerald-900 text-white font-bold flex items-center justify-center text-sm shrink-0">' + escapeAttr((w.name || '?').slice(0, 1)) + '</div>';
+          return '<div class="bg-white rounded-2xl border p-4 space-y-3">' +
+            '<div class="flex items-start justify-between gap-2">' +
+              '<div class="flex items-center gap-3 min-w-0">' + avatarHtml +
+                '<div class="min-w-0"><h3 class="font-bold flex items-center gap-2 truncate">' + escapeAttr(w.name) + flagHtml(w.nationality, 'lg') + '</h3><p class="text-xs text-slate-500">ID: ' + escapeAttr(w.id) + ' • ' + escapeAttr(w.phone) + '</p></div>' +
+              '</div>' +
+              '<span class="text-xs font-semibold px-2.5 py-1 rounded-full shrink-0 ' + (w.present ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700') + '">' + (w.present ? t('present') : t('absent')) + '</span>' +
+            '</div>' +
+            '<div class="grid grid-cols-2 gap-2 text-xs bg-slate-50 p-2.5 rounded-xl"><div>' + t('salary') + ': <strong>' + w.salary + ' SAR</strong></div><div>' + t('advance') + ': <strong>' + advTotal + ' SAR</strong></div></div>' +
+            '<div class="flex flex-wrap gap-2"><button onclick="toggleAttendance(\'' + escapeAttr(w.id) + '\')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-white">' + t('attendance') + '</button><input id="adv-' + escapeAttr(w.id) + '" type="number" min="1" placeholder="SAR" class="w-20 px-2 py-1.5 text-xs border rounded-lg" /><input id="adv-note-' + escapeAttr(w.id) + '" placeholder="নোট..." class="flex-1 min-w-[90px] px-2 py-1.5 text-xs border rounded-lg" /><button onclick="addAdvance(\'' + escapeAttr(w.id) + '\')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-700 text-white">' + t('advance') + '</button></div>' +
+          '</div>';
+        }).join('') + '</div>' +
+        '<form onsubmit="addWorker(event)" class="bg-white rounded-2xl border p-4 grid sm:grid-cols-5 gap-2.5"><input name="id" placeholder="Auto ID" class="px-3 py-2 text-sm border rounded-xl" /><input name="name" required placeholder="' + t('namePh') + '" class="px-3 py-2 text-sm border rounded-xl" /><select name="nationality" class="px-3 py-2 text-sm border rounded-xl"><option value="BD">Bangladeshi</option><option value="PK">Pakistani</option></select><input name="phone" placeholder="' + t('phonePh') + '" class="px-3 py-2 text-sm border rounded-xl" /><div class="flex gap-2"><input name="salary" type="number" placeholder="' + t('salary') + '" class="w-full px-3 py-2 text-sm border rounded-xl" /><button type="submit" class="px-3.5 py-2 rounded-xl bg-emerald-900 text-white text-sm font-semibold">' + t('add') + '</button></div></form>' +
+      '</section>';
     }
 
     function syncHeaderLang() {
@@ -883,18 +1064,19 @@
         if (!state.session) { app.innerHTML = renderAuth(); updateClock(); return; }
         const workerMode = isWorkerRole();
         const navButtons = workerMode
-          ? '<button onclick="setTab(\'dashboard\')" class="px-3.5 py-2 rounded-xl text-sm font-semibold ' + (state.activeTab === 'dashboard' ? 'bg-emerald-900 text-white' : 'text-slate-700') + '">' + t('dashboard') + '</button><button onclick="setTab(\'monthly\')" class="px-3.5 py-2 rounded-xl text-sm font-semibold ' + (state.activeTab === 'monthly' ? 'bg-emerald-900 text-white' : 'text-slate-700') + '">' + t('monthlyTab') + '</button><button onclick="setTab(\'settings\')" class="px-3.5 py-2 rounded-xl text-sm font-semibold ' + (state.activeTab === 'settings' ? 'bg-emerald-900 text-white' : 'text-slate-700') + '">' + t('settingsTab') + '</button>'
-          : '<button onclick="setTab(\'dashboard\')" class="px-3.5 py-2 rounded-xl text-sm font-semibold ' + (state.activeTab === 'dashboard' ? 'bg-emerald-900 text-white' : 'text-slate-700') + '">' + t('dashboard') + '</button><button onclick="setTab(\'workers\')" class="px-3.5 py-2 rounded-xl text-sm font-semibold ' + (state.activeTab === 'workers' ? 'bg-emerald-900 text-white' : 'text-slate-700') + '">' + t('workersTab') + '</button><button onclick="setTab(\'monthly\')" class="px-3.5 py-2 rounded-xl text-sm font-semibold ' + (state.activeTab === 'monthly' ? 'bg-emerald-900 text-white' : 'text-slate-700') + '">' + t('monthlyTab') + '</button><button onclick="setTab(\'settings\')" class="px-3.5 py-2 rounded-xl text-sm font-semibold ' + (state.activeTab === 'settings' ? 'bg-emerald-900 text-white' : 'text-slate-700') + '">' + t('settingsTab') + '</button><button onclick="setTab(\'developer\')" class="px-3.5 py-2 rounded-xl text-sm font-semibold ' + (state.activeTab === 'developer' ? 'bg-emerald-900 text-white' : 'text-slate-700') + '">' + t('devTab') + '</button>';
+          ? '<button onclick="setTab(\'dashboard\')" class="px-3.5 py-2 rounded-xl text-sm font-semibold ' + (state.activeTab === 'dashboard' ? 'bg-emerald-900 text-white' : 'text-slate-700') + '">' + t('dashboard') + '</button><button onclick="setTab(\'monthly\')" class="px-3.5 py-2 rounded-xl text-sm font-semibold ' + (state.activeTab === 'monthly' ? 'bg-emerald-900 text-white' : 'text-slate-700') + '">' + t('monthlyTab') + '</button><button onclick="setTab(\'salary\')" class="px-3.5 py-2 rounded-xl text-sm font-semibold ' + (state.activeTab === 'salary' ? 'bg-emerald-900 text-white' : 'text-slate-700') + '">' + t('salaryTab') + '</button><button onclick="setTab(\'settings\')" class="px-3.5 py-2 rounded-xl text-sm font-semibold ' + (state.activeTab === 'settings' ? 'bg-emerald-900 text-white' : 'text-slate-700') + '">' + t('settingsTab') + '</button>'
+          : '<button onclick="setTab(\'dashboard\')" class="px-3.5 py-2 rounded-xl text-sm font-semibold ' + (state.activeTab === 'dashboard' ? 'bg-emerald-900 text-white' : 'text-slate-700') + '">' + t('dashboard') + '</button><button onclick="setTab(\'workers\')" class="px-3.5 py-2 rounded-xl text-sm font-semibold ' + (state.activeTab === 'workers' ? 'bg-emerald-900 text-white' : 'text-slate-700') + '">' + t('workersTab') + '</button><button onclick="setTab(\'monthly\')" class="px-3.5 py-2 rounded-xl text-sm font-semibold ' + (state.activeTab === 'monthly' ? 'bg-emerald-900 text-white' : 'text-slate-700') + '">' + t('monthlyTab') + '</button><button onclick="setTab(\'salary\')" class="px-3.5 py-2 rounded-xl text-sm font-semibold ' + (state.activeTab === 'salary' ? 'bg-emerald-900 text-white' : 'text-slate-700') + '">' + t('salaryTab') + '</button><button onclick="setTab(\'settings\')" class="px-3.5 py-2 rounded-xl text-sm font-semibold ' + (state.activeTab === 'settings' ? 'bg-emerald-900 text-white' : 'text-slate-700') + '">' + t('settingsTab') + '</button><button onclick="setTab(\'developer\')" class="px-3.5 py-2 rounded-xl text-sm font-semibold ' + (state.activeTab === 'developer' ? 'bg-emerald-900 text-white' : 'text-slate-700') + '">' + t('devTab') + '</button>';
         const nav = '<nav class="flex flex-wrap items-center justify-between gap-2 bg-white p-2 rounded-2xl border"><div class="flex flex-wrap gap-1.5">' + navButtons + '</div><div class="flex items-center gap-2 px-2"><span class="text-xs text-slate-600">' + escapeAttr(state.session.role) + ' (' + escapeAttr(state.session.id) + ')</span><button onclick="logoutApp()" class="text-xs px-3 py-1.5 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 font-semibold">' + t('logout') + '</button></div></nav>';
         let body = '';
         if (state.activeTab === 'monthly') body = renderMonthlyAttendanceTab();
+        else if (state.activeTab === 'salary') body = renderSalaryTab();
         else if (state.activeTab === 'settings') body = renderSettingsTab();
         else if (workerMode) body = renderWorkerDashboard();
         else if (state.activeTab === 'developer') body = renderDeveloperTab();
         else if (state.activeTab === 'workers') body = renderWorkersTab();
         else {
           const presentCount = state.workers.filter(function(w) { return w.present; }).length;
-          const totalAdvance = state.workers.reduce(function(s, w) { return s + (w.advance || 0); }, 0);
+          const totalAdvance = state.workers.reduce(function(s, w) { return s + calcAdvanceTotal(w); }, 0);
           const totalSalary = state.workers.reduce(function(s, w) { return s + (w.salary || 0); }, 0);
           body = '<section class="grid grid-cols-2 sm:grid-cols-4 gap-3"><div class="bg-white p-4 rounded-2xl border"><div class="text-xs text-slate-500">' + t('totalWorkers') + '</div><div class="text-2xl font-bold mt-1">' + state.workers.length + '</div></div><div class="bg-white p-4 rounded-2xl border"><div class="text-xs text-slate-500">' + t('present') + '</div><div class="text-2xl font-bold text-emerald-700 mt-1">' + presentCount + '</div></div><div class="bg-white p-4 rounded-2xl border"><div class="text-xs text-slate-500">' + t('advance') + '</div><div class="text-2xl font-bold text-amber-700 mt-1">' + totalAdvance + ' SAR</div></div><div class="bg-white p-4 rounded-2xl border"><div class="text-xs text-slate-500">' + t('salary') + '</div><div class="text-2xl font-bold mt-1">' + totalSalary + ' SAR</div></div></section>';
         }
