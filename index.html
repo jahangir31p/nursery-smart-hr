@@ -10,7 +10,19 @@
   <style>
     body { font-family: system-ui, -apple-system, "Noto Sans Bengali", "Noto Naskh Arabic", sans-serif; background: #f8fafc; }
     .flag-svg { width: 22px; height: 15px; border-radius: 2px; object-fit: cover; flex-shrink: 0; box-shadow: 0 0 0 1px rgba(0,0,0,.15); }
+    .flag-sm { width: 16px; height: 11px; border-radius: 2px; object-fit: cover; flex-shrink: 0; box-shadow: 0 0 0 1px rgba(0,0,0,.15); }
     .flag-lg { width: 28px; height: 19px; border-radius: 3px; object-fit: cover; flex-shrink: 0; box-shadow: 0 0 0 1px rgba(0,0,0,.15); }
+    @keyframes tickerRtl {
+      0% { transform: translateX(100%); }
+      100% { transform: translateX(-100%); }
+    }
+    .ticker-track {
+      display: inline-block;
+      white-space: nowrap;
+      padding-inline-start: 100%;
+      animation: tickerRtl 20s linear infinite;
+    }
+    .ticker-track:hover { animation-play-state: paused; }
   </style>
 </head>
 <body class="min-h-screen text-slate-800">
@@ -32,7 +44,7 @@
     <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-3 flex-wrap">
       <div class="flex items-center gap-3">
         <button id="menuBtn" type="button" onclick="toggleDrawer()" class="hidden px-2.5 py-2 rounded-xl bg-emerald-900 border border-emerald-500/40 text-sm font-bold" aria-label="Menu">☰</button>
-        <img src="./pic5.png" onerror="this.src='./pic1.png';this.onerror=null;" alt="Logo" class="w-10 h-10 rounded-xl object-cover border border-emerald-400/40" />
+        <img src="./pic5.png" onerror="this.src='./pic1.png';this.onerror=null;" onclick="openPhotoLightbox(this.src, 'ABU SAYED NURSERY')" alt="Logo" class="w-10 h-10 rounded-xl object-cover border border-emerald-400/40 cursor-pointer" />
         <div>
           <h1 class="text-base sm:text-lg font-bold leading-tight">ABU SAYED NURSERY</h1>
           <p id="headerSubtitle" class="text-xs text-emerald-200">Nursery Smart HR • Makkah Al Principality</p>
@@ -87,6 +99,13 @@
       </div>
       <div id="drawerItems" class="space-y-1.5 text-sm"></div>
     </aside>
+  </div>
+
+  <div id="photoLightbox" class="hidden fixed inset-0 z-50 bg-slate-950/85 flex items-center justify-center p-4" onclick="closePhotoLightbox()">
+    <div class="max-w-lg w-full flex flex-col items-center gap-2" onclick="closePhotoLightbox()">
+      <img id="lightboxImg" src="" alt="" class="max-h-[82vh] w-auto max-w-full rounded-2xl object-contain border-2 border-white/30 shadow-2xl" />
+      <div id="lightboxCaption" class="text-xs text-white/90 font-semibold bg-slate-900/70 px-3 py-1 rounded-full"></div>
+    </div>
   </div>
 
   <main id="app" class="max-w-5xl mx-auto px-4 py-5 space-y-5"></main>
@@ -158,7 +177,21 @@
         all: 'সব', attendance: 'হাজিরা', add: 'যোগ',
         devBadge: 'Developer Info', adminOnly: 'ডেভেলপার তথ্য এডিট করতে <strong>Admin</strong> রোল দিয়ে লগইন করুন।',
         pinPh: 'ডেভেলপার পিন দিন', unlockEdit: 'এডিট আনলক', save: 'সেভ করুন', resetDefault: 'ডিফল্ট রিসেট',
-        renderErr: 'রেন্ডার এরর'
+        renderErr: 'রেন্ডার এরর',
+        liveLabel: 'লাইভ',
+        welcomeMsg: 'সবাইকে স্বাগতম',
+        livePh: 'নতুন লাইভ শিরোনাম লিখুন...',
+        liveUpdateBtn: 'আপডেট',
+        liveAutoBtn: 'অটো',
+        pendingLabel: 'পেন্ডিং',
+        approvedLabel: 'Approved',
+        rejectedLabel: 'Not Approved',
+        absentLabel: 'অনুপস্থিত',
+        shiftMorning: 'সকালের ডিউটি চলছে',
+        shiftAfternoon: 'বিকেলের ডিউটি চলছে',
+        shiftBreak: 'বিরতির সময়',
+        shiftNight: 'বিশ্রামের সময়',
+        liveStatsFmt: '{present}/{total} উপস্থিত • {pending} পেন্ডিং • {absent} অনুপস্থিত'
       },
       en: {
         subtitle: 'Nursery Smart HR • Makkah Al Principality',
@@ -181,7 +214,21 @@
         all: 'All', attendance: 'Attendance', add: 'Add',
         devBadge: 'Developer Info', adminOnly: 'Sign in as <strong>Admin</strong> to edit developer details.',
         pinPh: 'Enter Developer PIN', unlockEdit: 'Unlock Edit', save: 'Save', resetDefault: 'Reset Default',
-        renderErr: 'Render Error'
+        renderErr: 'Render Error',
+        liveLabel: 'LIVE',
+        welcomeMsg: 'Welcome everyone',
+        livePh: 'Write a new live headline...',
+        liveUpdateBtn: 'Update',
+        liveAutoBtn: 'Auto',
+        pendingLabel: 'Pending',
+        approvedLabel: 'Approved',
+        rejectedLabel: 'Not Approved',
+        absentLabel: 'Absent',
+        shiftMorning: 'Morning shift active',
+        shiftAfternoon: 'Afternoon shift active',
+        shiftBreak: 'Break time',
+        shiftNight: 'Rest time',
+        liveStatsFmt: '{present}/{total} Present • {pending} Pending • {absent} Absent'
       },
       ar: {
         subtitle: 'إدارة موارد المشتل • إمارة منطقة مكة المكرمة',
@@ -201,7 +248,21 @@
         monthlyPresent: 'حضور الشهر', attendanceHistory: 'سجل الحضور', advanceHistory: 'سجل السلف',
         all: 'الكل', attendance: 'الحضور', add: 'إضافة',
         devBadge: 'Developer Info', adminOnly: 'سجل الدخول بصلاحية <strong>Admin</strong> لتعديل بيانات المطور.',
-        pinPh: 'أدخل رمز المطور', unlockEdit: 'فتح التعديل', save: 'حفظ', resetDefault: 'استعادة الافتراضي', renderErr: 'خطأ في العرض'
+        pinPh: 'أدخل رمز المطور', unlockEdit: 'فتح التعديل', save: 'حفظ', resetDefault: 'استعادة الافتراضي', renderErr: 'خطأ في العرض',
+        liveLabel: 'مباشر',
+        welcomeMsg: 'مرحباً بالجميع',
+        livePh: 'اكتب عنواناً مباشراً...',
+        liveUpdateBtn: 'تحديث',
+        liveAutoBtn: 'تلقائي',
+        pendingLabel: 'قيد الانتظار',
+        approvedLabel: 'معتمد',
+        rejectedLabel: 'غير معتمد',
+        absentLabel: 'غائب',
+        shiftMorning: 'فترة العمل الصباحية',
+        shiftAfternoon: 'فترة العمل المسائية',
+        shiftBreak: 'وقت الاستراحة',
+        shiftNight: 'وقت الراحة',
+        liveStatsFmt: '{present}/{total} حاضر • {pending} انتظار • {absent} غائب'
       },
       ur: {
         subtitle: 'نرسری اسمارٹ ایچ آر • مکہ مکرمہ',
@@ -221,7 +282,21 @@
         monthlyPresent: 'ماہانہ حاضری', attendanceHistory: 'حاضری ہسٹری', advanceHistory: 'ایڈوانس ہسٹری',
         all: 'سب', attendance: 'حاضری', add: 'شامل کریں',
         devBadge: 'Developer Info', adminOnly: 'ڈیولپر تفصیلات بدلنے کے لیے <strong>Admin</strong> سے لاگ ان کریں۔',
-        pinPh: 'ڈیولپر پن درج کریں', unlockEdit: 'ایڈٹ کھولیں', save: 'محفوظ کریں', resetDefault: 'ڈیفالٹ ری سیٹ', renderErr: 'رینڈر ایرر'
+        pinPh: 'ڈیولپر پن درج کریں', unlockEdit: 'ایڈٹ کھولیں', save: 'محفوظ کریں', resetDefault: 'ڈیفالٹ ری سیٹ', renderErr: 'رینڈر ایرر',
+        liveLabel: 'لائیو',
+        welcomeMsg: 'سب کو خوش آمدید',
+        livePh: 'نیا لائیو عنوان لکھیں...',
+        liveUpdateBtn: 'اپڈیٹ',
+        liveAutoBtn: 'آٹو',
+        pendingLabel: 'پینڈنگ',
+        approvedLabel: 'منظور',
+        rejectedLabel: 'نامنظور',
+        absentLabel: 'غیر حاضر',
+        shiftMorning: 'صبح کی شفٹ جاری ہے',
+        shiftAfternoon: 'شام کی شفٹ جاری ہے',
+        shiftBreak: 'وقفے کا وقت',
+        shiftNight: 'آرام کا وقت',
+        liveStatsFmt: '{present}/{total} حاضر • {pending} پینڈنگ • {absent} غیر حاضر'
       }
     };
 
@@ -264,17 +339,19 @@
       };
     }
 
-    let unsubWorkers = null, unsubRequests = null, unsubSalaryReqs = null, unsubNotifs = null, notifInitialized = false;
+    let unsubWorkers = null, unsubRequests = null, unsubSalaryReqs = null, unsubNotifs = null, unsubLiveLine = null, notifInitialized = false;
     const seenNotifIds = new Set();
 
     let state = {
       lang: 'bn', session: null, authView: 'login', activeTab: 'dashboard', monthlySubTab: 'attendance',
+      todaySubTab: 'present',
       workersListTab: 'all', presentSubFilter: 'ALL',
       nationalityFilter: 'ALL', selectedMonth: currentMonthKey(), selectedWorkerId: '', devUnlocked: false,
       developer: Object.assign({}, DEFAULT_DEVELOPER), regDraft: Object.assign({}, DEFAULT_DRAFT),
       pendingOtp: null, regFingerprintId: null, regFacePhoto: '', lastRegisteredLogin: '',
       authNotice: '', authNoticeType: 'info', attendanceNotice: '', attendanceNoticeType: 'info',
-      workers: [], backupRequests: [], salaryRequests: [], notifications: [], notifPanelOpen: false
+      workers: [], backupRequests: [], salaryRequests: [], notifications: [], notifPanelOpen: false,
+      liveLine: { text: '', date: '', updatedBy: '', updatedAt: 0 }
     };
 
     try { const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); if (saved.lang) state.lang = saved.lang; if (saved.developer) state.developer = Object.assign({}, DEFAULT_DEVELOPER, saved.developer); } catch (e) {}
@@ -288,7 +365,12 @@
     function setAttendanceNotice(msg, type) { state.attendanceNotice = msg || ''; state.attendanceNoticeType = type || 'info'; }
     function isWorkerRole() { return state.session && state.session.role === 'Worker'; }
     function isAdminRole() { return state.session && state.session.role === 'Admin'; }
-    function flagHtml(nat, size) { const cls = size === 'lg' ? 'flag-lg' : 'flag-svg'; const sym = nat === 'PK' ? '#flag-pk' : '#flag-bd'; const lbl = nat === 'PK' ? 'Pakistani' : 'Bangladeshi'; return '<svg class="' + cls + '" title="' + lbl + '" aria-label="' + lbl + '"><use href="' + sym + '"></use></svg>'; }
+    function flagHtml(nat, size) {
+      const cls = size === 'lg' ? 'flag-lg' : (size === 'sm' ? 'flag-sm' : 'flag-svg');
+      const sym = nat === 'PK' ? '#flag-pk' : '#flag-bd';
+      const lbl = nat === 'PK' ? 'Pakistani' : 'Bangladeshi';
+      return '<svg class="' + cls + '" title="' + lbl + '" aria-label="' + lbl + '"><use href="' + sym + '"></use></svg>';
+    }
     function nationalityLabel(nat) { return nat === 'PK' ? 'Pakistani' : 'Bangladeshi'; }
 
     function calcAdvanceTotal(w) {
@@ -298,27 +380,103 @@
       return Number(w && w.advance) || 0;
     }
 
+    function getTodayAttendanceRequest(workerId) {
+      const todayKey = todayDateKey();
+      return state.backupRequests.find(function(r) { return r.id === workerId + '_' + todayKey; }) || null;
+    }
+
     function getTodayAttendanceLiveInfo(worker) {
       const todayKey = todayDateKey();
       const records = (worker && worker.attendanceRecords) || {};
-      const todayReq = state.backupRequests.find(function(r) { return r.id === (worker && worker.id) + '_' + todayKey; });
+      const todayReq = getTodayAttendanceRequest(worker && worker.id);
       if (todayReq) {
         if (todayReq.status === 'approved') {
-          return { key: todayKey, label: 'Approved', badgeCls: 'bg-emerald-50 text-emerald-700 border-emerald-200', textCls: 'text-emerald-700' };
+          return { key: todayKey, state: 'approved', time: todayReq.approvedAt || todayReq.createdAt || 0, label: t('approvedLabel'), badgeCls: 'bg-emerald-50 text-emerald-700 border-emerald-200', textCls: 'text-emerald-700' };
         }
         if (todayReq.status === 'rejected') {
-          return { key: todayKey, label: 'Not Approved', badgeCls: 'bg-rose-50 text-rose-700 border-rose-200', textCls: 'text-rose-700' };
+          return { key: todayKey, state: 'rejected', time: todayReq.rejectedAt || todayReq.createdAt || 0, label: t('rejectedLabel'), badgeCls: 'bg-rose-50 text-rose-700 border-rose-200', textCls: 'text-rose-700' };
         }
-        return { key: todayKey, label: 'Pending', badgeCls: 'bg-amber-50 text-amber-800 border-amber-200', textCls: 'text-amber-700' };
+        return { key: todayKey, state: 'pending', time: todayReq.createdAt || 0, label: t('pendingLabel'), badgeCls: 'bg-amber-50 text-amber-800 border-amber-200', textCls: 'text-amber-700' };
       }
       if (records[todayKey] === 'present') {
-        return { key: todayKey, label: 'Present', badgeCls: 'bg-emerald-50 text-emerald-700 border-emerald-200', textCls: 'text-emerald-700' };
+        return { key: todayKey, state: 'approved', time: 0, label: t('approvedLabel'), badgeCls: 'bg-emerald-50 text-emerald-700 border-emerald-200', textCls: 'text-emerald-700' };
       }
       if (records[todayKey] === 'absent') {
-        return { key: todayKey, label: 'Absent', badgeCls: 'bg-rose-50 text-rose-700 border-rose-200', textCls: 'text-rose-700' };
+        return { key: todayKey, state: 'absent', time: 0, label: t('absentLabel'), badgeCls: 'bg-rose-50 text-rose-700 border-rose-200', textCls: 'text-rose-700' };
       }
-      return { key: todayKey, label: 'অপেক্ষমাণ', badgeCls: 'bg-slate-100 text-slate-700 border-slate-200', textCls: 'text-slate-600' };
+      return { key: todayKey, state: 'absent', time: 0, label: t('absentLabel'), badgeCls: 'bg-rose-50 text-rose-700 border-rose-200', textCls: 'text-rose-700' };
     }
+
+    function getShiftText() {
+      const hr = new Date().getHours();
+      if (hr >= 6 && hr < 12) return t('shiftMorning');
+      if (hr >= 14 && hr < 18) return t('shiftAfternoon');
+      if (hr >= 12 && hr < 14) return t('shiftBreak');
+      return t('shiftNight');
+    }
+
+    function getLiveHeadlineText() {
+      const todayKey = todayDateKey();
+      const total = state.workers.length;
+      let present = 0, pending = 0, absent = 0;
+      state.workers.forEach(function(w) {
+        const info = getTodayAttendanceLiveInfo(w);
+        if (info.state === 'pending') { pending++; present++; }
+        else if (info.state === 'approved') { present++; }
+        else { absent++; }
+      });
+      const stats = t('liveStatsFmt')
+        .replace('{present}', String(present))
+        .replace('{total}', String(total))
+        .replace('{pending}', String(pending))
+        .replace('{absent}', String(absent));
+      const base = t('welcomeMsg') + ' • ' + todayKey + ' • ' + getShiftText() + (total ? ' • ' + stats : '');
+      const custom = state.liveLine && state.liveLine.text && (!state.liveLine.date || state.liveLine.date === todayKey) ? String(state.liveLine.text).trim() : '';
+      return custom ? (custom + '  ◆  ' + base) : base;
+    }
+
+    window.openPhotoLightbox = function(src, caption) {
+      if (!src) return;
+      const box = document.getElementById('photoLightbox');
+      const img = document.getElementById('lightboxImg');
+      const cap = document.getElementById('lightboxCaption');
+      if (!box || !img) return;
+      img.src = src;
+      if (cap) cap.textContent = caption || '';
+      box.classList.remove('hidden');
+    };
+
+    window.closePhotoLightbox = function() {
+      const box = document.getElementById('photoLightbox');
+      if (box) box.classList.add('hidden');
+    };
+
+    window.openWorkerDashboard = function(workerId) {
+      if (!workerId) return;
+      state.selectedWorkerId = workerId;
+      state.activeTab = 'dashboard';
+      renderApp();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    window.saveLiveLine = async function(e) {
+      e.preventDefault();
+      if (!state.session || isWorkerRole()) return;
+      const input = document.getElementById('liveLineInput');
+      const text = (input && input.value || '').trim();
+      const payload = { text, date: todayDateKey(), updatedBy: state.session.id, updatedAt: Date.now() };
+      state.liveLine = payload;
+      try { await setDoc(doc(fbDb, 'settings', 'liveLine'), payload); } catch (err) {}
+      renderApp();
+    };
+
+    window.resetLiveLine = async function() {
+      if (!state.session || isWorkerRole()) return;
+      const payload = { text: '', date: todayDateKey(), updatedBy: state.session.id, updatedAt: Date.now() };
+      state.liveLine = payload;
+      try { await setDoc(doc(fbDb, 'settings', 'liveLine'), payload); } catch (err) {}
+      renderApp();
+    };
 
     function playNotificationSound() {
       try {
@@ -447,8 +605,13 @@
       if (unsubRequests) { unsubRequests(); unsubRequests = null; }
       if (unsubSalaryReqs) { unsubSalaryReqs(); unsubSalaryReqs = null; }
       if (unsubNotifs) { unsubNotifs(); unsubNotifs = null; }
+      if (unsubLiveLine) { unsubLiveLine(); unsubLiveLine = null; }
       notifInitialized = false; seenNotifIds.clear();
       if (!state.session) return;
+
+      unsubLiveLine = onSnapshot(doc(fbDb, 'settings', 'liveLine'), function(snap) {
+        if (snap.exists()) { state.liveLine = snap.data(); renderApp(); }
+      }, function() {});
 
       const isStaff = !isWorkerRole();
       if (!isStaff) {
@@ -497,6 +660,7 @@
 
     window.setLanguage = function(lang) { state.lang = ['bn', 'en', 'ar', 'ur'].indexOf(lang) >= 0 ? lang : 'bn'; saveLocalPrefs(); renderApp(); };
     window.setTab = function(tab) { state.activeTab = tab; renderApp(); };
+    window.setTodaySubTab = function(sub) { state.todaySubTab = sub; renderApp(); };
     window.setMonthlySubTab = function(sub) { state.monthlySubTab = sub; renderApp(); };
     window.setWorkersListTab = function(tab) { state.workersListTab = tab; renderApp(); };
     window.setPresentSubFilter = function(f) { state.presentSubFilter = f; renderApp(); };
@@ -870,10 +1034,31 @@
       if (unsubRequests) { unsubRequests(); unsubRequests = null; }
       if (unsubSalaryReqs) { unsubSalaryReqs(); unsubSalaryReqs = null; }
       if (unsubNotifs) { unsubNotifs(); unsubNotifs = null; }
+      if (unsubLiveLine) { unsubLiveLine(); unsubLiveLine = null; }
       state.session = null; state.workers = []; state.backupRequests = []; state.salaryRequests = []; state.notifications = []; state.notifPanelOpen = false;
       setAttendanceNotice('', 'info'); renderNotificationsUI();
       await signOut(fbAuth); renderApp();
     };
+
+    function renderLiveHeadlineBar() {
+      const isStaff = state.session && !isWorkerRole();
+      const headline = getLiveHeadlineText();
+      const editor = isStaff
+        ? '<form onsubmit="saveLiveLine(event)" class="flex flex-wrap gap-2 mt-2">' +
+            '<input id="liveLineInput" value="' + escapeAttr((state.liveLine && state.liveLine.text) || '') + '" placeholder="' + t('livePh') + '" class="flex-1 min-w-[180px] px-3 py-1.5 text-xs bg-white border border-slate-300 rounded-xl" />' +
+            '<button type="submit" class="px-3 py-1.5 rounded-xl bg-emerald-900 text-white text-xs font-semibold">' + t('liveUpdateBtn') + '</button>' +
+            '<button type="button" onclick="resetLiveLine()" class="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700 border border-slate-300 text-xs font-semibold">' + t('liveAutoBtn') + '</button>' +
+          '</form>'
+        : '';
+      return '<section class="space-y-1.5">' +
+        '<div class="flex items-center gap-2 border-b border-emerald-200 pb-1.5 overflow-hidden" dir="ltr">' +
+          '<span class="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-900 shrink-0"><span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>' + t('liveLabel') + ':</span>' +
+          '<div class="flex-1 overflow-hidden text-xs sm:text-sm font-semibold text-emerald-950">' +
+            '<span class="ticker-track">' + escapeAttr(headline) + '</span>' +
+          '</div>' +
+        '</div>' + editor +
+      '</section>';
+    }
 
     function renderAuth() {
       const d = state.regDraft || DEFAULT_DRAFT;
@@ -883,11 +1068,11 @@
       const tabs = '<div class="grid grid-cols-3 gap-1.5 bg-slate-100 p-1 rounded-xl text-xs font-semibold"><button type="button" onclick="setAuthView(\'login\')" class="py-2 rounded-lg ' + (state.authView === 'login' ? 'bg-emerald-900 text-white' : 'text-slate-700') + '">' + t('loginTab') + '</button><button type="button" onclick="setAuthView(\'register\')" class="py-2 rounded-lg ' + (state.authView === 'register' ? 'bg-emerald-900 text-white' : 'text-slate-700') + '">' + t('registerTab') + '</button><button type="button" onclick="setAuthView(\'forgot\')" class="py-2 rounded-lg ' + (state.authView === 'forgot' ? 'bg-emerald-900 text-white' : 'text-slate-700') + '">' + t('forgotTab') + '</button></div>';
       let form = '';
       if (state.authView === 'register') {
-        const facePreview = state.regFacePhoto ? '<img src="' + escapeAttr(state.regFacePhoto) + '" class="w-12 h-12 rounded-xl object-cover border" />' : '';
+        const facePreview = state.regFacePhoto ? '<img src="' + escapeAttr(state.regFacePhoto) + '" onclick="openPhotoLightbox(this.src, \'' + escapeAttr(d.name || 'Face') + '\')" class="w-12 h-12 rounded-xl object-cover border cursor-pointer" />' : '';
         form = '<form onsubmit="handleRegister(event)" class="space-y-3">' +
           '<div class="grid grid-cols-2 gap-2.5"><div class="flex gap-1.5"><input id="regAutoId" name="id" readonly required value="' + escapeAttr(d.id || generateRoleUserId(d.role || 'Worker')) + '" placeholder="' + t('regIdPh') + '" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl bg-slate-50 font-mono" /><button type="button" onclick="regenerateUserId()" class="px-2.5 py-2 rounded-xl bg-slate-200 text-slate-800 text-xs font-bold" title="New ID">↻</button></div><select name="role" onchange="onRoleChangeAutoId(this.value)" class="px-3 py-2 text-sm border border-slate-300 rounded-xl"><option value="Worker" ' + (d.role === 'Worker' ? 'selected' : '') + '>Worker</option><option value="Foreman" ' + (d.role === 'Foreman' ? 'selected' : '') + '>Foreman</option><option value="Admin" ' + (d.role === 'Admin' ? 'selected' : '') + '>Admin</option></select></div>' +
           '<input name="name" required value="' + escapeAttr(d.name || '') + '" oninput="updateRegDraft(\'name\', this.value)" placeholder="' + t('namePh') + '" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" />' +
-          '<div class="grid grid-cols-2 gap-2.5"><select name="nationality" onchange="updateRegDraft(\'nationality\', this.value)" class="px-3 py-2 text-sm border border-slate-300 rounded-xl"><option value="BD" ' + (d.nationality === 'BD' ? 'selected' : '') + '>Bangladeshi</option><option value="PK" ' + (d.nationality === 'PK' ? 'selected' : '') + '>Pakistani</option></select><input name="phone" required value="' + escapeAttr(d.phone || '') + '" oninput="updateRegDraft(\'phone\', this.value)" placeholder="' + t('phonePh') + '" class="px-3 py-2 text-sm border border-slate-300 rounded-xl" /></div>' +
+          '<div class="grid grid-cols-2 gap-2.5"><select name="nationality" onchange="updateRegDraft(\'nationality\', this.value)" class="px-3 py-2 text-sm border border-slate-300 rounded-xl"><option value="BD" ' + (d.nationality === 'BD' ? 'selected' : '') + '>Bangladeshi</option><option value="PK" ' + (d.nationality === 'PK' ? 'selected' : '') + '>Pakistani</option></select><input name="phone" required value="' + escapeAttr(d.phone || '') + '" oninput="updateRegDraft(\'phone\', this.value)" placeholder="' + t('phonePh') + '" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" /></div>' +
           '<input id="regEmail" name="email" type="email" required value="' + escapeAttr(d.email || '') + '" oninput="updateRegDraft(\'email\', this.value)" placeholder="' + t('emailPh') + '" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" />' +
           '<div class="flex gap-2"><input id="regOtpInput" name="otp" required value="' + escapeAttr(d.otp || '') + '" oninput="updateRegDraft(\'otp\', this.value)" placeholder="' + t('otpPh') + '" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" /><button type="button" onclick="sendEmailOtp(\'register\', document.getElementById(\'regEmail\').value)" class="px-3 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold shrink-0">' + t('sendOtp') + '</button></div>' +
           '<div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2"><div class="text-xs font-semibold">' + t('bioTitle') + '</div><div class="flex flex-wrap gap-2 items-center"><button type="button" onclick="registerFingerprintForSignup()" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-white">' + (state.regFingerprintId ? '✓ ' + t('fpDone') : t('fpSetup')) + '</button><label class="cursor-pointer px-3 py-2 rounded-xl text-xs font-semibold bg-emerald-900 text-white">' + (state.regFacePhoto ? '✓ ' + t('faceDone') : t('faceSetup')) + '<input type="file" accept="image/*" capture="user" onchange="handleFaceCapture(event)" class="hidden" /></label>' + facePreview + '</div></div>' +
@@ -903,18 +1088,25 @@
     }
 
     function renderWorkerDashboard() {
-      const w = state.workers.find(function(x) { return x.id === state.session.id; }) || { id: state.session.id, name: state.session.name, nationality: state.session.nationality || 'BD', salary: 1600, advance: 0, advanceHistory: [], attendanceRecords: {} };
+      const isStaff = !isWorkerRole();
+      const w = isStaff
+        ? (state.workers.find(function(x) { return x.id === state.selectedWorkerId; }) || state.workers[0] || { id: state.session.id, name: state.session.name, nationality: state.session.nationality || 'BD', salary: 0, advance: 0, advanceHistory: [], attendanceRecords: {} })
+        : (state.workers.find(function(x) { return x.id === state.session.id; }) || { id: state.session.id, name: state.session.name, nationality: state.session.nationality || 'BD', salary: 1600, advance: 0, advanceHistory: [], attendanceRecords: {} });
       const advTotal = calcAdvanceTotal(w);
       const records = w.attendanceRecords || {};
       const month = state.selectedMonth || currentMonthKey();
       const monthPresent = Object.keys(records).filter(function(k) { return k.indexOf(month) === 0 && records[k] === 'present'; }).length;
       const todayInfo = getTodayAttendanceLiveInfo(w);
-      const todayReq = state.backupRequests.find(function(r) { return r.id === w.id + '_' + todayDateKey(); });
+      const todayReq = getTodayAttendanceRequest(w.id);
       const attBanner = state.attendanceNotice ? '<div class="p-3 rounded-xl border text-xs font-semibold ' + (state.attendanceNoticeType === 'error' ? 'bg-rose-50 border-rose-200 text-rose-800' : 'bg-emerald-50 border-emerald-200 text-emerald-900') + '">' + escapeAttr(state.attendanceNotice) + '</div>' : '';
       const verifyBadge = state.session.emailVerified ? '<span class="text-[11px] px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-semibold">Email Verified</span>' : '<button type="button" onclick="sendVerificationForReset()" class="text-[11px] px-2.5 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200 font-semibold">ইমেইল ভেরিফাই করুন</button>';
-      const backupStatusHtml = todayReq ? '<div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-3 text-xs"><div class="flex items-center gap-2.5">' + (todayReq.selfiePhoto ? '<img src="' + escapeAttr(todayReq.selfiePhoto) + '" class="w-10 h-10 rounded-lg object-cover border" />' : '') + '<div><div class="font-semibold">আজকের হাজিরা রিকোয়েস্ট (' + escapeAttr(todayReq.date) + ' • ' + escapeAttr(todayReq.method || 'selfie') + ')</div><div class="text-slate-500">' + (todayReq.reason ? 'কারণ: ' + escapeAttr(todayReq.reason) : 'অনুমোদনের অপেক্ষায় / যাচাইকৃত') + '</div></div></div><span class="px-2.5 py-1 rounded-full font-semibold ' + (todayReq.status === 'approved' ? 'bg-emerald-50 text-emerald-700' : (todayReq.status === 'rejected' ? 'bg-rose-50 text-rose-700' : 'bg-amber-50 text-amber-800')) + '">' + escapeAttr(todayReq.status) + '</span></div>' : '';
+      const backupStatusHtml = todayReq ? '<div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-3 text-xs"><div class="flex items-center gap-2.5">' + (todayReq.selfiePhoto ? '<img src="' + escapeAttr(todayReq.selfiePhoto) + '" onclick="openPhotoLightbox(this.src, \'' + escapeAttr(w.name) + '\')" class="w-10 h-10 rounded-lg object-cover border cursor-pointer" />' : '') + '<div><div class="font-semibold">আজকের হাজিরা রিকোয়েস্ট (' + escapeAttr(todayReq.date) + ' • ' + escapeAttr(todayReq.method || 'selfie') + ')</div><div class="text-slate-500">' + (todayReq.reason ? 'কারণ: ' + escapeAttr(todayReq.reason) : 'অনুমোদনের অপেক্ষায় / যাচাইকৃত') + '</div></div></div><span class="px-2.5 py-1 rounded-full font-semibold ' + (todayReq.status === 'approved' ? 'bg-emerald-50 text-emerald-700' : (todayReq.status === 'rejected' ? 'bg-rose-50 text-rose-700' : 'bg-amber-50 text-amber-800')) + '">' + escapeAttr(todayReq.status) + '</span></div>' : '';
+      const staffPicker = isStaff && state.workers.length ? '<select onchange="openWorkerDashboard(this.value)" class="px-3 py-1.5 text-xs border border-slate-300 rounded-xl">' + state.workers.map(function(x) { return '<option value="' + escapeAttr(x.id) + '" ' + (x.id === w.id ? 'selected' : '') + '>' + escapeAttr(x.name) + ' (' + escapeAttr(x.id) + ')</option>'; }).join('') + '</select>' : '';
+      const avatarBox = w.facePhoto
+        ? '<img src="' + escapeAttr(w.facePhoto) + '" onclick="openPhotoLightbox(this.src, \'' + escapeAttr(w.name) + '\')" class="w-12 h-12 rounded-xl object-cover border cursor-pointer shrink-0" />'
+        : '<div class="w-12 h-12 rounded-xl bg-emerald-900 text-white font-bold flex items-center justify-center text-sm shrink-0">' + escapeAttr((w.name || '?').slice(0, 1)) + '</div>';
       return attBanner +
-        '<section class="bg-white rounded-2xl border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-3"><div class="flex items-center gap-3">' + (w.facePhoto ? '<img src="' + escapeAttr(w.facePhoto) + '" class="w-12 h-12 rounded-xl object-cover border" />' : '') + '<div><h2 class="font-bold flex items-center gap-2">' + escapeAttr(w.name) + flagHtml(w.nationality, 'lg') + '</h2><p class="text-xs text-slate-500 flex items-center gap-2 flex-wrap"><span>ID: ' + escapeAttr(w.id) + '</span>' + verifyBadge + '</p></div></div><div class="flex flex-wrap items-center gap-2"><input type="month" value="' + escapeAttr(month) + '" onchange="setSelectedMonth(this.value)" class="px-3 py-1.5 text-xs border border-slate-300 rounded-xl" /><button type="button" onclick="fingerprintCheckIn(\'' + escapeAttr(w.id) + '\')" class="px-3.5 py-2 rounded-xl bg-emerald-900 text-white text-xs font-semibold">' + t('fpAttend') + '</button><label class="cursor-pointer px-3.5 py-2 rounded-xl bg-emerald-700 text-white text-xs font-semibold">' + t('backupAttend') + '<input type="file" accept="image/*" capture="user" onchange="handleBackupSelfieCapture(event, \'' + escapeAttr(w.id) + '\')" class="hidden" /></label><button type="button" onclick="resetFingerprintWithEmailVerification(\'' + escapeAttr(w.id) + '\')" class="px-3.5 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold">' + t('fpReset') + '</button></div></section>' +
+        '<section class="bg-white rounded-2xl border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-3"><div class="flex items-center gap-3">' + avatarBox + '<div><h2 class="font-bold flex items-center gap-2"><button type="button" onclick="openWorkerDashboard(\'' + escapeAttr(w.id) + '\')" class="hover:underline text-left">' + escapeAttr(w.name) + '</button>' + flagHtml(w.nationality, 'lg') + '</h2><p class="text-xs text-slate-500 flex items-center gap-2 flex-wrap"><span>ID: ' + escapeAttr(w.id) + '</span>' + verifyBadge + '</p></div></div><div class="flex flex-wrap items-center gap-2">' + staffPicker + '<input type="month" value="' + escapeAttr(month) + '" onchange="setSelectedMonth(this.value)" class="px-3 py-1.5 text-xs border border-slate-300 rounded-xl" /><button type="button" onclick="fingerprintCheckIn(\'' + escapeAttr(w.id) + '\')" class="px-3.5 py-2 rounded-xl bg-emerald-900 text-white text-xs font-semibold">' + t('fpAttend') + '</button><label class="cursor-pointer px-3.5 py-2 rounded-xl bg-emerald-700 text-white text-xs font-semibold">' + t('backupAttend') + '<input type="file" accept="image/*" capture="user" onchange="handleBackupSelfieCapture(event, \'' + escapeAttr(w.id) + '\')" class="hidden" /></label><button type="button" onclick="resetFingerprintWithEmailVerification(\'' + escapeAttr(w.id) + '\')" class="px-3.5 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold">' + t('fpReset') + '</button></div></section>' +
         backupStatusHtml +
         '<section class="grid grid-cols-2 sm:grid-cols-4 gap-3">' +
           '<div class="bg-white p-4 rounded-2xl border border-slate-200"><div class="text-xs text-slate-500">' + t('monthlyPresent') + '</div><div class="text-2xl font-bold text-emerald-700 mt-1">' + monthPresent + '</div></div>' +
@@ -926,22 +1118,60 @@
 
     function renderTodayAttendanceTab() {
       const isStaff = !isWorkerRole();
-      const list = isStaff
-        ? state.workers
-        : [state.workers.find(function(x) { return x.id === state.session.id; }) || { id: state.session.id, name: state.session.name, nationality: state.session.nationality || 'BD', attendanceRecords: {} }];
       const todayKey = todayDateKey();
+
+      if (!isStaff) {
+        const w = state.workers.find(function(x) { return x.id === state.session.id; }) || { id: state.session.id, name: state.session.name, nationality: state.session.nationality || 'BD', attendanceRecords: {} };
+        const info = getTodayAttendanceLiveInfo(w);
+        const photoHtml = w.facePhoto
+          ? '<img src="' + escapeAttr(w.facePhoto) + '" onclick="openPhotoLightbox(this.src, \'' + escapeAttr(w.name) + '\')" class="w-11 h-11 rounded-xl object-cover border cursor-pointer shrink-0" />'
+          : '<div class="w-11 h-11 rounded-xl bg-emerald-900 text-white font-bold flex items-center justify-center text-sm shrink-0">' + escapeAttr((w.name || '?').slice(0, 1)) + '</div>';
+        return '<section class="bg-white rounded-2xl border border-slate-200 p-4 space-y-3">' +
+          '<div class="flex items-center justify-between gap-2 flex-wrap border-b border-slate-100 pb-3"><h2 class="font-bold text-base text-emerald-950">' + t('todayAttendanceTab') + '</h2><span class="text-xs font-mono px-2.5 py-1 rounded-full bg-slate-100 text-slate-700">' + escapeAttr(todayKey) + '</span></div>' +
+          '<div class="py-2 flex items-center justify-between gap-3"><div class="flex items-center gap-3 min-w-0">' + photoHtml + '<div class="min-w-0"><button type="button" onclick="openWorkerDashboard(\'' + escapeAttr(w.id) + '\')" class="font-bold hover:underline flex items-center gap-1.5 truncate"><span>' + escapeAttr(w.name) + '</span>' + flagHtml(w.nationality, 'sm') + '</button><div class="text-xs text-slate-500">ID: ' + escapeAttr(w.id) + '</div></div></div><span class="text-xs font-bold px-3 py-1 rounded-full border shrink-0 ' + info.badgeCls + '">' + escapeAttr(info.label) + '</span></div>' +
+        '</section>';
+      }
+
+      const presentEntries = [];
+      const absentEntries = [];
+      state.workers.forEach(function(w) {
+        const info = getTodayAttendanceLiveInfo(w);
+        const req = getTodayAttendanceRequest(w.id);
+        const item = { worker: w, info, req };
+        if (info.state === 'pending' || info.state === 'approved') presentEntries.push(item);
+        else absentEntries.push(item);
+      });
+      presentEntries.sort(function(a, b) {
+        const aPend = a.info.state === 'pending' ? 1 : 0;
+        const bPend = b.info.state === 'pending' ? 1 : 0;
+        if (aPend !== bPend) return bPend - aPend;
+        return (b.info.time || 0) - (a.info.time || 0);
+      });
+      const activeList = state.todaySubTab === 'absent' ? absentEntries : presentEntries;
+
+      const subTabs = '<div class="grid grid-cols-2 gap-2 bg-slate-50 p-1.5 rounded-2xl border border-slate-200">' +
+        '<button type="button" onclick="setTodaySubTab(\'present\')" class="py-2 rounded-xl text-xs font-bold ' + (state.todaySubTab === 'present' ? 'bg-emerald-900 text-white' : 'text-slate-700') + '">' + t('present') + ' (' + presentEntries.length + ')</button>' +
+        '<button type="button" onclick="setTodaySubTab(\'absent\')" class="py-2 rounded-xl text-xs font-bold ' + (state.todaySubTab === 'absent' ? 'bg-rose-600 text-white' : 'text-slate-700') + '">' + t('absent') + ' (' + absentEntries.length + ')</button>' +
+      '</div>';
+
+      const rowsHtml = activeList.length ? activeList.map(function(entry) {
+        const w = entry.worker, info = entry.info, req = entry.req;
+        const photoSrc = (req && req.selfiePhoto) || w.facePhoto || '';
+        const photoHtml = photoSrc
+          ? '<img src="' + escapeAttr(photoSrc) + '" onclick="openPhotoLightbox(this.src, \'' + escapeAttr(w.name) + '\')" class="w-11 h-11 rounded-xl object-cover border cursor-pointer shrink-0" />'
+          : '<div class="w-11 h-11 rounded-xl bg-emerald-900 text-white font-bold flex items-center justify-center text-sm shrink-0">' + escapeAttr((w.name || '?').slice(0, 1)) + '</div>';
+        const actionBtns = info.state === 'pending' && req
+          ? '<div class="flex items-center gap-1.5 mt-2 flex-wrap"><button type="button" onclick="approveBackupAttendance(\'' + escapeAttr(req.id) + '\', \'' + escapeAttr(w.id) + '\', \'' + escapeAttr(todayKey) + '\')" class="px-2.5 py-1 rounded-lg bg-emerald-800 text-white text-[11px] font-semibold">Approve</button><input id="reject-reason-' + escapeAttr(req.id) + '" placeholder="কারণ..." class="w-24 px-2 py-1 text-[11px] border rounded-lg" /><button type="button" onclick="rejectBackupAttendance(\'' + escapeAttr(req.id) + '\')" class="px-2.5 py-1 rounded-lg bg-rose-600 text-white text-[11px] font-semibold">Reject</button></div>'
+          : '<div class="mt-1.5"><button type="button" onclick="toggleAttendance(\'' + escapeAttr(w.id) + '\')" class="px-2.5 py-1 rounded-lg bg-slate-900 text-white text-[11px] font-semibold">' + t('attendance') + '</button></div>';
+        return '<div class="py-3 flex items-start justify-between gap-3">' +
+          '<div class="flex items-center gap-3 min-w-0">' + photoHtml + '<div class="min-w-0"><button type="button" onclick="openWorkerDashboard(\'' + escapeAttr(w.id) + '\')" class="font-bold hover:underline flex items-center gap-1.5 truncate text-sm"><span>' + escapeAttr(w.name) + '</span>' + flagHtml(w.nationality, 'sm') + '</button><div class="text-xs text-slate-500">ID: ' + escapeAttr(w.id) + (req && req.method ? ' • ' + escapeAttr(req.method) : '') + '</div></div></div>' +
+          '<div class="text-right shrink-0"><span class="text-xs font-bold px-3 py-1 rounded-full border ' + info.badgeCls + '">' + escapeAttr(info.label) + '</span>' + actionBtns + '</div>' +
+        '</div>';
+      }).join('') : '<p class="text-xs text-slate-500 py-4 text-center">এই তালিকায় কোনো কর্মী নেই।</p>';
+
       return '<section class="bg-white rounded-2xl border border-slate-200 p-4 space-y-3">' +
-        '<div class="flex items-center justify-between gap-2 flex-wrap border-b border-slate-100 pb-3">' +
-          '<h2 class="font-bold text-base text-emerald-950">' + t('todayAttendanceTab') + '</h2>' +
-          '<span class="text-xs font-mono px-2.5 py-1 rounded-full bg-slate-100 text-slate-700">' + escapeAttr(todayKey) + '</span>' +
-        '</div>' +
-        '<div class="divide-y divide-slate-100">' + list.map(function(w) {
-          const info = getTodayAttendanceLiveInfo(w);
-          return '<div class="py-3 flex items-center justify-between gap-3 text-sm">' +
-            '<div class="flex items-center gap-2.5 min-w-0">' + flagHtml(w.nationality) + '<div class="truncate"><span class="font-bold">' + escapeAttr(w.name) + '</span> <span class="text-xs text-slate-500">(' + escapeAttr(w.id) + ')</span></div></div>' +
-            '<span class="text-xs font-bold px-3 py-1 rounded-full border shrink-0 ' + info.badgeCls + '">' + escapeAttr(info.label) + '</span>' +
-          '</div>';
-        }).join('') + '</div>' +
+        '<div class="flex items-center justify-between gap-2 flex-wrap border-b border-slate-100 pb-3"><h2 class="font-bold text-base text-emerald-950">' + t('todayAttendanceTab') + '</h2><span class="text-xs font-mono px-2.5 py-1 rounded-full bg-slate-100 text-slate-700">' + escapeAttr(todayKey) + '</span></div>' +
+        subTabs + '<div class="divide-y divide-slate-100">' + rowsHtml + '</div>' +
       '</section>';
     }
 
@@ -989,7 +1219,7 @@
         ? renderMonthlyAdvanceHistory(targetWorker, month)
         : '<div class="bg-white rounded-2xl border border-slate-200 p-4 space-y-2.5"><h3 class="font-bold text-sm">' + t('attendanceHistory') + ' (' + escapeAttr(month) + ')</h3>' + rowsHtml + '</div>';
       return '<section class="space-y-4">' +
-        '<div class="bg-white rounded-2xl border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-3"><div><h2 class="font-bold text-base">' + t('monthlyTab') + '</h2><p class="text-xs text-slate-500">' + escapeAttr((targetWorker && targetWorker.name) || '') + ' • ID: ' + escapeAttr((targetWorker && targetWorker.id) || '') + '</p></div><div class="flex flex-wrap gap-2">' + pickerHtml + '<input type="month" value="' + escapeAttr(month) + '" onchange="setSelectedMonth(this.value)" class="px-3 py-1.5 text-xs border border-slate-300 rounded-xl" /></div></div>' +
+        '<div class="bg-white rounded-2xl border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-3"><div><h2 class="font-bold text-base">' + t('monthlyTab') + '</h2><p class="text-xs text-slate-500"><button type="button" onclick="openWorkerDashboard(\'' + escapeAttr((targetWorker && targetWorker.id) || '') + '\')" class="hover:underline font-semibold">' + escapeAttr((targetWorker && targetWorker.name) || '') + '</button> • ID: ' + escapeAttr((targetWorker && targetWorker.id) || '') + '</p></div><div class="flex flex-wrap gap-2">' + pickerHtml + '<input type="month" value="' + escapeAttr(month) + '" onchange="setSelectedMonth(this.value)" class="px-3 py-1.5 text-xs border border-slate-300 rounded-xl" /></div></div>' +
         '<div class="grid grid-cols-2 sm:grid-cols-4 gap-3"><div class="bg-white p-4 rounded-2xl border"><div class="text-xs text-slate-500">' + t('present') + '</div><div class="text-2xl font-bold text-emerald-700 mt-1">' + presentDays + '</div></div><div class="bg-white p-4 rounded-2xl border"><div class="text-xs text-slate-500">' + t('absent') + '</div><div class="text-2xl font-bold text-rose-700 mt-1">' + absentDays + '</div></div><div class="bg-white p-4 rounded-2xl border"><div class="text-xs text-slate-500">' + t('salary') + '</div><div class="text-2xl font-bold mt-1">' + ((targetWorker && targetWorker.salary) || 0) + ' SAR</div></div><div class="bg-white p-4 rounded-2xl border"><div class="text-xs text-slate-500">' + t('advance') + '</div><div class="text-2xl font-bold text-amber-700 mt-1">' + advTotal + ' SAR</div></div></div>' +
         subTabs + detailCard +
       '</section>';
@@ -1010,14 +1240,14 @@
       const salPanel = pendingSal.length
         ? '<div class="bg-white rounded-2xl border border-amber-200 p-4 space-y-2.5"><h3 class="font-bold text-sm text-amber-950">Pending Salary Requests (' + pendingSal.length + ')</h3>' + pendingSal.map(function(r) {
             const btns = isAdminRole() ? '<div class="flex gap-2"><button type="button" onclick="approveSalaryRequest(\'' + escapeAttr(r.id) + '\')" class="px-3 py-1 rounded-lg bg-emerald-800 text-white text-xs font-semibold">Approve</button><button type="button" onclick="rejectSalaryRequest(\'' + escapeAttr(r.id) + '\')" class="px-3 py-1 rounded-lg bg-rose-600 text-white text-xs font-semibold">Reject</button></div>' : '<span class="text-xs text-amber-700 font-semibold">Admin অনুমোদনের অপেক্ষায়</span>';
-            return '<div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl bg-amber-50/60 border border-amber-200 text-xs"><div><strong>' + escapeAttr(r.workerName) + '</strong> (' + escapeAttr(r.workerId) + ') • ' + r.oldSalary + ' → <strong>' + r.newSalary + ' SAR</strong>' + (r.reason ? ' • ' + escapeAttr(r.reason) : '') + '</div>' + btns + '</div>';
+            return '<div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl bg-amber-50/60 border border-amber-200 text-xs"><div><button type="button" onclick="openWorkerDashboard(\'' + escapeAttr(r.workerId) + '\')" class="font-bold hover:underline">' + escapeAttr(r.workerName) + '</button> (' + escapeAttr(r.workerId) + ') • ' + r.oldSalary + ' → <strong>' + r.newSalary + ' SAR</strong>' + (r.reason ? ' • ' + escapeAttr(r.reason) : '') + '</div>' + btns + '</div>';
           }).join('') + '</div>'
         : '';
       const ledgerRows = (isStaff ? state.workers : state.workers.filter(function(w) { return w.id === state.session.id; })).map(function(w) {
         const adv = calcAdvanceTotal(w);
         const sal = Number(w.salary) || 0;
         const net = sal - adv;
-        return '<div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl bg-slate-50 border text-xs"><div><strong>' + escapeAttr(w.name) + '</strong> (' + escapeAttr(w.id) + ')</div><div class="flex items-center gap-3"><span>বেতন: <strong>' + sal + '</strong></span><span class="text-amber-700">অগ্রিম: <strong>' + adv + '</strong></span><span class="text-emerald-800">বাকি: <strong>' + net + ' SAR</strong></span></div></div>';
+        return '<div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl bg-slate-50 border text-xs"><div><button type="button" onclick="openWorkerDashboard(\'' + escapeAttr(w.id) + '\')" class="font-bold hover:underline">' + escapeAttr(w.name) + '</button> (' + escapeAttr(w.id) + ')</div><div class="flex items-center gap-3"><span>বেতন: <strong>' + sal + '</strong></span><span class="text-amber-700">অগ্রিম: <strong>' + adv + '</strong></span><span class="text-emerald-800">বাকি: <strong>' + net + ' SAR</strong></span></div></div>';
       }).join('');
       return '<section class="space-y-4">' + reqForm + salPanel + '<div class="bg-white rounded-2xl border border-slate-200 p-4 space-y-2.5"><h3 class="font-bold text-sm">' + t('salaryTab') + '</h3>' + (ledgerRows || '<p class="text-xs text-slate-500">কোনো তথ্য নেই।</p>') + '</div></section>';
     }
@@ -1035,7 +1265,7 @@
       const edit = !isAdmin ? '<div class="p-4 rounded-2xl bg-slate-50 border text-xs">' + t('adminOnly') + '</div>'
         : (!state.devUnlocked ? '<form onsubmit="unlockDevEdit(event)" class="flex gap-2"><input name="pin" type="password" required placeholder="' + t('pinPh') + '" class="px-3 py-2 text-sm border rounded-xl" /><button type="submit" class="px-4 py-2 rounded-xl bg-emerald-900 text-white text-sm font-semibold">' + t('unlockEdit') + '</button></form>'
         : '<form onsubmit="saveDeveloperProfile(event)" class="space-y-3"><input name="name" value="' + escapeAttr(dev.name) + '" class="w-full px-3 py-2 text-sm border rounded-xl" /><input name="role" value="' + escapeAttr(dev.role) + '" class="w-full px-3 py-2 text-sm border rounded-xl" /><select name="nationality" class="px-3 py-2 text-sm border rounded-xl"><option value="BD" ' + (dev.nationality === 'BD' ? 'selected' : '') + '>Bangladeshi</option><option value="PK" ' + (dev.nationality === 'PK' ? 'selected' : '') + '>Pakistani</option></select><div class="flex justify-between"><button type="button" onclick="resetDeveloperProfile()" class="px-4 py-2 rounded-xl bg-slate-100 text-xs font-semibold">' + t('resetDefault') + '</button><button type="submit" class="px-5 py-2 rounded-xl bg-emerald-900 text-white text-sm font-semibold">' + t('save') + '</button></div></form>');
-      return '<section class="bg-white rounded-2xl border border-slate-200 p-5 space-y-4" dir="ltr"><div class="flex items-center gap-4 border-b pb-4"><img src="' + escapeAttr(dev.photo || './pic5.png') + '" onerror="this.src=\'./pic1.png\';this.onerror=null;" class="w-20 h-20 rounded-2xl object-cover border" /><div><span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-900">' + t('devBadge') + '</span><h2 class="text-xl font-bold mt-1">' + escapeAttr(dev.name) + '</h2><p class="text-sm text-slate-600">' + escapeAttr(dev.role) + '</p><p class="text-xs font-semibold mt-1 flex items-center gap-2"><span>' + nationalityLabel(dev.nationality) + '</span>' + flagHtml(dev.nationality, 'lg') + '</p></div></div>' + edit + '</section>';
+      return '<section class="bg-white rounded-2xl border border-slate-200 p-5 space-y-4" dir="ltr"><div class="flex items-center gap-4 border-b pb-4"><img src="' + escapeAttr(dev.photo || './pic5.png') + '" onerror="this.src=\'./pic1.png\';this.onerror=null;" onclick="openPhotoLightbox(this.src, \'' + escapeAttr(dev.name) + '\')" class="w-20 h-20 rounded-2xl object-cover border cursor-pointer" /><div><span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-900">' + t('devBadge') + '</span><h2 class="text-xl font-bold mt-1">' + escapeAttr(dev.name) + '</h2><p class="text-sm text-slate-600">' + escapeAttr(dev.role) + '</p><p class="text-xs font-semibold mt-1 flex items-center gap-2"><span>' + nationalityLabel(dev.nationality) + '</span>' + flagHtml(dev.nationality, 'lg') + '</p></div></div>' + edit + '</section>';
     }
 
     function renderBackupRequestsPanel() {
@@ -1043,9 +1273,9 @@
       if (!pending.length) return '';
       return '<div class="bg-amber-50/70 rounded-2xl border border-amber-200 p-4 space-y-3"><h3 class="font-bold text-sm text-amber-950">Pending Attendance Requests (' + pending.length + ')</h3><div class="grid sm:grid-cols-2 gap-3">' + pending.map(function(r) {
         const w = state.workers.find(function(x) { return x.id === r.workerId; });
-        const origPhoto = w && w.facePhoto ? '<img src="' + escapeAttr(w.facePhoto) + '" class="w-12 h-12 rounded-xl object-cover border" />' : '<div class="w-12 h-12 rounded-xl bg-slate-200 flex items-center justify-center text-[10px]">No ID</div>';
-        const selfiePhoto = r.selfiePhoto ? '<img src="' + escapeAttr(r.selfiePhoto) + '" class="w-12 h-12 rounded-xl object-cover border" />' : '';
-        return '<div class="bg-white rounded-xl border border-amber-200 p-3 space-y-2.5"><div class="flex items-center justify-between gap-2"><div><div class="font-bold text-sm">' + escapeAttr(r.name) + '</div><div class="text-xs text-slate-500">ID: ' + escapeAttr(r.workerId) + ' • ' + escapeAttr(r.date) + ' • ' + escapeAttr(r.method || 'selfie') + '</div></div><span class="text-[11px] px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-semibold">Email Verified</span></div><div class="flex items-center gap-2 text-xs text-slate-500">' + origPhoto + '<span>→</span>' + selfiePhoto + '</div><div class="flex gap-2"><button type="button" onclick="approveBackupAttendance(\'' + escapeAttr(r.id) + '\', \'' + escapeAttr(r.workerId) + '\', \'' + escapeAttr(r.date) + '\')" class="px-3 py-1.5 rounded-lg bg-emerald-800 text-white text-xs font-semibold">Approve</button><input id="reject-reason-' + escapeAttr(r.id) + '" placeholder="কারণ..." class="flex-1 px-2.5 py-1.5 text-xs border rounded-lg" /><button type="button" onclick="rejectBackupAttendance(\'' + escapeAttr(r.id) + '\')" class="px-3 py-1.5 rounded-lg bg-rose-600 text-white text-xs font-semibold">Reject</button></div></div>';
+        const origPhoto = w && w.facePhoto ? '<img src="' + escapeAttr(w.facePhoto) + '" onclick="openPhotoLightbox(this.src, \'' + escapeAttr(r.name) + '\')" class="w-12 h-12 rounded-xl object-cover border cursor-pointer" />' : '<div class="w-12 h-12 rounded-xl bg-slate-200 flex items-center justify-center text-[10px]">No ID</div>';
+        const selfiePhoto = r.selfiePhoto ? '<img src="' + escapeAttr(r.selfiePhoto) + '" onclick="openPhotoLightbox(this.src, \'' + escapeAttr(r.name) + '\')" class="w-12 h-12 rounded-xl object-cover border cursor-pointer" />' : '';
+        return '<div class="bg-white rounded-xl border border-amber-200 p-3 space-y-2.5"><div class="flex items-center justify-between gap-2"><div><button type="button" onclick="openWorkerDashboard(\'' + escapeAttr(r.workerId) + '\')" class="font-bold text-sm hover:underline text-left">' + escapeAttr(r.name) + '</button><div class="text-xs text-slate-500">ID: ' + escapeAttr(r.workerId) + ' • ' + escapeAttr(r.date) + ' • ' + escapeAttr(r.method || 'selfie') + '</div></div><span class="text-[11px] px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-semibold">Email Verified</span></div><div class="flex items-center gap-2 text-xs text-slate-500">' + origPhoto + '<span>→</span>' + selfiePhoto + '</div><div class="flex gap-2"><button type="button" onclick="approveBackupAttendance(\'' + escapeAttr(r.id) + '\', \'' + escapeAttr(r.workerId) + '\', \'' + escapeAttr(r.date) + '\')" class="px-3 py-1.5 rounded-lg bg-emerald-800 text-white text-xs font-semibold">Approve</button><input id="reject-reason-' + escapeAttr(r.id) + '" placeholder="কারণ..." class="flex-1 px-2.5 py-1.5 text-xs border rounded-lg" /><button type="button" onclick="rejectBackupAttendance(\'' + escapeAttr(r.id) + '\')" class="px-3 py-1.5 rounded-lg bg-rose-600 text-white text-xs font-semibold">Reject</button></div></div>';
       }).join('') + '</div></div>';
     }
 
@@ -1078,12 +1308,12 @@
         '<div class="grid sm:grid-cols-2 gap-3.5">' + baseList.map(function(w) {
           const advTotal = calcAdvanceTotal(w);
           const avatarHtml = w.facePhoto
-            ? '<img src="' + escapeAttr(w.facePhoto) + '" onerror="this.src=\'./pic1.png\';this.onerror=null;" alt="' + escapeAttr(w.name) + '" class="w-12 h-12 rounded-xl object-cover border border-slate-200 shrink-0" />'
+            ? '<img src="' + escapeAttr(w.facePhoto) + '" onerror="this.src=\'./pic1.png\';this.onerror=null;" onclick="openPhotoLightbox(this.src, \'' + escapeAttr(w.name) + '\')" alt="' + escapeAttr(w.name) + '" class="w-12 h-12 rounded-xl object-cover border border-slate-200 cursor-pointer shrink-0" />'
             : '<div class="w-12 h-12 rounded-xl bg-emerald-900 text-white font-bold flex items-center justify-center text-sm shrink-0">' + escapeAttr((w.name || '?').slice(0, 1)) + '</div>';
           return '<div class="bg-white rounded-2xl border p-4 space-y-3">' +
             '<div class="flex items-start justify-between gap-2">' +
               '<div class="flex items-center gap-3 min-w-0">' + avatarHtml +
-                '<div class="min-w-0"><h3 class="font-bold flex items-center gap-2 truncate">' + escapeAttr(w.name) + flagHtml(w.nationality, 'lg') + '</h3><p class="text-xs text-slate-500">ID: ' + escapeAttr(w.id) + ' • ' + escapeAttr(w.phone) + '</p></div>' +
+                '<div class="min-w-0"><h3 class="font-bold flex items-center gap-1.5 truncate"><button type="button" onclick="openWorkerDashboard(\'' + escapeAttr(w.id) + '\')" class="hover:underline truncate">' + escapeAttr(w.name) + '</button>' + flagHtml(w.nationality, 'sm') + '</h3><p class="text-xs text-slate-500">ID: ' + escapeAttr(w.id) + ' • ' + escapeAttr(w.phone) + '</p></div>' +
               '</div>' +
               '<span class="text-xs font-semibold px-2.5 py-1 rounded-full shrink-0 ' + (w.present ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700') + '">' + (w.present ? t('present') : t('absent')) + '</span>' +
             '</div>' +
@@ -1134,7 +1364,8 @@
           const totalSalary = state.workers.reduce(function(s, w) { return s + (w.salary || 0); }, 0);
           body = '<section class="grid grid-cols-2 sm:grid-cols-4 gap-3"><div class="bg-white p-4 rounded-2xl border"><div class="text-xs text-slate-500">' + t('totalWorkers') + '</div><div class="text-2xl font-bold mt-1">' + state.workers.length + '</div></div><div class="bg-white p-4 rounded-2xl border"><div class="text-xs text-slate-500">' + t('present') + '</div><div class="text-2xl font-bold text-emerald-700 mt-1">' + presentCount + '</div></div><div class="bg-white p-4 rounded-2xl border"><div class="text-xs text-slate-500">' + t('advance') + '</div><div class="text-2xl font-bold text-amber-700 mt-1">' + totalAdvance + ' SAR</div></div><div class="bg-white p-4 rounded-2xl border"><div class="text-xs text-slate-500">' + t('salary') + '</div><div class="text-2xl font-bold mt-1">' + totalSalary + ' SAR</div></div></section>';
         }
-        app.innerHTML = nav + body; updateClock();
+        const liveLineHtml = state.activeTab === 'dashboard' ? renderLiveHeadlineBar() : '';
+        app.innerHTML = nav + liveLineHtml + body; updateClock();
       } catch (err) {
         app.innerHTML = '<section class="bg-white rounded-2xl border border-rose-200 p-5"><h2 class="text-base font-bold text-rose-700">' + t('renderErr') + '</h2><p class="text-xs font-mono mt-2">' + escapeAttr(err && err.message ? err.message : err) + '</p></section>';
       }
