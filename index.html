@@ -779,21 +779,22 @@
     };
 
     window.requestSalaryChange = async function(e) {
-      e.preventDefault(); if (!state.session) return;
+      e.preventDefault();
+      if (!state.session || isWorkerRole()) return;
       const f = e.target;
-      const workerId = isWorkerRole() ? state.session.id : (f.workerId ? f.workerId.value : state.session.id);
+      const workerId = f.workerId ? f.workerId.value : '';
       const w = state.workers.find(function(x) { return x.id === workerId; });
       const newSalary = Number(f.newSalary.value);
       const reason = (f.reason.value || '').trim();
-      if (!(newSalary > 0)) return;
+      if (!w || !(newSalary > 0)) return;
       const reqId = 'sal_' + workerId + '_' + Date.now();
       await setDoc(doc(fbDb, 'salaryRequests', reqId), {
-        id: reqId, workerId, workerName: w ? w.name : state.session.name,
-        oldSalary: w ? (w.salary || 0) : 0, newSalary, reason,
-        requestedBy: state.session.id, requestedByName: state.session.name,
+        id: reqId, workerId, workerName: w.name,
+        oldSalary: w.salary || 0, newSalary, reason,
+        requestedBy: state.session.uid, requestedByName: state.session.name,
         status: 'pending', createdAt: Date.now()
       });
-      await pushNotification('ALL_STAFF', 'বেতন পরিবর্তনের রিকোয়েস্ট', (w ? w.name : workerId) + ' এর বেতন ' + newSalary + ' SAR করার রিকোয়েস্ট এসেছে।', 'salary');
+      await pushNotification('ALL_STAFF', 'বেতন পরিবর্তনের রিকোয়েস্ট', w.name + ' এর বেতন ' + newSalary + ' SAR করার রিকোয়েস্ট এসেছে।', 'salary');
       f.reset(); alert('বেতন রিকোয়েস্ট পাঠানো হয়েছে।');
     };
 
@@ -863,7 +864,7 @@
         form = '<form onsubmit="handleRegister(event)" class="space-y-3">' +
           '<div class="grid grid-cols-2 gap-2.5"><div class="flex gap-1.5"><input id="regAutoId" name="id" readonly required value="' + escapeAttr(d.id || generateRoleUserId(d.role || 'Worker')) + '" placeholder="' + t('regIdPh') + '" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl bg-slate-50 font-mono" /><button type="button" onclick="regenerateUserId()" class="px-2.5 py-2 rounded-xl bg-slate-200 text-slate-800 text-xs font-bold" title="New ID">↻</button></div><select name="role" onchange="onRoleChangeAutoId(this.value)" class="px-3 py-2 text-sm border border-slate-300 rounded-xl"><option value="Worker" ' + (d.role === 'Worker' ? 'selected' : '') + '>Worker</option><option value="Foreman" ' + (d.role === 'Foreman' ? 'selected' : '') + '>Foreman</option><option value="Admin" ' + (d.role === 'Admin' ? 'selected' : '') + '>Admin</option></select></div>' +
           '<input name="name" required value="' + escapeAttr(d.name || '') + '" oninput="updateRegDraft(\'name\', this.value)" placeholder="' + t('namePh') + '" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" />' +
-          '<div class="grid grid-cols-2 gap-2.5"><select name="nationality" onchange="updateRegDraft(\'nationality\', this.value)" class="px-3 py-2 text-sm border border-slate-300 rounded-xl"><option value="BD" ' + (d.nationality === 'BD' ? 'selected' : '') + '>Bangladeshi</option><option value="PK" ' + (d.nationality === 'PK' ? 'selected' : '') + '>Pakistani</option></select><input name="phone" required value="' + escapeAttr(d.phone || '') + '" oninput="updateRegDraft(\'phone\', this.value)" placeholder="' + t('phonePh') + '" class="px-3 py-2 text-sm border border-slate-300 rounded-xl" /></div>' +
+          '<div class="grid grid-cols-2 gap-2.5"><select name="nationality" onchange="updateRegDraft(\'nationality\', this.value)" class="px-3 py-2 text-sm border border-slate-300 rounded-xl"><option value="BD" ' + (d.nationality === 'BD' ? 'selected' : '') + '>Bangladeshi</option><option value="PK" ' + (d.nationality === 'PK' ? 'selected' : '') + '>Pakistani</option></select><input name="phone" required value="' + escapeAttr(d.phone || '') + '" oninput="updateRegDraft(\'phone\', this.value)" placeholder="' + t('phonePh') + '" class="w-3 py-2 text-sm border border-slate-300 rounded-xl" /></div>' +
           '<input id="regEmail" name="email" type="email" required value="' + escapeAttr(d.email || '') + '" oninput="updateRegDraft(\'email\', this.value)" placeholder="' + t('emailPh') + '" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" />' +
           '<div class="flex gap-2"><input id="regOtpInput" name="otp" required value="' + escapeAttr(d.otp || '') + '" oninput="updateRegDraft(\'otp\', this.value)" placeholder="' + t('otpPh') + '" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" /><button type="button" onclick="sendEmailOtp(\'register\', document.getElementById(\'regEmail\').value)" class="px-3 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold shrink-0">' + t('sendOtp') + '</button></div>' +
           '<div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2"><div class="text-xs font-semibold">' + t('bioTitle') + '</div><div class="flex flex-wrap gap-2 items-center"><button type="button" onclick="registerFingerprintForSignup()" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-white">' + (state.regFingerprintId ? '✓ ' + t('fpDone') : t('fpSetup')) + '</button><label class="cursor-pointer px-3 py-2 rounded-xl text-xs font-semibold bg-emerald-900 text-white">' + (state.regFacePhoto ? '✓ ' + t('faceDone') : t('faceSetup')) + '<input type="file" accept="image/*" capture="user" onchange="handleFaceCapture(event)" class="hidden" /></label>' + facePreview + '</div></div>' +
@@ -946,14 +947,16 @@
 
     function renderSalaryTab() {
       const isStaff = !isWorkerRole();
-      const workerOptions = isStaff
-        ? state.workers.map(function(w) { return '<option value="' + escapeAttr(w.id) + '">' + escapeAttr(w.name) + ' (' + escapeAttr(w.id) + ')</option>'; }).join('')
-        : '<option value="' + escapeAttr(state.session.id) + '">' + escapeAttr(state.session.name) + '</option>';
-      const reqForm = '<form onsubmit="requestSalaryChange(event)" class="bg-white rounded-2xl border border-slate-200 p-4 space-y-3"><h3 class="font-bold text-sm">বেতন পরিবর্তনের রিকোয়েস্ট</h3><div class="grid sm:grid-cols-3 gap-2.5">' +
-        (isStaff ? '<select name="workerId" class="px-3 py-2 text-sm border rounded-xl">' + workerOptions + '</select>' : '') +
-        '<input name="newSalary" type="number" min="1" required placeholder="নতুন বেতন (SAR)" class="px-3 py-2 text-sm border rounded-xl" />' +
-        '<input name="reason" placeholder="কারণ..." class="px-3 py-2 text-sm border rounded-xl" /></div><button type="submit" class="px-4 py-2 rounded-xl bg-emerald-900 text-white text-xs font-semibold">রিকোয়েস্ট পাঠান</button></form>';
-      const pendingSal = state.salaryRequests.filter(function(r) { return r.status === 'pending'; });
+      const workerOptions = state.workers.map(function(w) {
+        return '<option value="' + escapeAttr(w.id) + '">' + escapeAttr(w.name) + ' (' + escapeAttr(w.id) + ')</option>';
+      }).join('');
+      const reqForm = isStaff
+        ? '<form onsubmit="requestSalaryChange(event)" class="bg-white rounded-2xl border border-slate-200 p-4 space-y-3"><h3 class="font-bold text-sm">বেতন পরিবর্তনের রিকোয়েস্ট</h3><div class="grid sm:grid-cols-3 gap-2.5">' +
+            '<select name="workerId" class="px-3 py-2 text-sm border rounded-xl">' + workerOptions + '</select>' +
+            '<input name="newSalary" type="number" min="1" required placeholder="নতুন বেতন (SAR)" class="px-3 py-2 text-sm border rounded-xl" />' +
+            '<input name="reason" placeholder="কারণ..." class="px-3 py-2 text-sm border rounded-xl" /></div><button type="submit" class="px-4 py-2 rounded-xl bg-emerald-900 text-white text-xs font-semibold">রিকোয়েস্ট পাঠান</button></form>'
+        : '';
+      const pendingSal = isStaff ? state.salaryRequests.filter(function(r) { return r.status === 'pending'; }) : [];
       const salPanel = pendingSal.length
         ? '<div class="bg-white rounded-2xl border border-amber-200 p-4 space-y-2.5"><h3 class="font-bold text-sm text-amber-950">Pending Salary Requests (' + pendingSal.length + ')</h3>' + pendingSal.map(function(r) {
             const btns = isAdminRole() ? '<div class="flex gap-2"><button type="button" onclick="approveSalaryRequest(\'' + escapeAttr(r.id) + '\')" class="px-3 py-1 rounded-lg bg-emerald-800 text-white text-xs font-semibold">Approve</button><button type="button" onclick="rejectSalaryRequest(\'' + escapeAttr(r.id) + '\')" class="px-3 py-1 rounded-lg bg-rose-600 text-white text-xs font-semibold">Reject</button></div>' : '<span class="text-xs text-amber-700 font-semibold">Admin অনুমোদনের অপেক্ষায়</span>';
