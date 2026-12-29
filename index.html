@@ -128,6 +128,7 @@
         faceSetup: 'ফেস ভেরিফিকেশন (সেলফি তুলুন)', faceDone: 'ফেস ছবি যুক্ত হয়েছে',
         fpAttend: 'ফিঙ্গারপ্রিন্ট হাজিরা',
         fpReset: 'ফিঙ্গারপ্রিন্ট রিসেট',
+        backupAttend: 'ব্যাকআপ হাজিরা (সেলফি)',
         dashboard: 'ড্যাশবোর্ড', settingsTab: 'Settings & Privacy', workersTab: 'কর্মী ও পতাকা', devTab: 'ডেভেলপার অপশন', logout: 'লগআউট',
         totalWorkers: 'মোট কর্মী', present: 'উপস্থিত', absent: 'অনুপস্থিত', advance: 'অগ্রিম', salary: 'বেতন',
         monthlyPresent: 'মাসের মোট হাজিরা', attendanceHistory: 'হাজিরা লিস্ট',
@@ -151,6 +152,7 @@
         faceSetup: 'Face Verification (Take Selfie)', faceDone: 'Face Photo Captured',
         fpAttend: 'Fingerprint Check-in',
         fpReset: 'Reset Fingerprint',
+        backupAttend: 'Backup Check-in (Selfie)',
         dashboard: 'Dashboard', settingsTab: 'Settings & Privacy', workersTab: 'Workers & Flags', devTab: 'Developer Option', logout: 'Logout',
         totalWorkers: 'Total Workers', present: 'Present', absent: 'Absent', advance: 'Advance', salary: 'Salary',
         monthlyPresent: 'Monthly Attendance', attendanceHistory: 'Attendance List',
@@ -174,6 +176,7 @@
         faceSetup: 'التحقق من الوجه (سيلفي)', faceDone: 'تم حفظ صورة الوجه',
         fpAttend: 'تحضير بالبصمة',
         fpReset: 'إعادة ضبط البصمة',
+        backupAttend: 'حضور احتياطي (سيلفي)',
         dashboard: 'الرئيسية', settingsTab: 'الإعدادات والخصوصية', workersTab: 'العمال والأعلام', devTab: 'خيار المطور', logout: 'خروج',
         totalWorkers: 'إجمالي العمال', present: 'حاضر', absent: 'غائب', advance: 'سلفة', salary: 'الراتب',
         monthlyPresent: 'حضور الشهر', attendanceHistory: 'سجل الحضور',
@@ -197,6 +200,7 @@
         faceSetup: 'چہرے کی تصدیق (سیلفی)', faceDone: 'چہرے کی تصویر محفوظ ہو گئی',
         fpAttend: 'فنگر پرنٹ حاضری',
         fpReset: 'فنگر پرنٹ ری سیٹ',
+        backupAttend: 'بیک اپ حاضری (سیلفی)',
         dashboard: 'ڈیش بورڈ', settingsTab: 'سیٹنگز اور پرائیویسی', workersTab: 'ورکرز اور جھنڈے', devTab: 'ڈیولپر آپشن', logout: 'لاگ آؤٹ',
         totalWorkers: 'کل ورکرز', present: 'حاضر', absent: 'غیر حاضر', advance: 'ایڈوانس', salary: 'تنخواہ',
         monthlyPresent: 'ماہانہ حاضری', attendanceHistory: 'حاضری لسٹ',
@@ -240,7 +244,7 @@
       crypto.getRandomValues(challenge);
       const userId = new Uint8Array(16);
       crypto.getRandomValues(userId);
-      const opts = {
+      return {
         challenge: challenge,
         rp: { name: 'ABU SAYED NURSERY' },
         user: {
@@ -253,25 +257,22 @@
           { type: 'public-key', alg: -257 }
         ],
         authenticatorSelection: {
-          authenticatorAttachment: 'platform',
           requireResidentKey: false,
-          userVerification: 'required'
+          userVerification: 'preferred'
         },
         timeout: 60000
       };
-      if (window.location && window.location.hostname && window.location.hostname !== 'localhost') {
-        opts.rp.id = window.location.hostname;
-      }
-      return opts;
     }
 
     let unsubWorkers = null;
+    let unsubRequests = null;
     let state = {
       lang: 'bn', session: null, authView: 'login', activeTab: 'dashboard', nationalityFilter: 'ALL',
       selectedMonth: currentMonthKey(), devUnlocked: false, developer: Object.assign({}, DEFAULT_DEVELOPER),
       regDraft: Object.assign({}, DEFAULT_DRAFT),
       pendingOtp: null, regFingerprintId: null, regFacePhoto: '', lastRegisteredLogin: '',
-      authNotice: '', authNoticeType: 'info', attendanceNotice: '', attendanceNoticeType: 'info', workers: []
+      authNotice: '', authNoticeType: 'info', attendanceNotice: '', attendanceNoticeType: 'info',
+      workers: [], backupRequests: []
     };
 
     try {
@@ -328,12 +329,18 @@
       box.classList.toggle('hidden', !state.authNotice);
     }
 
-    function attachRealtimeWorkers() {
+    function attachRealtimeListeners() {
       if (unsubWorkers) { unsubWorkers(); unsubWorkers = null; }
+      if (unsubRequests) { unsubRequests(); unsubRequests = null; }
       if (!state.session) return;
+
       if (isWorkerRole()) {
         unsubWorkers = onSnapshot(doc(fbDb, 'workers', state.session.id), function(snap) {
           state.workers = snap.exists() ? [snap.data()] : [];
+          renderApp();
+        });
+        unsubRequests = onSnapshot(doc(fbDb, 'attendanceRequests', state.session.id + '_' + todayDateKey()), function(snap) {
+          state.backupRequests = snap.exists() ? [snap.data()] : [];
           renderApp();
         });
       } else {
@@ -341,6 +348,13 @@
           const list = [];
           snap.forEach(function(d) { list.push(d.data()); });
           state.workers = list;
+          renderApp();
+        });
+        unsubRequests = onSnapshot(collection(fbDb, 'attendanceRequests'), function(snap) {
+          const list = [];
+          snap.forEach(function(d) { list.push(d.data()); });
+          list.sort(function(a, b) { return (b.createdAt || 0) - (a.createdAt || 0); });
+          state.backupRequests = list;
           renderApp();
         });
       }
@@ -417,8 +431,8 @@
       }
     };
 
-    window.handleFaceCapture = function(event) {
-      const file = event.target.files && event.target.files[0]; if (!file || !file.type || !file.type.startsWith('image/')) return;
+    function compressPhotoFile(file, callback) {
+      if (!file || !file.type || !file.type.startsWith('image/')) return;
       const reader = new FileReader();
       reader.onload = function() {
         const img = new Image();
@@ -427,12 +441,20 @@
           const ctx = canvas.getContext('2d'), scale = Math.max(size / img.width, size / img.height);
           const w = img.width * scale, h = img.height * scale;
           ctx.fillStyle = '#064e3b'; ctx.fillRect(0, 0, size, size); ctx.drawImage(img, (size - w) / 2, (size - h) / 2, w, h);
-          state.regFacePhoto = canvas.toDataURL('image/jpeg', 0.72);
-          setNotice('ফেস ছবি যুক্ত হয়েছে।', 'success'); renderApp();
+          callback(canvas.toDataURL('image/jpeg', 0.72));
         };
         img.src = reader.result;
       };
       reader.readAsDataURL(file);
+    }
+
+    window.handleFaceCapture = function(event) {
+      const file = event.target.files && event.target.files[0];
+      compressPhotoFile(file, function(dataUrl) {
+        state.regFacePhoto = dataUrl;
+        setNotice('ফেস ছবি যুক্ত হয়েছে।', 'success');
+        renderApp();
+      });
     };
 
     window.handleLogin = async function(e) {
@@ -451,10 +473,10 @@
         const profile = uSnap.exists() ? uSnap.data() : { id: cred.user.uid, name: cred.user.email, role: 'Worker', nationality: 'BD', verified: false };
         const safeRole = (profile.role === 'Admin' || profile.role === 'Foreman') ? profile.role : 'Worker';
         if (cred.user.emailVerified && profile.verified === false) {
-          await updateDoc(doc(fbDb, 'users', cred.user.uid), { verified: true });
+          await updateDoc(doc(fbDb, 'users', cred.user.uid), { verified: true, emailVerified: true });
           profile.verified = true;
         }
-        if (profile.verified === false) {
+        if (profile.verified === false && !cred.user.emailVerified) {
           setNotice('ইমেইল ভেরিফিকেশন বাকি আছে। ইনবক্স/স্প্যাম চেক করে লিংকে ক্লিক করুন।', 'error');
           renderApp();
           return;
@@ -469,7 +491,7 @@
           phone: profile.phone || '',
           emailVerified: Boolean(cred.user.emailVerified)
         };
-        state.activeTab = 'dashboard'; setNotice('', 'info'); setAttendanceNotice('', 'info'); attachRealtimeWorkers(); renderApp();
+        state.activeTab = 'dashboard'; setNotice('', 'info'); setAttendanceNotice('', 'info'); attachRealtimeListeners(); renderApp();
       } catch (err) { setNotice('Login failed: ' + (err.message || 'Invalid credentials'), 'error'); renderApp(); }
     };
 
@@ -491,7 +513,7 @@
         syncAuthNoticeOnly();
         return;
       }
-      if (!state.regFingerprintId || !state.regFacePhoto) { setNotice('Failed: Fingerprint & Face Photo required.', 'error'); syncAuthNoticeOnly(); return; }
+      if (!state.regFacePhoto) { setNotice('Failed: Face Photo required.', 'error'); syncAuthNoticeOnly(); return; }
       const assignedRole = (role === 'Admin' || role === 'Foreman') && approval === MASTER_APPROVAL_CODE ? role : 'Worker';
       try {
         const cred = await createUserWithEmailAndPassword(fbAuth, email, pw);
@@ -499,11 +521,11 @@
         await setDoc(doc(fbDb, 'users', cred.user.uid), {
           uid: cred.user.uid, id: id, name: name, role: assignedRole, nationality: nationality,
           phone: phone, email: email, verified: false, emailVerified: false,
-          fingerprintId: state.regFingerprintId, facePhoto: state.regFacePhoto
+          fingerprintId: state.regFingerprintId || null, facePhoto: state.regFacePhoto
         });
         await setDoc(doc(fbDb, 'workers', id), {
           id: id, uid: cred.user.uid, name: name, nationality: nationality, phone: phone,
-          salary: 1600, present: false, advance: 0, fingerprintId: state.regFingerprintId,
+          salary: 1600, present: false, advance: 0, fingerprintId: state.regFingerprintId || null,
           facePhoto: state.regFacePhoto, attendanceRecords: {}
         });
         state.pendingOtp = null; state.regFingerprintId = null; state.regFacePhoto = ''; state.lastRegisteredLogin = email;
@@ -528,7 +550,7 @@
       if (!user) return;
       try {
         await sendEmailVerification(user);
-        setAttendanceNotice('ভেরিফিকেশন ইমেইল পাঠানো হয়েছে (' + user.email + ')। লিংকে ক্লিক করে আবার রিসেট চাপুন।', 'info');
+        setAttendanceNotice('ভেরিফিকেশন ইমেইল পাঠানো হয়েছে (' + user.email + ')। লিংকে ক্লিক করে আবার রিসেট/ব্যাকআপ হাজিরা চাপুন।', 'info');
         renderApp();
       } catch (err) {
         setAttendanceNotice('ভেরিফিকেশন ইমেইল পাঠানো যায়নি: ' + (err.code || err.message), 'error');
@@ -545,7 +567,7 @@
         await user.reload();
         if (!user.emailVerified) {
           await sendEmailVerification(user);
-          setAttendanceNotice('ফিঙ্গারপ্রিন্ট রিসেটের আগে ইমেইল ভেরিফিকেশন প্রয়োজন। ' + user.email + '-এ ভেরিফিকেশন লিংক পাঠানো হয়েছে; লিংক ভেরিফাই করে আবার চাপুন।', 'error');
+          setAttendanceNotice('ফিঙ্গারপ্রিন্ট রিসেটের আগে ইমেইল ভেরিফিকেশন প্রয়োজন। ' + user.email + '-এ ভেরিফিকেশন লিংক পাঠানো হয়েছে।', 'error');
           renderApp();
           return;
         }
@@ -556,7 +578,7 @@
       }
 
       if (!window.PublicKeyCredential || !navigator.credentials || !navigator.credentials.create) {
-        setAttendanceNotice('এই ব্রাউজারে WebAuthn ফিঙ্গারপ্রিন্ট সাপোর্ট নেই।', 'error');
+        setAttendanceNotice('এই ব্রাউজারে WebAuthn ফিঙ্গারপ্রিন্ট সাপোর্ট নেই। অন্য ফোন থেকে ব্যাকআপ হাজিরা (সেলফি) দিন।', 'error');
         renderApp();
         return;
       }
@@ -568,7 +590,7 @@
         });
       } catch (waErr) {
         const waCode = waErr && waErr.name ? waErr.name : 'WebAuthnError';
-        setAttendanceNotice('ফিঙ্গারপ্রিন্ট রিসেট বাতিল বা ব্যর্থ হয়েছে (' + waCode + ')।', 'error');
+        setAttendanceNotice('ফিঙ্গারপ্রিন্ট রিসেট বাতিল বা ব্যর্থ হয়েছে (' + waCode + ')। প্রয়োজনে ব্যাকআপ হাজিরা (সেলফি) পাঠান।', 'error');
         renderApp();
         return;
       }
@@ -582,9 +604,7 @@
       const newFp = bytesToBase64(cred.rawId);
       try {
         await updateDoc(doc(fbDb, 'workers', w.id), { fingerprintId: newFp });
-        try {
-          await updateDoc(doc(fbDb, 'users', user.uid), { fingerprintId: newFp, verified: true, emailVerified: true });
-        } catch (userDbErr) {}
+        try { await updateDoc(doc(fbDb, 'users', user.uid), { fingerprintId: newFp, verified: true, emailVerified: true }); } catch (e) {}
         state.session.emailVerified = true;
         setAttendanceNotice('ইমেইল ভেরিফাইড — নতুন ফিঙ্গারপ্রিন্ট রিসেট ও সেভ হয়েছে।', 'success');
         renderApp();
@@ -600,7 +620,7 @@
 
       const storedFp = String(w.fingerprintId || '');
       if (!storedFp || storedFp.indexOf('SIM-FP-') === 0) {
-        setAttendanceNotice('আগে ইমেইল ভেরিফাই করে ফিঙ্গারপ্রিন্ট রিসেট/সেট করুন।', 'error');
+        setAttendanceNotice('এই ডিভাইসে ফিঙ্গারপ্রিন্ট সেট নেই। ইমেইল ভেরিফাই করে রিসেট করুন বা ব্যাকআপ হাজিরা (সেলফি) পাঠান।', 'error');
         renderApp();
         return;
       }
@@ -614,16 +634,14 @@
       try {
         const challenge = new Uint8Array(32);
         crypto.getRandomValues(challenge);
-        const getOpts = {
-          challenge: challenge,
-          allowCredentials: [{ id: base64ToBytes(storedFp), type: 'public-key' }],
-          userVerification: 'required',
-          timeout: 60000
-        };
-        if (window.location && window.location.hostname && window.location.hostname !== 'localhost') {
-          getOpts.rpId = window.location.hostname;
-        }
-        const cred = await navigator.credentials.get({ publicKey: getOpts });
+        const cred = await navigator.credentials.get({
+          publicKey: {
+            challenge: challenge,
+            allowCredentials: [{ id: base64ToBytes(storedFp), type: 'public-key' }],
+            userVerification: 'required',
+            timeout: 60000
+          }
+        });
 
         const returnedId = cred && cred.rawId ? bytesToBase64(cred.rawId) : '';
         if (!returnedId || returnedId !== storedFp) {
@@ -642,6 +660,90 @@
         setAttendanceNotice('ফিঙ্গারপ্রিন্ট ম্যাচ করেনি' + errCode, 'error');
         renderApp();
       }
+    };
+
+    window.handleBackupSelfieCapture = async function(event, workerId) {
+      const file = event.target.files && event.target.files[0];
+      event.target.value = '';
+      if (!file) return;
+
+      const user = fbAuth.currentUser;
+      const w = state.workers.find(function(x) { return x.id === workerId; });
+      if (!user || !w) return;
+
+      try {
+        await user.reload();
+      } catch (e) {}
+
+      if (!user.emailVerified) {
+        await sendVerificationForReset();
+        return;
+      }
+
+      const dateKey = todayDateKey();
+      const existingStatus = (w.attendanceRecords && w.attendanceRecords[dateKey]) || '';
+      if (existingStatus === 'present') {
+        setAttendanceNotice('আজকের (' + dateKey + ') হাজিরা ইতিমধ্যে উপস্থিত হিসেবে জমা আছে।', 'info');
+        renderApp();
+        return;
+      }
+
+      const reqId = w.id + '_' + dateKey;
+      const existingReq = state.backupRequests.find(function(r) { return r.id === reqId; });
+      if (existingReq && existingReq.status === 'pending') {
+        setAttendanceNotice('আজকের ব্যাকআপ হাজিরা রিকোয়েস্ট ইতিমধ্যে পেন্ডিং আছে।', 'info');
+        renderApp();
+        return;
+      }
+
+      compressPhotoFile(file, async function(selfieDataUrl) {
+        try {
+          await setDoc(doc(fbDb, 'attendanceRequests', reqId), {
+            id: reqId,
+            workerId: w.id,
+            uid: user.uid,
+            name: w.name,
+            date: dateKey,
+            email: user.email,
+            emailVerified: true,
+            selfiePhoto: selfieDataUrl,
+            status: 'pending',
+            reason: '',
+            createdAt: Date.now()
+          });
+          state.session.emailVerified = true;
+          setAttendanceNotice('ইমেইল ভেরিফাইড — সেলফি ব্যাকআপ হাজিরা পাঠানো হয়েছে (Admin/Foreman অনুমোদনের অপেক্ষায়)।', 'success');
+          renderApp();
+        } catch (err) {
+          setAttendanceNotice('ব্যাকআপ হাজিরা পাঠানো যায়নি: ' + (err.code || err.message), 'error');
+          renderApp();
+        }
+      });
+    };
+
+    window.approveBackupAttendance = async function(reqId, workerId, dateKey) {
+      if (!state.session || isWorkerRole()) return;
+      const w = state.workers.find(function(x) { return x.id === workerId; });
+      const records = Object.assign({}, (w && w.attendanceRecords) || {});
+      records[dateKey] = 'present';
+      await updateDoc(doc(fbDb, 'workers', workerId), { present: true, attendanceRecords: records });
+      await updateDoc(doc(fbDb, 'attendanceRequests', reqId), {
+        status: 'approved',
+        approvedBy: state.session.id,
+        approvedAt: Date.now()
+      });
+    };
+
+    window.rejectBackupAttendance = async function(reqId) {
+      if (!state.session || isWorkerRole()) return;
+      const noteEl = document.getElementById('reject-reason-' + reqId);
+      const reason = (noteEl && noteEl.value || '').trim() || 'সেলফি/তথ্য মেলেনি';
+      await updateDoc(doc(fbDb, 'attendanceRequests', reqId), {
+        status: 'rejected',
+        reason: reason,
+        rejectedBy: state.session.id,
+        rejectedAt: Date.now()
+      });
     };
 
     window.toggleAttendance = async function(id) {
@@ -698,7 +800,8 @@
     window.resetDeveloperProfile = function() { state.developer = Object.assign({}, DEFAULT_DEVELOPER); saveLocalPrefs(); renderApp(); };
     window.logoutApp = async function() {
       if (unsubWorkers) { unsubWorkers(); unsubWorkers = null; }
-      state.session = null; state.workers = []; setAttendanceNotice('', 'info');
+      if (unsubRequests) { unsubRequests(); unsubRequests = null; }
+      state.session = null; state.workers = []; state.backupRequests = []; setAttendanceNotice('', 'info');
       await signOut(fbAuth);
       renderApp();
     };
@@ -738,6 +841,7 @@
       const month = state.selectedMonth || currentMonthKey();
       const entries = Object.keys(records).filter(function(k) { return k.indexOf(month) === 0; }).sort().reverse();
       const monthPresent = entries.filter(function(k) { return records[k] === 'present'; }).length;
+      const todayReq = state.backupRequests.find(function(r) { return r.id === w.id + '_' + todayDateKey(); });
       const listHtml = entries.length
         ? '<ul class="divide-y divide-slate-100 text-sm">' + entries.map(function(k) {
             const ok = records[k] === 'present';
@@ -754,8 +858,12 @@
       const verifyBadge = state.session.emailVerified
         ? '<span class="text-[11px] px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-semibold">Email Verified</span>'
         : '<button type="button" onclick="sendVerificationForReset()" class="text-[11px] px-2.5 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200 font-semibold">ইমেইল ভেরিফাই করুন</button>';
+      const backupStatusHtml = todayReq
+        ? '<div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-3 text-xs"><div class="flex items-center gap-2.5">' + (todayReq.selfiePhoto ? '<img src="' + escapeAttr(todayReq.selfiePhoto) + '" class="w-10 h-10 rounded-lg object-cover border" />' : '') + '<div><div class="font-semibold">আজকের ব্যাকআপ হাজিরা (' + escapeAttr(todayReq.date) + ')</div><div class="text-slate-500">' + (todayReq.reason ? 'কারণ: ' + escapeAttr(todayReq.reason) : 'ইমেইল ভেরিফাইড সেলফি') + '</div></div></div><span class="px-2.5 py-1 rounded-full font-semibold ' + (todayReq.status === 'approved' ? 'bg-emerald-50 text-emerald-700' : (todayReq.status === 'rejected' ? 'bg-rose-50 text-rose-700' : 'bg-amber-50 text-amber-800')) + '">' + escapeAttr(todayReq.status) + '</span></div>'
+        : '';
       return attBanner +
-        '<section class="bg-white rounded-2xl border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-3"><div class="flex items-center gap-3">' + (w.facePhoto ? '<img src="' + escapeAttr(w.facePhoto) + '" class="w-12 h-12 rounded-xl object-cover border" />' : '') + '<div><h2 class="font-bold flex items-center gap-2">' + escapeAttr(w.name) + flagHtml(w.nationality, 'lg') + '</h2><p class="text-xs text-slate-500 flex items-center gap-2 flex-wrap"><span>ID: ' + escapeAttr(w.id) + '</span>' + verifyBadge + '</p></div></div><div class="flex flex-wrap items-center gap-2"><input type="month" value="' + escapeAttr(month) + '" onchange="setSelectedMonth(this.value)" class="px-3 py-1.5 text-xs border border-slate-300 rounded-xl" /><button type="button" onclick="fingerprintCheckIn(\'' + escapeAttr(w.id) + '\')" class="px-3.5 py-2 rounded-xl bg-emerald-900 text-white text-xs font-semibold">' + t('fpAttend') + '</button><button type="button" onclick="resetFingerprintWithEmailVerification(\'' + escapeAttr(w.id) + '\')" class="px-3.5 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold">' + t('fpReset') + '</button></div></section>' +
+        '<section class="bg-white rounded-2xl border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-3"><div class="flex items-center gap-3">' + (w.facePhoto ? '<img src="' + escapeAttr(w.facePhoto) + '" class="w-12 h-12 rounded-xl object-cover border" />' : '') + '<div><h2 class="font-bold flex items-center gap-2">' + escapeAttr(w.name) + flagHtml(w.nationality, 'lg') + '</h2><p class="text-xs text-slate-500 flex items-center gap-2 flex-wrap"><span>ID: ' + escapeAttr(w.id) + '</span>' + verifyBadge + '</p></div></div><div class="flex flex-wrap items-center gap-2"><input type="month" value="' + escapeAttr(month) + '" onchange="setSelectedMonth(this.value)" class="px-3 py-1.5 text-xs border border-slate-300 rounded-xl" /><button type="button" onclick="fingerprintCheckIn(\'' + escapeAttr(w.id) + '\')" class="px-3.5 py-2 rounded-xl bg-emerald-900 text-white text-xs font-semibold">' + t('fpAttend') + '</button><label class="cursor-pointer px-3.5 py-2 rounded-xl bg-emerald-700 text-white text-xs font-semibold">' + t('backupAttend') + '<input type="file" accept="image/*" capture="user" onchange="handleBackupSelfieCapture(event, \'' + escapeAttr(w.id) + '\')" class="hidden" /></label><button type="button" onclick="resetFingerprintWithEmailVerification(\'' + escapeAttr(w.id) + '\')" class="px-3.5 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold">' + t('fpReset') + '</button></div></section>' +
+        backupStatusHtml +
         '<section class="grid grid-cols-3 gap-3"><div class="bg-white p-4 rounded-2xl border border-slate-200"><div class="text-xs text-slate-500">' + t('monthlyPresent') + '</div><div class="text-2xl font-bold text-emerald-700 mt-1">' + monthPresent + '</div></div><div class="bg-white p-4 rounded-2xl border border-slate-200"><div class="text-xs text-slate-500">' + t('salary') + '</div><div class="text-2xl font-bold mt-1">' + (w.salary || 0) + ' SAR</div></div><div class="bg-white p-4 rounded-2xl border border-slate-200"><div class="text-xs text-slate-500">' + t('advance') + '</div><div class="text-2xl font-bold text-amber-700 mt-1">' + (w.advance || 0) + ' SAR</div></div></section>' +
         '<section class="bg-white rounded-2xl border border-slate-200 p-4 space-y-2.5"><h3 class="font-bold text-sm">' + t('attendanceHistory') + ' (' + escapeAttr(month) + ')</h3>' + listHtml + '</section>';
     }
@@ -776,11 +884,22 @@
       return '<section class="bg-white rounded-2xl border border-slate-200 p-5 space-y-4" dir="ltr"><div class="flex items-center gap-4 border-b pb-4"><img src="' + escapeAttr(dev.photo || './pic5.png') + '" onerror="this.src=\'./pic1.png\';this.onerror=null;" class="w-20 h-20 rounded-2xl object-cover border" /><div><span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-900">' + t('devBadge') + '</span><h2 class="text-xl font-bold mt-1">' + escapeAttr(dev.name) + '</h2><p class="text-sm text-slate-600">' + escapeAttr(dev.role) + '</p><p class="text-xs font-semibold mt-1 flex items-center gap-2"><span>' + nationalityLabel(dev.nationality) + '</span>' + flagHtml(dev.nationality, 'lg') + '</p></div></div>' + edit + '</section>';
     }
 
+    function renderBackupRequestsPanel() {
+      const pending = state.backupRequests.filter(function(r) { return r.status === 'pending'; });
+      if (!pending.length) return '';
+      return '<div class="bg-amber-50/70 rounded-2xl border border-amber-200 p-4 space-y-3"><h3 class="font-bold text-sm text-amber-950">Pending Backup Attendance (' + pending.length + ')</h3><div class="grid sm:grid-cols-2 gap-3">' + pending.map(function(r) {
+        const w = state.workers.find(function(x) { return x.id === r.workerId; });
+        const origPhoto = w && w.facePhoto ? '<img src="' + escapeAttr(w.facePhoto) + '" class="w-12 h-12 rounded-xl object-cover border" />' : '<div class="w-12 h-12 rounded-xl bg-slate-200 flex items-center justify-center text-[10px]">No ID</div>';
+        const selfiePhoto = r.selfiePhoto ? '<img src="' + escapeAttr(r.selfiePhoto) + '" class="w-12 h-12 rounded-xl object-cover border" />' : '';
+        return '<div class="bg-white rounded-xl border border-amber-200 p-3 space-y-2.5"><div class="flex items-center justify-between gap-2"><div><div class="font-bold text-sm">' + escapeAttr(r.name) + '</div><div class="text-xs text-slate-500">ID: ' + escapeAttr(r.workerId) + ' • ' + escapeAttr(r.date) + '</div></div><span class="text-[11px] px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-semibold">Email Verified</span></div><div class="flex items-center gap-2 text-xs text-slate-500">' + origPhoto + '<span>→</span>' + selfiePhoto + '</div><div class="flex gap-2"><button type="button" onclick="approveBackupAttendance(\'' + escapeAttr(r.id) + '\', \'' + escapeAttr(r.workerId) + '\', \'' + escapeAttr(r.date) + '\')" class="px-3 py-1.5 rounded-lg bg-emerald-800 text-white text-xs font-semibold">Approve</button><input id="reject-reason-' + escapeAttr(r.id) + '" placeholder="কারণ..." class="flex-1 px-2.5 py-1.5 text-xs border rounded-lg" /><button type="button" onclick="rejectBackupAttendance(\'' + escapeAttr(r.id) + '\')" class="px-3 py-1.5 rounded-lg bg-rose-600 text-white text-xs font-semibold">Reject</button></div></div>';
+      }).join('') + '</div></div>';
+    }
+
     function renderWorkersTab() {
       const bd = state.workers.filter(function(w) { return w.nationality === 'BD'; }).length;
       const pk = state.workers.filter(function(w) { return w.nationality === 'PK'; }).length;
       const list = state.nationalityFilter === 'ALL' ? state.workers : state.workers.filter(function(w) { return w.nationality === state.nationalityFilter; });
-      return '<section class="space-y-4"><div class="flex flex-wrap gap-2 bg-white p-2.5 rounded-2xl border"><button onclick="setNationalityFilter(\'ALL\')" class="px-3.5 py-2 rounded-xl text-sm font-semibold ' + (state.nationalityFilter === 'ALL' ? 'bg-emerald-900 text-white' : 'bg-slate-100') + '">' + t('all') + ' (' + state.workers.length + ')</button><button onclick="setNationalityFilter(\'BD\')" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-semibold ' + (state.nationalityFilter === 'BD' ? 'bg-emerald-900 text-white' : 'bg-emerald-50 text-emerald-900') + '">' + flagHtml('BD') + '<span>Bangladeshi (' + bd + ')</span></button><button onclick="setNationalityFilter(\'PK\')" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-semibold ' + (state.nationalityFilter === 'PK' ? 'bg-emerald-900 text-white' : 'bg-slate-100') + '">' + flagHtml('PK') + '<span>Pakistani (' + pk + ')</span></button></div><div class="grid sm:grid-cols-2 gap-3.5">' + list.map(function(w) {
+      return '<section class="space-y-4">' + renderBackupRequestsPanel() + '<div class="flex flex-wrap gap-2 bg-white p-2.5 rounded-2xl border"><button onclick="setNationalityFilter(\'ALL\')" class="px-3.5 py-2 rounded-xl text-sm font-semibold ' + (state.nationalityFilter === 'ALL' ? 'bg-emerald-900 text-white' : 'bg-slate-100') + '">' + t('all') + ' (' + state.workers.length + ')</button><button onclick="setNationalityFilter(\'BD\')" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-semibold ' + (state.nationalityFilter === 'BD' ? 'bg-emerald-900 text-white' : 'bg-emerald-50 text-emerald-900') + '">' + flagHtml('BD') + '<span>Bangladeshi (' + bd + ')</span></button><button onclick="setNationalityFilter(\'PK\')" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-semibold ' + (state.nationalityFilter === 'PK' ? 'bg-emerald-900 text-white' : 'bg-slate-100') + '">' + flagHtml('PK') + '<span>Pakistani (' + pk + ')</span></button></div><div class="grid sm:grid-cols-2 gap-3.5">' + list.map(function(w) {
         return '<div class="bg-white rounded-2xl border p-4 space-y-3"><div class="flex items-start justify-between"><div><h3 class="font-bold flex items-center gap-2">' + escapeAttr(w.name) + flagHtml(w.nationality, 'lg') + '</h3><p class="text-xs text-slate-500">ID: ' + escapeAttr(w.id) + ' • ' + escapeAttr(w.phone) + '</p></div><span class="text-xs font-semibold px-2.5 py-1 rounded-full ' + (w.present ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700') + '">' + (w.present ? t('present') : t('absent')) + '</span></div><div class="grid grid-cols-2 gap-2 text-xs bg-slate-50 p-2.5 rounded-xl"><div>' + t('salary') + ': <strong>' + w.salary + ' SAR</strong></div><div>' + t('advance') + ': <strong>' + (w.advance || 0) + ' SAR</strong></div></div><div class="flex flex-wrap gap-2"><button onclick="toggleAttendance(\'' + escapeAttr(w.id) + '\')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-white">' + t('attendance') + '</button><input id="adv-' + escapeAttr(w.id) + '" type="number" min="1" placeholder="SAR" class="w-20 px-2 py-1.5 text-xs border rounded-lg" /><button onclick="addAdvance(\'' + escapeAttr(w.id) + '\')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-700 text-white">' + t('advance') + '</button></div></div>';
       }).join('') + '</div><form onsubmit="addWorker(event)" class="bg-white rounded-2xl border p-4 grid sm:grid-cols-5 gap-2.5"><input name="id" placeholder="Auto ID" class="px-3 py-2 text-sm border rounded-xl" /><input name="name" required placeholder="' + t('namePh') + '" class="px-3 py-2 text-sm border rounded-xl" /><select name="nationality" class="px-3 py-2 text-sm border rounded-xl"><option value="BD">Bangladeshi</option><option value="PK">Pakistani</option></select><input name="phone" placeholder="' + t('phonePh') + '" class="px-3 py-2 text-sm border rounded-xl" /><div class="flex gap-2"><input name="salary" type="number" placeholder="' + t('salary') + '" class="w-full px-3 py-2 text-sm border rounded-xl" /><button type="submit" class="px-3.5 py-2 rounded-xl bg-emerald-900 text-white text-sm font-semibold">' + t('add') + '</button></div></form></section>';
     }
@@ -834,7 +953,7 @@
         const p = uSnap.exists() ? uSnap.data() : { id: user.uid, name: user.email, role: 'Worker', nationality: 'BD', phone: '', verified: false };
         const safeRole = (p.role === 'Admin' || p.role === 'Foreman') ? p.role : 'Worker';
         if (user.emailVerified && p.verified === false) {
-          await updateDoc(doc(fbDb, 'users', user.uid), { verified: true });
+          await updateDoc(doc(fbDb, 'users', user.uid), { verified: true, emailVerified: true });
           p.verified = true;
         }
         if (p.verified === false && !user.emailVerified) {
@@ -846,7 +965,7 @@
             nationality: p.nationality || 'BD', email: user.email, phone: p.phone || '',
             emailVerified: Boolean(user.emailVerified)
           };
-          attachRealtimeWorkers();
+          attachRealtimeListeners();
         }
       } else {
         state.session = null;
