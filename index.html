@@ -171,6 +171,7 @@
         faceSetup: 'ফেস ভেরিফিকেশন (সেলফি তুলুন)', faceDone: 'ফেস ছবি যুক্ত হয়েছে',
         fpAttend: 'ফিঙ্গারপ্রিন্ট হাজিরা', fpReset: 'ফিঙ্গারপ্রিন্ট রিসেট', backupAttend: 'ব্যাকআপ হাজিরা (সেলফি)',
         photoReqBtn: 'প্রোফাইল ফটো বদলান',
+        ownPhotoBtn: 'নিজের ছবি বদলান',
         dashboard: 'ড্যাশবোর্ড', todayAttendanceTab: 'আজকের হাজিরা', monthlyTab: 'মাসভিত্তিক হাজিরা', settingsTab: 'Settings & Privacy', workersTab: 'কর্মী ও পতাকা', devTab: 'ডেভেলপার অপশন', logout: 'লগআউট',
         attendanceSubTab: 'হাজিরা হিস্টোরি', advanceSubTab: 'অগ্রিম হিস্টোরি', salaryTab: 'বেতন ও হিসাব',
         totalWorkers: 'মোট কর্মী', present: 'উপস্থিত', absent: 'অনুপস্থিত', advance: 'অগ্রিম', salary: 'বেতন',
@@ -197,6 +198,7 @@
         fpSetup: 'Register Fingerprint', fpDone: 'Fingerprint Registered', faceSetup: 'Face Verification (Take Selfie)', faceDone: 'Face Photo Captured',
         fpAttend: 'Fingerprint Check-in', fpReset: 'Reset Fingerprint', backupAttend: 'Backup Check-in (Selfie)',
         photoReqBtn: 'Request Photo Change',
+        ownPhotoBtn: 'Change Own Photo',
         dashboard: 'Dashboard', todayAttendanceTab: "Today's Attendance", monthlyTab: 'Monthly Attendance', settingsTab: 'Settings & Privacy', workersTab: 'Workers & Flags', devTab: 'Developer Option', logout: 'Logout',
         attendanceSubTab: 'Attendance History', advanceSubTab: 'Advance History', salaryTab: 'Salary & Ledger',
         totalWorkers: 'Total Workers', present: 'Present', absent: 'Absent', advance: 'Advance', salary: 'Salary',
@@ -223,6 +225,7 @@
         fpSetup: 'تسجيل البصمة', fpDone: 'تم تسجيل البصمة', faceSetup: 'التحقق من الوجه (سيلفي)', faceDone: 'تم حفظ صورة الوجه',
         fpAttend: 'تحضير بالبصمة', fpReset: 'إعادة ضبط البصمة', backupAttend: 'حضور احتياطي (سيلفي)',
         photoReqBtn: 'طلب تغيير الصورة',
+        ownPhotoBtn: 'تغيير صورتي',
         dashboard: 'الرئيسية', todayAttendanceTab: 'حضور اليوم', monthlyTab: 'الحضور الشهري', settingsTab: 'الإعدادات والخصوصية', workersTab: 'العمال والأعلام', devTab: 'خيار المطور', logout: 'خروج',
         attendanceSubTab: 'سجل الحضور', advanceSubTab: 'سجل السلف', salaryTab: 'الرواتب والسجل',
         totalWorkers: 'إجمالي العمال', present: 'حاضر', absent: 'غائب', advance: 'سلفة', salary: 'الراتب',
@@ -249,6 +252,7 @@
         fpSetup: 'فنگر پرنٹ رجسٹر کریں', fpDone: 'فنگر پرنٹ محفوظ ہو گیا', faceSetup: 'چہرے کی تصدیق (سیلفی)', faceDone: 'چہرے کی تصویر محفوظ ہو گئی',
         fpAttend: 'فنگر پرنٹ حاضری', fpReset: 'فنگر پرنٹ ری سیٹ', backupAttend: 'بیک اپ حاضری (سیلفی)',
         photoReqBtn: 'پروفائل فوٹو تبدیل کریں',
+        ownPhotoBtn: 'اپنی تصویر بدلیں',
         dashboard: 'ڈیش بورڈ', todayAttendanceTab: 'آج کی حاضری', monthlyTab: 'ماہانہ حاضری', settingsTab: 'سیٹنگز اور پرائیویسی', workersTab: 'ورکرز اور جھنڈے', devTab: 'ڈیولپر آپشن', logout: 'لاگ آؤٹ',
         attendanceSubTab: 'حاضری ہسٹری', advanceSubTab: 'ایڈوانس ہسٹری', salaryTab: 'تنخواہ اور کھاتہ',
         totalWorkers: 'کل ورکرز', present: 'حاضر', absent: 'غیر حاضر', advance: 'ایڈوانس', salary: 'تنخواہ',
@@ -801,8 +805,7 @@
     window.registerFingerprintForSignup = async function() {
       try {
         if (!window.PublicKeyCredential || !navigator.credentials || !navigator.credentials.create) {
-          state.regFingerprintId = null; setNotice('এই ব্রাউজারে WebAuthn ফিঙ্গারপ্রিন্ট সাপোর্ট নেই।', 'error'); renderApp(); return;
-        }
+          state.regFingerprintId = null; setNotice('এই ব্রাউজারে WebAuthn ফিঙ্গারপ্রিন্ট সাপোর্ট নেই।', 'error'); renderApp(); return; }
         const cred = await navigator.credentials.create({ publicKey: buildWebAuthnCreateOptions(state.regDraft.id || 'nursery-worker', state.regDraft.name || 'Nursery Worker') });
         if (!cred || !cred.rawId) { state.regFingerprintId = null; setNotice('ফিঙ্গারপ্রিন্ট রেজিস্টার করা যায়নি।', 'error'); renderApp(); return; }
         state.regFingerprintId = bytesToBase64(cred.rawId); setNotice('ফিঙ্গারপ্রিন্ট রেজিস্টার হয়েছে।', 'success'); renderApp();
@@ -831,6 +834,32 @@
     window.handleFaceCapture = function(event) {
       const file = event.target.files && event.target.files[0];
       compressPhotoFile(file, function(dataUrl) { state.regFacePhoto = dataUrl; setNotice('ফেস ছবি যুক্ত হয়েছে।', 'success'); renderApp(); });
+    };
+
+    // শুধুমাত্র Foreman/Admin নিজের ছবি নিজে চেঞ্জ করতে পারবে; কর্মীর ছবি সরাসরি পাল্টাবে না।
+    window.staffUpdateOwnPhoto = async function(event) {
+      const file = event.target.files && event.target.files[0];
+      event.target.value = '';
+      if (!file || !state.session || !isForemanOrAdminRole()) return;
+
+      const myId = state.session.id;
+      const myUid = state.session.uid;
+      const me = state.workers.find(function(x) { return x.id === myId; });
+
+      compressPhotoFile(file, async function(photoDataUrl) {
+        try {
+          await ensureStaffWorkerDoc(state.session, me || {});
+          await updateDoc(doc(fbDb, 'workers', myId), { facePhoto: photoDataUrl });
+          if (myUid) {
+            await updateDoc(doc(fbDb, 'users', myUid), { facePhoto: photoDataUrl });
+          }
+          setAttendanceNotice('আপনার নিজের প্রোফাইল ফটো আপডেট হয়েছে।', 'success');
+          renderApp();
+        } catch (err) {
+          setAttendanceNotice('নিজের ফটো আপডেট যায়নি: ' + (err.code || err.message), 'error');
+          renderApp();
+        }
+      });
     };
 
     window.handleProfilePhotoRequestUpload = async function(event, workerId) {
@@ -973,8 +1002,7 @@
         if (!user.emailVerified) { await sendEmailVerification(user); setAttendanceNotice('ফিঙ্গারপ্রিন্ট রিসেটের আগে ইমেইল ভেরিফিকেশন প্রয়োজন। ' + user.email + '-এ ভেরিফিকেশন লিংক পাঠানো হয়েছে।', 'error'); renderApp(); return; }
       } catch (authErr) { setAttendanceNotice('ইমেইল যাচাই করা যায়নি: ' + (authErr.code || authErr.message), 'error'); renderApp(); return; }
       if (!window.PublicKeyCredential || !navigator.credentials || !navigator.credentials.create) {
-        setAttendanceNotice('এই ব্রাউজারে WebAuthn ফিঙ্গারপ্রিন্ট সাপোর্ট নেই। অন্য ফোন থেকে ব্যাকআপ হাজিরা (সেলফি) দিন।', 'error'); renderApp(); return;
-      }
+        setAttendanceNotice('এই ব্রাউজারে WebAuthn ফিঙ্গারপ্রিন্ট সাপোর্ট নেই। অন্য ফোন থেকে ব্যাকআপ হাজিরা (সেলফি) দিন।', 'error'); renderApp(); return; }
       let cred = null;
       try { cred = await navigator.credentials.create({ publicKey: buildWebAuthnCreateOptions(workerId || user.uid, targetName) }); }
       catch (waErr) { setAttendanceNotice('ফিঙ্গারপ্রিন্ট রিসেট বাতিল বা ব্যর্থ হয়েছে (' + (waErr && waErr.name ? waErr.name : 'WebAuthnError') + ')। প্রয়োজনে ব্যাকআপ হাজিরা (সেলফি) পাঠান।', 'error'); renderApp(); return; }
@@ -1286,7 +1314,7 @@
         : '';
       const photoBtn = isWorkerRole()
         ? '<label class="cursor-pointer px-3.5 py-2 rounded-xl bg-amber-600 text-white text-xs font-semibold">' + t('photoReqBtn') + '<input type="file" accept="image/*" onchange="handleProfilePhotoRequestUpload(event, \'' + escapeAttr(me.id) + '\')" class="hidden" /></label>'
-        : '';
+        : '<label class="cursor-pointer px-3.5 py-2 rounded-xl bg-emerald-800 text-white text-xs font-semibold">' + t('ownPhotoBtn') + '<input type="file" accept="image/*" onchange="staffUpdateOwnPhoto(event)" class="hidden" /></label>';
 
       return '<section class="bg-white rounded-2xl border border-emerald-200 p-4 space-y-3">' +
         '<div class="flex flex-wrap items-center justify-between gap-3">' +
@@ -1330,7 +1358,9 @@
         : '<div class="w-12 h-12 rounded-xl bg-emerald-900 text-white font-bold flex items-center justify-center text-sm shrink-0">' + escapeAttr((w.name || '?').slice(0, 1)) + '</div>';
       const workerPhotoUploadBtn = isWorkerRole()
         ? '<label class="cursor-pointer px-3.5 py-2 rounded-xl bg-amber-600 text-white text-xs font-semibold">' + (pendingPhotoReq ? 'ফটো পেন্ডিং...' : t('photoReqBtn')) + '<input type="file" accept="image/*" onchange="handleProfilePhotoRequestUpload(event, \'' + escapeAttr(w.id) + '\')" class="hidden" /></label>'
-        : '';
+        : (w.id === state.session.id
+          ? '<label class="cursor-pointer px-3.5 py-2 rounded-xl bg-emerald-800 text-white text-xs font-semibold">' + t('ownPhotoBtn') + '<input type="file" accept="image/*" onchange="staffUpdateOwnPhoto(event)" class="hidden" /></label>'
+          : '');
       return attBanner +
         '<section class="bg-white rounded-2xl border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-3"><div class="flex items-center gap-3">' + avatarBox + '<div><h2 class="font-bold flex items-center gap-2"><button type="button" onclick="toggleQuickWorkerInfo(\'' + escapeAttr(w.id) + '\')" class="hover:underline text-left">' + escapeAttr(w.name) + '</button>' + flagHtml(w.nationality, 'lg') + '</h2><p class="text-xs text-slate-500 flex items-center gap-2 flex-wrap"><span>ID: ' + escapeAttr(w.id) + '</span>' + verifyBadge + '</p>' + renderQuickWorkerInfoBox(w) + '</div></div><div class="flex flex-wrap items-center gap-2">' + staffPicker + '<input type="month" value="' + escapeAttr(month) + '" onchange="setSelectedMonth(this.value)" class="px-3 py-1.5 text-xs border border-slate-300 rounded-xl" /><button type="button" onclick="fingerprintCheckIn(\'' + escapeAttr(w.id) + '\')" class="px-3.5 py-2 rounded-xl bg-emerald-900 text-white text-xs font-semibold">' + t('fpAttend') + '</button><label class="cursor-pointer px-3.5 py-2 rounded-xl bg-emerald-700 text-white text-xs font-semibold">' + t('backupAttend') + '<input type="file" accept="image/*" capture="user" onchange="handleBackupSelfieCapture(event, \'' + escapeAttr(w.id) + '\')" class="hidden" /></label>' + workerPhotoUploadBtn + '<button type="button" onclick="resetFingerprintWithEmailVerification(\'' + escapeAttr(w.id) + '\')" class="px-3.5 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold">' + t('fpReset') + '</button></div></section>' +
         backupStatusHtml + photoStatusHtml +
