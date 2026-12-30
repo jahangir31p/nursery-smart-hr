@@ -12,15 +12,21 @@
     .flag-svg { width: 22px; height: 15px; border-radius: 2px; object-fit: cover; flex-shrink: 0; box-shadow: 0 0 0 1px rgba(0,0,0,.15); }
     .flag-sm { width: 16px; height: 11px; border-radius: 2px; object-fit: cover; flex-shrink: 0; box-shadow: 0 0 0 1px rgba(0,0,0,.15); }
     .flag-lg { width: 28px; height: 19px; border-radius: 3px; object-fit: cover; flex-shrink: 0; box-shadow: 0 0 0 1px rgba(0,0,0,.15); }
+    .ticker-viewport {
+      position: relative;
+      flex: 1;
+      overflow: hidden;
+      min-width: 0;
+    }
     @keyframes tickerRtl {
-      0% { transform: translateX(100%); }
-      100% { transform: translateX(-100%); }
+      0% { transform: translate3d(100%, 0, 0); }
+      100% { transform: translate3d(-100%, 0, 0); }
     }
     .ticker-track {
       display: inline-block;
       white-space: nowrap;
-      padding-inline-start: 100%;
-      animation: tickerRtl 20s linear infinite;
+      will-change: transform;
+      animation: tickerRtl 12s linear infinite;
     }
     .ticker-track:hover { animation-play-state: paused; }
   </style>
@@ -801,7 +807,7 @@
     }
 
     function getHomeMenuItems(workerMode) {
-      return workerMode
+      const base = workerMode
         ? [
             { tab: 'todayAttendance', icon: '📅', label: t('todayAttendanceTab') },
             { tab: 'monthly', icon: '🗓️', label: t('monthlyTab') },
@@ -813,9 +819,9 @@
             { tab: 'workers', icon: '👥', label: t('workersTab') },
             { tab: 'monthly', icon: '🗓️', label: t('monthlyTab') },
             { tab: 'salary', icon: '💰', label: t('salaryTab') },
-            { tab: 'settings', icon: '⚙️', label: t('settingsTab') },
-            { tab: 'developer', icon: '🛠️', label: t('devTab') }
+            { tab: 'settings', icon: '⚙️', label: t('settingsTab') }
           ];
+      return base.concat([{ tab: 'developer', icon: '🛠️', label: t('devTab') }]);
     }
 
     function getDrawerItems(workerMode) {
@@ -1383,7 +1389,7 @@
       return '<section class="bg-white rounded-2xl border border-emerald-200 p-3.5 space-y-1.5">' +
         '<div class="flex items-center gap-2 border-b border-emerald-100 pb-1.5 overflow-hidden" dir="ltr">' +
           '<span class="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-900 shrink-0"><span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>' + t('liveLabel') + ':</span>' +
-          '<div class="flex-1 overflow-hidden text-xs sm:text-sm font-semibold text-emerald-950">' +
+          '<div class="ticker-viewport text-xs sm:text-sm font-semibold text-emerald-950">' +
             '<span id="liveLineText" class="ticker-track">' + escapeAttr(headline) + '</span>' +
           '</div>' +
         '</div>' + editor +
@@ -1829,8 +1835,8 @@
           else if (state.activeTab === 'monthly') pageContent = renderMonthlyAttendanceTab();
           else if (state.activeTab === 'salary') pageContent = renderSalaryTab();
           else if (state.activeTab === 'settings') pageContent = renderSettingsTab();
-          else if (workerMode) pageContent = renderWorkerDashboard();
           else if (state.activeTab === 'developer') pageContent = renderDeveloperTab();
+          else if (workerMode) pageContent = renderWorkerDashboard();
           else if (state.activeTab === 'workers') pageContent = renderWorkersTab();
           body = renderSubPageHeader(getTabTitle(state.activeTab)) + pageContent;
         }
