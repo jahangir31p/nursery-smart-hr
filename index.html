@@ -181,7 +181,8 @@
         pendingLabel: 'পেন্ডিং', approvedLabel: 'Approved', rejectedLabel: 'Not Approved', absentLabel: 'অনুপস্থিত',
         shiftMorning: 'সকালের ডিউটি চলছে', shiftAfternoon: 'বিকেলের ডিউটি চলছে', shiftBreak: 'বিরতির সময়', shiftNight: 'বিশ্রামের সময়',
         liveStatsFmt: '{present}/{total} উপস্থিত • {pending} পেন্ডিং • {absent} অনুপস্থিত',
-        myAttendanceTitle: 'আমার নিজস্ব হাজিরা'
+        myAttendanceTitle: 'আমার নিজস্ব হাজিরা',
+        backBtn: 'ব্যাক', homeBtn: 'হোম'
       },
       en: {
         subtitle: 'Nursery Smart HR • Makkah Al Principality',
@@ -207,7 +208,8 @@
         pendingLabel: 'Pending', approvedLabel: 'Approved', rejectedLabel: 'Not Approved', absentLabel: 'Absent',
         shiftMorning: 'Morning shift active', shiftAfternoon: 'Afternoon shift active', shiftBreak: 'Break time', shiftNight: 'Rest time',
         liveStatsFmt: '{present}/{total} Present • {pending} Pending • {absent} Absent',
-        myAttendanceTitle: 'My Attendance'
+        myAttendanceTitle: 'My Attendance',
+        backBtn: 'Back', homeBtn: 'Home'
       },
       ar: {
         subtitle: 'إدارة موارد المشتل • إمارة منطقة مكة المكرمة',
@@ -233,7 +235,8 @@
         pendingLabel: 'قيد الانتظار', approvedLabel: 'معتمد', rejectedLabel: 'غير معتمد', absentLabel: 'غائب',
         shiftMorning: 'فترة العمل الصباحية', shiftAfternoon: 'فترة العمل المسائية', shiftBreak: 'وقت الاستراحة', shiftNight: 'وقت الراحة',
         liveStatsFmt: '{present}/{total} حاضر • {pending} انتظار • {absent} غائب',
-        myAttendanceTitle: 'حضوري الشخصي'
+        myAttendanceTitle: 'حضوري الشخصي',
+        backBtn: 'رجوع', homeBtn: 'الرئيسية'
       },
       ur: {
         subtitle: 'نرسری اسمارٹ ایچ آر • مکہ مکرمہ',
@@ -259,7 +262,8 @@
         pendingLabel: 'پینڈنگ', approvedLabel: 'منظور', rejectedLabel: 'نامنظور', absentLabel: 'غیر حاضر',
         shiftMorning: 'صبح کی شفٹ جاری ہے', shiftAfternoon: 'شام کی شفٹ جاری ہے', shiftBreak: 'وقفے کا وقت', shiftNight: 'آرام کا وقت',
         liveStatsFmt: '{present}/{total} حاضر • {pending} پینڈنگ • {absent} غیر حاضر',
-        myAttendanceTitle: 'میری حاضری'
+        myAttendanceTitle: 'میری حاضری',
+        backBtn: 'واپس', homeBtn: 'ہوم'
       }
     };
 
@@ -307,7 +311,7 @@
     let isHandlingPopState = false;
 
     let state = {
-      lang: 'bn', session: null, authView: 'login', activeTab: 'dashboard', monthlySubTab: 'attendance',
+      lang: 'bn', session: null, authView: 'login', activeTab: 'dashboard', prevTab: 'dashboard', monthlySubTab: 'attendance',
       todaySubTab: 'present',
       workersListTab: 'all', presentSubFilter: 'ALL',
       nationalityFilter: 'ALL', selectedMonth: currentMonthKey(), selectedWorkerId: '', quickInfoWorkerId: '',
@@ -334,6 +338,7 @@
       try {
         history.pushState({
           tab: state.activeTab,
+          prevTab: state.prevTab,
           todaySub: state.todaySubTab,
           monthlySub: state.monthlySubTab,
           workersTab: state.workersListTab,
@@ -646,6 +651,7 @@
         const exists = state.workers.some(function(w) { return String(w.id) === workerId; });
         if (exists) state.selectedWorkerId = workerId;
       }
+      state.prevTab = state.activeTab;
       if (n.type === 'salary') {
         state.activeTab = 'salary';
       } else if (n.type === 'advance') {
@@ -794,17 +800,15 @@
       });
     }
 
-    function getNavItems(workerMode) {
+    function getHomeMenuItems(workerMode) {
       return workerMode
         ? [
-            { tab: 'dashboard', icon: '📊', label: t('dashboard') },
             { tab: 'todayAttendance', icon: '📅', label: t('todayAttendanceTab') },
             { tab: 'monthly', icon: '🗓️', label: t('monthlyTab') },
             { tab: 'salary', icon: '💰', label: t('salaryTab') },
             { tab: 'settings', icon: '⚙️', label: t('settingsTab') }
           ]
         : [
-            { tab: 'dashboard', icon: '📊', label: t('dashboard') },
             { tab: 'todayAttendance', icon: '📅', label: t('todayAttendanceTab') },
             { tab: 'workers', icon: '👥', label: t('workersTab') },
             { tab: 'monthly', icon: '🗓️', label: t('monthlyTab') },
@@ -814,10 +818,44 @@
           ];
     }
 
+    function getDrawerItems(workerMode) {
+      return [{ tab: 'dashboard', icon: '📊', label: t('dashboard') }].concat(getHomeMenuItems(workerMode));
+    }
+
+    function getTabTitle(tab) {
+      const map = {
+        dashboard: t('dashboard'),
+        todayAttendance: t('todayAttendanceTab'),
+        workers: t('workersTab'),
+        monthly: t('monthlyTab'),
+        salary: t('salaryTab'),
+        settings: t('settingsTab'),
+        developer: t('devTab')
+      };
+      return map[tab] || t('dashboard');
+    }
+
     window.setLanguage = function(lang) { state.lang = ['bn', 'en', 'ar', 'ur'].indexOf(lang) >= 0 ? lang : 'bn'; saveLocalPrefs(); renderApp(); };
     window.setTab = function(tab) {
       if (state.activeTab === tab) return;
+      state.prevTab = state.activeTab;
       state.activeTab = tab;
+      state.quickInfoWorkerId = '';
+      renderApp();
+      pushNavHistory();
+    };
+    window.goBackTab = function() {
+      const target = (state.prevTab && state.prevTab !== state.activeTab) ? state.prevTab : 'dashboard';
+      state.prevTab = 'dashboard';
+      state.activeTab = target;
+      state.quickInfoWorkerId = '';
+      renderApp();
+      pushNavHistory();
+    };
+    window.goHomeTab = function() {
+      if (state.activeTab === 'dashboard') return;
+      state.prevTab = state.activeTab;
+      state.activeTab = 'dashboard';
       state.quickInfoWorkerId = '';
       renderApp();
       pushNavHistory();
@@ -838,7 +876,7 @@
       if (show && state.session) {
         document.getElementById('drawerName').textContent = state.session.name;
         document.getElementById('drawerMeta').textContent = state.session.role + ' • ID ' + state.session.id;
-        const items = getNavItems(isWorkerRole());
+        const items = getDrawerItems(isWorkerRole());
         document.getElementById('drawerItems').innerHTML = '<div class="flex flex-col gap-1.5">' + items.map(function(it) {
           const active = state.activeTab === it.tab;
           return '<button type="button" onclick="setTab(\'' + it.tab + '\');toggleDrawer(false);" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-semibold text-start ' + (active ? 'bg-emerald-900 text-white' : 'bg-slate-50 text-slate-800 hover:bg-emerald-50/70') + '">' +
@@ -865,6 +903,7 @@
       const st = history.state;
       if (st && st.tab) {
         state.activeTab = st.tab;
+        if (st.prevTab) state.prevTab = st.prevTab;
         if (st.todaySub) state.todaySubTab = st.todaySub;
         if (st.monthlySub) state.monthlySubTab = st.monthlySub;
         if (st.workersTab) state.workersListTab = st.workersTab;
@@ -1045,7 +1084,7 @@
         }
         state.session = { uid: cred.user.uid, id: profile.id, name: profile.name, role: safeRole, nationality: profile.nationality || 'BD', email: cred.user.email, phone: profile.phone || '', emailVerified: Boolean(cred.user.emailVerified) };
         await ensureStaffWorkerDoc(state.session, profile);
-        state.activeTab = 'dashboard'; setNotice('', 'info'); setAttendanceNotice('', 'info'); attachRealtimeListeners(); renderApp(); pushNavHistory();
+        state.activeTab = 'dashboard'; state.prevTab = 'dashboard'; setNotice('', 'info'); setAttendanceNotice('', 'info'); attachRealtimeListeners(); renderApp(); pushNavHistory();
       } catch (err) { setNotice('Login failed: ' + (err.message || 'Invalid credentials'), 'error'); renderApp(); }
     };
 
@@ -1341,14 +1380,28 @@
             '<button type="button" onclick="resetLiveLine()" class="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700 border border-slate-300 text-xs font-semibold">' + t('liveAutoBtn') + '</button>' +
           '</form>'
         : '';
-      return '<section class="space-y-1.5">' +
-        '<div class="flex items-center gap-2 border-b border-emerald-200 pb-1.5 overflow-hidden" dir="ltr">' +
+      return '<section class="bg-white rounded-2xl border border-emerald-200 p-3.5 space-y-1.5">' +
+        '<div class="flex items-center gap-2 border-b border-emerald-100 pb-1.5 overflow-hidden" dir="ltr">' +
           '<span class="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-900 shrink-0"><span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>' + t('liveLabel') + ':</span>' +
           '<div class="flex-1 overflow-hidden text-xs sm:text-sm font-semibold text-emerald-950">' +
             '<span id="liveLineText" class="ticker-track">' + escapeAttr(headline) + '</span>' +
           '</div>' +
         '</div>' + editor +
       '</section>';
+    }
+
+    function renderSubPageHeader(title) {
+      return '<div class="flex items-center justify-between gap-2 bg-white px-3.5 py-2.5 rounded-2xl border border-slate-200">' +
+        '<div class="flex items-center gap-2">' +
+          '<button type="button" onclick="goBackTab()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 text-slate-800 text-xs font-bold hover:bg-slate-200">' +
+            '<span aria-hidden="true">←</span><span>' + t('backBtn') + '</span>' +
+          '</button>' +
+          '<button type="button" onclick="goHomeTab()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-900 text-white text-xs font-bold">' +
+            '<span aria-hidden="true">🏠</span><span>' + t('homeBtn') + '</span>' +
+          '</button>' +
+        '</div>' +
+        '<h2 class="text-sm font-bold text-emerald-950 truncate">' + escapeAttr(title) + '</h2>' +
+      '</div>';
     }
 
     function renderAuth() {
@@ -1425,10 +1478,7 @@
     }
 
     function renderWorkerDashboard() {
-      const isStaff = !isWorkerRole();
-      const w = isStaff
-        ? (state.workers.find(function(x) { return x.id === state.selectedWorkerId; }) || state.workers.find(function(x) { return x.id === state.session.id; }) || { id: state.session.id, name: state.session.name, nationality: state.session.nationality || 'BD', salary: 0, advance: 0, advanceHistory: [], attendanceRecords: {} })
-        : (state.workers.find(function(x) { return x.id === state.session.id; }) || { id: state.session.id, name: state.session.name, nationality: state.session.nationality || 'BD', salary: 1600, advance: 0, advanceHistory: [], attendanceRecords: {} });
+      const w = state.workers.find(function(x) { return x.id === state.session.id; }) || { id: state.session.id, name: state.session.name, nationality: state.session.nationality || 'BD', salary: 1600, advance: 0, advanceHistory: [], attendanceRecords: {} };
       const advTotal = calcAdvanceTotal(w);
       const records = w.attendanceRecords || {};
       const month = state.selectedMonth || currentMonthKey();
@@ -1441,17 +1491,12 @@
       const verifyBadge = state.session.emailVerified ? '<span class="text-[11px] px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-semibold">Email Verified</span>' : '<button type="button" onclick="sendVerificationForReset()" class="text-[11px] px-2.5 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200 font-semibold">ইমেইল ভেরিফাই করুন</button>';
       const backupStatusHtml = todayReq ? '<div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-3 text-xs"><div class="flex items-center gap-2.5">' + (todayReq.selfiePhoto ? '<img src="' + escapeAttr(todayReq.selfiePhoto) + '" onclick="openPhotoLightbox(this.src, \'' + escapeAttr(w.name) + '\')" class="w-10 h-10 rounded-lg object-cover border cursor-pointer" />' : '') + '<div><div class="font-semibold">আজকের হাজিরা রিকোয়েস্ট (' + escapeAttr(todayReq.date) + ' • ' + escapeAttr(todayReq.method || 'selfie') + ')</div><div class="text-slate-500">' + (todayReq.reason ? 'কারণ: ' + escapeAttr(todayReq.reason) : 'অনুমোদনের অপেক্ষায় / যাচাইকৃত') + '</div></div></div><span class="px-2.5 py-1 rounded-full font-semibold ' + (todayReq.status === 'approved' ? 'bg-emerald-50 text-emerald-700' : (todayReq.status === 'rejected' ? 'bg-rose-50 text-rose-700' : 'bg-amber-50 text-amber-800')) + '">' + escapeAttr(todayReq.status) + '</span></div>' : '';
       const photoStatusHtml = latestPhotoReq ? '<div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-3 text-xs"><div class="flex items-center gap-2.5">' + (latestPhotoReq.newPhoto ? '<img src="' + escapeAttr(latestPhotoReq.newPhoto) + '" onclick="openPhotoLightbox(this.src, \'' + escapeAttr(w.name) + ' - রিকোয়েস্ট ছবি\')" class="w-10 h-10 rounded-lg object-cover border cursor-pointer" />' : '') + '<div><div class="font-semibold">প্রোফাইল ফটো পরিবর্তনের রিকোয়েস্ট</div><div class="text-slate-500">' + (latestPhotoReq.status === 'rejected' ? 'বাতিল (আগের ছবি বহাল): ' + escapeAttr(latestPhotoReq.reason || '') : (latestPhotoReq.status === 'approved' ? 'Foreman অনুমোদন করেছেন' : 'Foreman অনুমোদনের অপেক্ষায়')) + '</div></div></div><span class="px-2.5 py-1 rounded-full font-semibold ' + (latestPhotoReq.status === 'approved' ? 'bg-emerald-50 text-emerald-700' : (latestPhotoReq.status === 'rejected' ? 'bg-rose-50 text-rose-700' : 'bg-amber-50 text-amber-800')) + '">' + escapeAttr(latestPhotoReq.status) + '</span></div>' : '';
-      const staffPicker = isStaff && state.workers.length ? '<select onchange="setSelectedWorkerId(this.value)" class="px-3 py-1.5 text-xs border border-slate-300 rounded-xl">' + state.workers.map(function(x) { return '<option value="' + escapeAttr(x.id) + '" ' + (x.id === w.id ? 'selected' : '') + '>' + escapeAttr(x.name) + ' (' + escapeAttr(x.id) + ')</option>'; }).join('') + '</select>' : '';
       const avatarBox = w.facePhoto
         ? '<img src="' + escapeAttr(w.facePhoto) + '" onclick="openPhotoLightbox(this.src, \'' + escapeAttr(w.name) + '\')" class="w-12 h-12 rounded-xl object-cover border cursor-pointer shrink-0" />'
         : '<div class="w-12 h-12 rounded-xl bg-emerald-900 text-white font-bold flex items-center justify-center text-sm shrink-0">' + escapeAttr((w.name || '?').slice(0, 1)) + '</div>';
-      const workerPhotoUploadBtn = isWorkerRole()
-        ? '<label class="cursor-pointer px-3.5 py-2 rounded-xl bg-amber-600 text-white text-xs font-semibold">' + (pendingPhotoReq ? 'ফটো পেন্ডিং...' : t('photoReqBtn')) + '<input type="file" accept="image/*" onchange="handleProfilePhotoRequestUpload(event, \'' + escapeAttr(w.id) + '\')" class="hidden" /></label>'
-        : (w.id === state.session.id
-          ? '<label class="cursor-pointer px-3.5 py-2 rounded-xl bg-emerald-800 text-white text-xs font-semibold">' + t('ownPhotoBtn') + '<input type="file" accept="image/*" onchange="staffUpdateOwnPhoto(event)" class="hidden" /></label>'
-          : '');
+      const workerPhotoUploadBtn = '<label class="cursor-pointer px-3.5 py-2 rounded-xl bg-amber-600 text-white text-xs font-semibold">' + (pendingPhotoReq ? 'ফটো পেন্ডিং...' : t('photoReqBtn')) + '<input type="file" accept="image/*" onchange="handleProfilePhotoRequestUpload(event, \'' + escapeAttr(w.id) + '\')" class="hidden" /></label>';
       return attBanner +
-        '<section class="bg-white rounded-2xl border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-3"><div class="flex items-center gap-3">' + avatarBox + '<div><h2 class="font-bold flex items-center gap-2"><button type="button" onclick="toggleQuickWorkerInfo(\'' + escapeAttr(w.id) + '\')" class="hover:underline text-left">' + escapeAttr(w.name) + '</button>' + flagHtml(w.nationality, 'lg') + '</h2><p class="text-xs text-slate-500 flex items-center gap-2 flex-wrap"><span>ID: ' + escapeAttr(w.id) + '</span>' + verifyBadge + '</p>' + renderQuickWorkerInfoBox(w) + '</div></div><div class="flex flex-wrap items-center gap-2">' + staffPicker + '<input type="month" value="' + escapeAttr(month) + '" onchange="setSelectedMonth(this.value)" class="px-3 py-1.5 text-xs border border-slate-300 rounded-xl" /><button type="button" onclick="fingerprintCheckIn(\'' + escapeAttr(w.id) + '\')" class="px-3.5 py-2 rounded-xl bg-emerald-900 text-white text-xs font-semibold">' + t('fpAttend') + '</button><label class="cursor-pointer px-3.5 py-2 rounded-xl bg-emerald-700 text-white text-xs font-semibold">' + t('backupAttend') + '<input type="file" accept="image/*" capture="user" onchange="handleBackupSelfieCapture(event, \'' + escapeAttr(w.id) + '\')" class="hidden" /></label>' + workerPhotoUploadBtn + '<button type="button" onclick="resetFingerprintWithEmailVerification(\'' + escapeAttr(w.id) + '\')" class="px-3.5 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold">' + t('fpReset') + '</button></div></section>' +
+        '<section class="bg-white rounded-2xl border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-3"><div class="flex items-center gap-3">' + avatarBox + '<div><h2 class="font-bold flex items-center gap-2"><button type="button" onclick="toggleQuickWorkerInfo(\'' + escapeAttr(w.id) + '\')" class="hover:underline text-left">' + escapeAttr(w.name) + '</button>' + flagHtml(w.nationality, 'lg') + '</h2><p class="text-xs text-slate-500 flex items-center gap-2 flex-wrap"><span>ID: ' + escapeAttr(w.id) + '</span>' + verifyBadge + '</p>' + renderQuickWorkerInfoBox(w) + '</div></div><div class="flex flex-wrap items-center gap-2"><input type="month" value="' + escapeAttr(month) + '" onchange="setSelectedMonth(this.value)" class="px-3 py-1.5 text-xs border border-slate-300 rounded-xl" /><button type="button" onclick="fingerprintCheckIn(\'' + escapeAttr(w.id) + '\')" class="px-3.5 py-2 rounded-xl bg-emerald-900 text-white text-xs font-semibold">' + t('fpAttend') + '</button><label class="cursor-pointer px-3.5 py-2 rounded-xl bg-emerald-700 text-white text-xs font-semibold">' + t('backupAttend') + '<input type="file" accept="image/*" capture="user" onchange="handleBackupSelfieCapture(event, \'' + escapeAttr(w.id) + '\')" class="hidden" /></label>' + workerPhotoUploadBtn + '<button type="button" onclick="resetFingerprintWithEmailVerification(\'' + escapeAttr(w.id) + '\')" class="px-3.5 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold">' + t('fpReset') + '</button></div></section>' +
         backupStatusHtml + photoStatusHtml +
         '<section class="grid grid-cols-2 sm:grid-cols-4 gap-3">' +
           '<div class="bg-white p-4 rounded-2xl border border-slate-200"><div class="text-xs text-slate-500">' + t('monthlyPresent') + '</div><div class="text-2xl font-bold text-emerald-700 mt-1">' + monthPresent + '</div></div>' +
@@ -1726,45 +1771,73 @@
       try {
         if (!state.session) { app.innerHTML = renderAuth(); updateClock(); return; }
         const workerMode = isWorkerRole();
-        const navItems = getNavItems(workerMode);
-        const navButtons = navItems.map(function(it) {
-          const active = state.activeTab === it.tab;
-          return '<button type="button" onclick="setTab(\'' + it.tab + '\')" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition text-start ' +
-            (active ? 'bg-emerald-900 text-white shadow-sm' : 'bg-slate-50 text-slate-700 hover:bg-emerald-50/70') + '">' +
-            '<span class="text-base leading-none shrink-0" aria-hidden="true">' + it.icon + '</span>' +
-            '<span class="truncate">' + it.label + '</span>' +
-          '</button>';
-        }).join('');
-        const nav = '<nav class="bg-white p-2.5 rounded-2xl border border-slate-200 space-y-2">' +
-          '<div class="flex flex-col gap-1.5">' + navButtons + '</div>' +
-          '<div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-100 px-1">' +
-            '<span class="text-xs text-slate-600">' + escapeAttr(state.session.role) + ' (' + escapeAttr(state.session.id) + ')</span>' +
-            '<button type="button" onclick="logoutApp()" class="inline-flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 font-semibold">' +
-              '<span aria-hidden="true">🚪</span><span>' + t('logout') + '</span>' +
-            '</button>' +
-          '</div>' +
-        '</nav>';
+        const isHome = state.activeTab === 'dashboard';
+        const attNotice = state.attendanceNotice
+          ? '<div class="p-3 rounded-xl border text-xs font-semibold ' + (state.attendanceNoticeType === 'error' ? 'bg-rose-50 border-rose-200 text-rose-800' : 'bg-emerald-50 border-emerald-200 text-emerald-900') + '">' + escapeAttr(state.attendanceNotice) + '</div>'
+          : '';
+
         let body = '';
-        if (state.activeTab === 'todayAttendance') body = renderTodayAttendanceTab();
-        else if (state.activeTab === 'monthly') body = renderMonthlyAttendanceTab();
-        else if (state.activeTab === 'salary') body = renderSalaryTab();
-        else if (state.activeTab === 'settings') body = renderSettingsTab();
-        else if (workerMode) body = renderWorkerDashboard();
-        else if (state.activeTab === 'developer') body = renderDeveloperTab();
-        else if (state.activeTab === 'workers') body = renderWorkersTab();
-        else {
-          const workerOnlyList = state.workers.filter(function(w) { return !isStaffAccountDoc(w); });
-          const presentCount = workerOnlyList.filter(function(w) { return w.present; }).length;
-          const totalAdvance = workerOnlyList.reduce(function(s, w) { return s + calcAdvanceTotal(w); }, 0);
-          const totalSalary = workerOnlyList.reduce(function(s, w) { return s + (w.salary || 0); }, 0);
-          const attNotice = state.attendanceNotice ? '<div class="p-3 rounded-xl border text-xs font-semibold ' + (state.attendanceNoticeType === 'error' ? 'bg-rose-50 border-rose-200 text-rose-800' : 'bg-emerald-50 border-emerald-200 text-emerald-900') + '">' + escapeAttr(state.attendanceNotice) + '</div>' : '';
-          body = attNotice +
-            renderPhotoRequestsPanel() +
-            renderMySelfAttendanceCard() +
-            '<section class="grid grid-cols-2 sm:grid-cols-4 gap-3"><div class="bg-white p-4 rounded-2xl border"><div class="text-xs text-slate-500">' + t('totalWorkers') + '</div><div class="text-2xl font-bold mt-1">' + workerOnlyList.length + '</div></div><div class="bg-white p-4 rounded-2xl border"><div class="text-xs text-slate-500">' + t('present') + '</div><div class="text-2xl font-bold text-emerald-700 mt-1">' + presentCount + '</div></div><div class="bg-white p-4 rounded-2xl border"><div class="text-xs text-slate-500">' + t('advance') + '</div><div class="text-2xl font-bold text-amber-700 mt-1">' + totalAdvance + ' SAR</div></div><div class="bg-white p-4 rounded-2xl border"><div class="text-xs text-slate-500">' + t('salary') + '</div><div class="text-2xl font-bold mt-1">' + totalSalary + ' SAR</div></div></section>';
+        if (isHome) {
+          let statsSection = '';
+          if (workerMode) {
+            const me = state.workers.find(function(x) { return x.id === state.session.id; }) || { salary: 1600, advance: 0, advanceHistory: [], attendanceRecords: {} };
+            const month = state.selectedMonth || currentMonthKey();
+            const records = me.attendanceRecords || {};
+            const monthPresent = Object.keys(records).filter(function(k) { return k.indexOf(month) === 0 && records[k] === 'present'; }).length;
+            const todayInfo = getTodayAttendanceLiveInfo(me);
+            const advTotal = calcAdvanceTotal(me);
+            statsSection = '<section class="grid grid-cols-2 sm:grid-cols-4 gap-3">' +
+              '<div class="bg-white p-4 rounded-2xl border"><div class="text-xs text-slate-500">' + t('monthlyPresent') + '</div><div class="text-2xl font-bold text-emerald-700 mt-1">' + monthPresent + '</div></div>' +
+              '<button type="button" onclick="setTab(\'todayAttendance\')" class="text-left bg-white p-4 rounded-2xl border hover:border-emerald-400 transition"><div class="text-xs text-slate-500">' + t('todayAttendanceTab') + '</div><div class="text-lg font-bold mt-1 ' + todayInfo.textCls + '">' + escapeAttr(todayInfo.label) + '</div></button>' +
+              '<div class="bg-white p-4 rounded-2xl border"><div class="text-xs text-slate-500">' + t('salary') + '</div><div class="text-2xl font-bold mt-1">' + (me.salary || 0) + ' SAR</div></div>' +
+              '<div class="bg-white p-4 rounded-2xl border"><div class="text-xs text-slate-500">' + t('advance') + '</div><div class="text-2xl font-bold text-amber-700 mt-1">' + advTotal + ' SAR</div></div>' +
+            '</section>';
+          } else {
+            const workerOnlyList = state.workers.filter(function(w) { return !isStaffAccountDoc(w); });
+            const presentCount = workerOnlyList.filter(function(w) { return w.present; }).length;
+            const totalAdvance = workerOnlyList.reduce(function(s, w) { return s + calcAdvanceTotal(w); }, 0);
+            const totalSalary = workerOnlyList.reduce(function(s, w) { return s + (w.salary || 0); }, 0);
+            statsSection = '<section class="grid grid-cols-2 sm:grid-cols-4 gap-3">' +
+              '<div class="bg-white p-4 rounded-2xl border"><div class="text-xs text-slate-500">' + t('totalWorkers') + '</div><div class="text-2xl font-bold mt-1">' + workerOnlyList.length + '</div></div>' +
+              '<div class="bg-white p-4 rounded-2xl border"><div class="text-xs text-slate-500">' + t('present') + '</div><div class="text-2xl font-bold text-emerald-700 mt-1">' + presentCount + '</div></div>' +
+              '<div class="bg-white p-4 rounded-2xl border"><div class="text-xs text-slate-500">' + t('advance') + '</div><div class="text-2xl font-bold text-amber-700 mt-1">' + totalAdvance + ' SAR</div></div>' +
+              '<div class="bg-white p-4 rounded-2xl border"><div class="text-xs text-slate-500">' + t('salary') + '</div><div class="text-2xl font-bold mt-1">' + totalSalary + ' SAR</div></div>' +
+            '</section>';
+          }
+
+          const menuButtons = getHomeMenuItems(workerMode).map(function(it) {
+            return '<button type="button" onclick="setTab(\'' + it.tab + '\')" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition text-start bg-slate-50 text-slate-700 hover:bg-emerald-50/70">' +
+              '<span class="text-base leading-none shrink-0" aria-hidden="true">' + it.icon + '</span>' +
+              '<span class="truncate">' + it.label + '</span>' +
+            '</button>';
+          }).join('');
+
+          const menuNav = '<nav class="bg-white p-2.5 rounded-2xl border border-slate-200 space-y-2">' +
+            '<div class="flex flex-col gap-1.5">' + menuButtons + '</div>' +
+            '<div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-100 px-1">' +
+              '<span class="text-xs text-slate-600">' + escapeAttr(state.session.role) + ' (' + escapeAttr(state.session.id) + ')</span>' +
+              '<button type="button" onclick="logoutApp()" class="inline-flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 font-semibold">' +
+                '<span aria-hidden="true">🚪</span><span>' + t('logout') + '</span>' +
+              '</button>' +
+            '</div>' +
+          '</nav>';
+
+          body = renderLiveHeadlineBar() + attNotice + renderPhotoRequestsPanel() + statsSection + menuNav + renderMySelfAttendanceCard();
+        } else {
+          let pageContent = '';
+          if (state.activeTab === 'todayAttendance') pageContent = renderTodayAttendanceTab();
+          else if (state.activeTab === 'monthly') pageContent = renderMonthlyAttendanceTab();
+          else if (state.activeTab === 'salary') pageContent = renderSalaryTab();
+          else if (state.activeTab === 'settings') pageContent = renderSettingsTab();
+          else if (workerMode) pageContent = renderWorkerDashboard();
+          else if (state.activeTab === 'developer') pageContent = renderDeveloperTab();
+          else if (state.activeTab === 'workers') pageContent = renderWorkersTab();
+          body = renderSubPageHeader(getTabTitle(state.activeTab)) + pageContent;
         }
-        const liveLineHtml = state.activeTab === 'dashboard' ? renderLiveHeadlineBar() : '';
-        app.innerHTML = nav + liveLineHtml + body; updateClock();
+
+        app.innerHTML = body;
+        updateClock();
+        syncLiveLineDom();
       } catch (err) {
         app.innerHTML = '<section class="bg-white rounded-2xl border border-rose-200 p-5"><h2 class="text-base font-bold text-rose-700">' + t('renderErr') + '</h2><p class="text-xs font-mono mt-2">' + escapeAttr(err && err.message ? err.message : err) + '</p></section>';
       }
@@ -1782,7 +1855,7 @@
           state.session = { uid: user.uid, id: p.id, name: p.name, role: safeRole, nationality: p.nationality || 'BD', email: user.email, phone: p.phone || '', emailVerified: Boolean(user.emailVerified) };
           await ensureStaffWorkerDoc(state.session, p);
           attachRealtimeListeners();
-          try { history.replaceState({ tab: state.activeTab }, ''); } catch (e) {}
+          try { history.replaceState({ tab: state.activeTab, prevTab: state.prevTab }, ''); } catch (e) {}
         }
       } else { state.session = null; }
       renderApp();
