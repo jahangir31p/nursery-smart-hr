@@ -268,7 +268,7 @@
       }
     };
 
-    const DEFAULT_DEVELOPER = { name: 'Md Jahangir Alam', role: 'Graphics Designer & App Developer', nationality: 'BD', photo: './pic5.png' };
+    const DEFAULT_DEVELOPER = { name: 'Md Jahangir Alam', role: 'Graphics Designer, Media Manager & App Developer', nationality: 'BD', photo: './Jahangir.png' };
 
     function generateRoleUserId(role) {
       const prefix = role === 'Admin' ? '900' : (role === 'Foreman' ? '200' : '100');
@@ -1545,11 +1545,21 @@
     }
 
     function renderDeveloperTab() {
-      const dev = state.developer, isAdmin = state.session && state.session.role === 'Admin';
-      const edit = !isAdmin ? '<div class="p-4 rounded-2xl bg-slate-50 border text-xs">' + t('adminOnly') + '</div>'
-        : (!state.devUnlocked ? '<form onsubmit="unlockDevEdit(event)" class="flex gap-2"><input name="pin" type="password" required placeholder="' + t('pinPh') + '" class="px-3 py-2 text-sm border rounded-xl" /><button type="submit" class="px-4 py-2 rounded-xl bg-emerald-900 text-white text-sm font-semibold">' + t('unlockEdit') + '</button></form>'
-        : '<form onsubmit="saveDeveloperProfile(event)" class="space-y-3"><input name="name" value="' + escapeAttr(dev.name) + '" class="w-full px-3 py-2 text-sm border rounded-xl" /><input name="role" value="' + escapeAttr(dev.role) + '" class="w-full px-3 py-2 text-sm border rounded-xl" /><select name="nationality" class="px-3 py-2 text-sm border rounded-xl"><option value="BD" ' + (dev.nationality === 'BD' ? 'selected' : '') + '>Bangladeshi</option><option value="PK" ' + (dev.nationality === 'PK' ? 'selected' : '') + '>Pakistani</option></select><div class="flex justify-between"><button type="button" onclick="resetDeveloperProfile()" class="px-4 py-2 rounded-xl bg-slate-100 text-xs font-semibold">' + t('resetDefault') + '</button><button type="submit" class="px-5 py-2 rounded-xl bg-emerald-900 text-white text-sm font-semibold">' + t('save') + '</button></div></form>');
-      return '<section class="bg-white rounded-2xl border border-slate-200 p-5 space-y-4" dir="ltr"><div class="flex items-center gap-4 border-b pb-4"><img src="' + escapeAttr(dev.photo || './pic5.png') + '" onerror="this.src=\'./pic1.png\';this.onerror=null;" onclick="openPhotoLightbox(this.src, \'' + escapeAttr(dev.name) + '\')" class="w-20 h-20 rounded-2xl object-cover border cursor-pointer" /><div><span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-900">' + t('devBadge') + '</span><h2 class="text-xl font-bold mt-1">' + escapeAttr(dev.name) + '</h2><p class="text-sm text-slate-600">' + escapeAttr(dev.role) + '</p><p class="text-xs font-semibold mt-1 flex items-center gap-2"><span>' + nationalityLabel(dev.nationality) + '</span>' + flagHtml(dev.nationality, 'lg') + '</p></div></div>' + edit + '</section>';
+  const dev = Object.assign({}, DEFAULT_DEVELOPER, state.developer || {});
+  return '<section class="bg-white rounded-2xl border border-slate-200 p-5 space-y-4" dir="ltr">' +
+    '<div class="flex items-center gap-4">' +
+      '<img src="' + escapeAttr(dev.photo || './pic5.png') + '" onerror="this.src=\'./pic1.png\';this.onerror=null;" onclick="openPhotoLightbox(this.src, \'' + escapeAttr(dev.name) + '\')" class="w-20 h-20 rounded-2xl object-cover border cursor-pointer" />' +
+      '<div>' +
+        '<span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-900">' + t('devBadge') + '</span>' +
+        '<h2 class="text-xl font-bold mt-1">' + escapeAttr(dev.name) + '</h2>' +
+        '<p class="text-sm text-slate-600">' + escapeAttr(dev.role) + '</p>' +
+        '<p class="text-xs font-semibold mt-1 flex items-center gap-2">' +
+          '<span>' + nationalityLabel(dev.nationality) + '</span>' +
+          flagHtml(dev.nationality, 'lg') +
+        '</p>' +
+      '</div>' +
+    '</div>' +
+  '</section>';
     }
 
     function renderPhotoRequestsPanel() {
